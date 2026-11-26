@@ -156,7 +156,19 @@ def history(run_date):
     cfg = util.load_yaml("backfill.yaml") if os.path.exists(os.path.join(util.CONFIG, "backfill.yaml")) else {}
     state = load_state()
     done = state.setdefault("backfills", {})
-    todo = [r for r in (cfg.get("requests") or []) if not done.get(r["id"], {}).get("complete")]
+    reqs = cfg.get("requests") or []
+    cancelled = {r["id"] for r in reqs if r.get("cancel")}
+    if cancelled:
+        st0 = Store()
+        gone = [x["doi"] for x in st0.records() if x.get("history") in cancelled]
+        for d in gone:
+            st0.remove(d)
+        st0.save()
+        for c in cancelled:
+            done[c] = {"complete": True, "cancelled": True}
+        save_state(state)
+        print(f"history: removed {len(gone)} papers from cancelled requests {sorted(cancelled)}")
+    todo = [r for r in reqs if not r.get("cancel") and not done.get(r["id"], {}).get("complete")]
     if not todo:
         print("history: no pending backfill requests")
         return None
