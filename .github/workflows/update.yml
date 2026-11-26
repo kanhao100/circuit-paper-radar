@@ -46,4 +46,5 @@ jobs:
           git add data site
           if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
           git commit -m "update $(date -u +%F)"
+          git pull --rebase
           git push

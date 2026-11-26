@@ -21,7 +21,4 @@ abstract_retry:
   batch_size: 50          # OpenAlex 一次按 DOI 查询的数量
 
 # 不收录的条目：期刊封面、目录、编委会、勘误等（只看标题）
-front_matter_regex: >-
-  (?i)^(?:front cover|back cover|table of contents|blank page|in memoriam)|publication information|information for authors|
-  society information|editorial board|call for (?:papers|nominations|participation)|\beditorial\b|corrections? to|
-  \berratum\b|\bretraction\b|associate editor|reviewers? list|list of reviewers|ieee open access|guest editorial
+front_matter_regex: '(?i)^(?:front cover|back cover|table of contents|blank page|in memoriam)|publication information|information for authors|society information|editorial board|call for (?:papers|nominations|participation)|^(?:guest )?editorials?\b|corrections? to|\berratum\b|\bretraction\b|associate editor|reviewers? list|list of reviewers|ieee open access'

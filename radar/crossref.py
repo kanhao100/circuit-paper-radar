@@ -23,10 +23,18 @@ def clean_abstract(s):
 
 def iter_works(issn, date_filter):
     """Yield every journal-article for one ISSN matching a date filter, following the cursor."""
-    cursor = "*"
+    cursor, use_select = "*", True
     while True:
-        data = util.get_json(API, {"filter": f"issn:{issn},type:journal-article,{date_filter}",
-                                   "rows": 200, "cursor": cursor, "select": SELECT})
+        params = {"filter": f"issn:{issn},type:journal-article,{date_filter}", "rows": 200, "cursor": cursor}
+        if use_select:
+            params["select"] = SELECT
+        try:
+            data = util.get_json(API, params)
+        except util.HttpError as e:
+            if use_select and "HTTP 400" in str(e):   # a field name Crossref no longer accepts: fetch full records
+                use_select = False
+                continue
+            raise
         msg = data["message"]
         items = msg.get("items", [])
         yield from items
@@ -61,12 +69,17 @@ def to_record(item, venue):
     }
 
 
-def fetch_venue(venue, since, until, update_since=None):
-    """New works registered in [since, until], plus works updated since update_since (issue assignment etc.)."""
+def fetch_venue(venue, since, until, update_since=None, errors=None):
+    """New works registered in [since, until], plus works updated since update_since (issue assignment etc.).
+    A failure of the update query only loses metadata updates; the new-paper query must succeed."""
     seen = {}
     for it in iter_works(venue["issn"], f"from-created-date:{since},until-created-date:{until}"):
         seen[it["DOI"].lower()] = it
     if update_since:
-        for it in iter_works(venue["issn"], f"from-update-date:{update_since},until-update-date:{until}"):
-            seen.setdefault(it["DOI"].lower(), it)
+        try:
+            for it in iter_works(venue["issn"], f"from-update-date:{update_since},until-update-date:{until}"):
+                seen.setdefault(it["DOI"].lower(), it)
+        except util.HttpError as e:
+            if errors is not None:
+                errors.append(f"Crossref update query {venue['short']}: {e}")
     return [to_record(it, venue) for it in seen.values()]

@@ -55,7 +55,8 @@ def update(run_date, only=None):
         else:
             since, update_since = util.parse_date(str(s["backfill_from"])), None
         try:
-            recs = crossref.fetch_venue(v, since.isoformat(), run_date.isoformat(), update_since and update_since.isoformat())
+            recs = crossref.fetch_venue(v, since.isoformat(), run_date.isoformat(),
+                                        update_since and update_since.isoformat(), errors=log["errors"])
         except util.HttpError as e:
             log["errors"].append(f"Crossref {v['short']}: {e}")
             continue
