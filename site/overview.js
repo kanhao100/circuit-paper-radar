@@ -40,6 +40,7 @@ function drawStack(months, series) {
   const ticks = 4, band = iw / months.length, bw = Math.min(54, band * 0.62);
   const y = v => mt + ih - (v / ymax) * ih;
   const multiYear = new Set(months.map(m => m.slice(0, 4))).size > 1;
+  const many = months.length > 24;              // many months: label years only, totals in the tooltip
   let svg = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
   for (let i = 0; i <= ticks; i++) {
     const v = ymax * i / ticks, yy = y(v);
@@ -53,14 +54,15 @@ function drawStack(months, series) {
     segs.forEach((o, j) => {
       const y0 = y(acc), y1 = y(acc + o.v), hgt = Math.max(0, y0 - y1 - (j < segs.length - 1 ? 2 : 0));
       const top = y0 - hgt;
-      const r = j === segs.length - 1 ? Math.min(4, hgt) : 0;
+      const r = j === segs.length - 1 ? Math.min(4, hgt, bw / 2) : 0;
       const d = r ? `M${x},${y0} V${top + r} Q${x},${top} ${x + r},${top} H${x + bw - r} Q${x + bw},${top} ${x + bw},${top + r} V${y0} Z`
                   : `M${x},${y0} V${top} H${x + bw} V${y0} Z`;
       svg += `<path d="${d}" fill="var(${o.s.color})" data-m="${m}" data-s="${esc(o.s.name)}" data-v="${o.v}" data-t="${totals[i]}"/>`;
       acc += o.v;
     });
-    svg += `<text class="tot" x="${x + bw / 2}" y="${y(totals[i]) - 6}" text-anchor="middle">${totals[i]}</text>`;
-    svg += `<text x="${x + bw / 2}" y="${H - 10}" text-anchor="middle">${monthLabel(m, multiYear)}</text>`;
+    if (!many) svg += `<text class="tot" x="${x + bw / 2}" y="${y(totals[i]) - 6}" text-anchor="middle">${totals[i]}</text>`;
+    if (!many) svg += `<text x="${x + bw / 2}" y="${H - 10}" text-anchor="middle">${monthLabel(m, multiYear)}</text>`;
+    else if (m.endsWith("-01") || i === 0) svg += `<text x="${ml + band * i}" y="${H - 10}" text-anchor="start">${m.slice(0, 4)}</text>`;
     // wide invisible hit target for the whole month
     svg += `<rect x="${ml + band * i}" y="${mt}" width="${band}" height="${ih}" fill="transparent" data-month="${m}" data-t="${totals[i]}"/>`;
   });
@@ -79,10 +81,10 @@ function drawStack(months, series) {
 }
 
 function spark(values, months) {
-  const w = 120, h = 26, n = months.length, bw = w / n - 2, mx = Math.max(...months.map(m => values[m] || 0), 1);
+  const w = 150, h = 26, n = months.length, bw = Math.max(0.8, w / n - (n > 40 ? 0.4 : 2)), mx = Math.max(...months.map(m => values[m] || 0), 1);
   return `<svg class="spark" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">${months.map((m, i) => {
     const v = values[m] || 0, hh = v ? Math.max(2, (v / mx) * (h - 2)) : 0;
-    return `<rect x="${i * (w / n) + 1}" y="${h - hh}" width="${bw}" height="${hh}" rx="1" fill="var(--s1)"><title>${m}：${v} 篇</title></rect>`;
+    return `<rect x="${i * (w / n)}" y="${h - hh}" width="${bw}" height="${hh}" rx="1" fill="var(--s1)"><title>${m}：${v} 篇</title></rect>`;
   }).join("")}</svg>`;
 }
 
@@ -90,10 +92,19 @@ function render(meta, stats) {
   const total = meta.total;
   const ok = Object.values(stats.venue_totals).reduce((s, v) => s + v.ok, 0);
   const months = stats.months;
-  $("sub").textContent = `${meta.venues.length} 本期刊 · ${total} 篇论文 · ${Math.round(ok / Math.max(total, 1) * 100)}% 有摘要 · 收录 ${meta.backfill_from} 以后上线的论文 · 数据更新于 ${meta.generated}`;
+  const nj = meta.venues.filter(v => v.kind !== "conference").length, nc = meta.venues.length - nj;
+  $("sub").textContent = `${nj} 本期刊${nc ? `、${nc} 个会议` : ""} · ${total} 篇论文 · ${Math.round(ok / Math.max(total, 1) * 100)}% 有摘要 · ${months[0]} 到 ${months[months.length - 1]} · 数据更新于 ${meta.generated}`;
 
   const groups = stats.groups;
-  const groupSeries = groups.map((g, i) => ({ name: g, color: SERIES[i % SERIES.length], values: stats.group_month[g] || {} }));
+  const confGroups = new Set(meta.venues.filter(v => v.kind === "conference").map(v => v.group));
+  const groupSeries = groups.filter(g => !confGroups.has(g)).map(g => ({ name: g, values: stats.group_month[g] || {} }));
+  if (confGroups.size) {
+    const conf = {};
+    confGroups.forEach(g => Object.entries(stats.group_month[g] || {}).forEach(([m, n]) => { conf[m] = (conf[m] || 0) + n; }));
+    groupSeries.push({ name: "会议", values: conf });
+  }
+  groupSeries.splice(SERIES.length);           // never more series than palette slots (colors are not cycled)
+  groupSeries.forEach((s, i) => { s.color = SERIES[i]; });
   const sel = $("monthView");
   sel.innerHTML += meta.venues.map(v => `<option value="${esc(v.short)}">${esc(v.short)}：${esc(v.name)}</option>`).join("");
   const draw = () => {
@@ -104,7 +115,7 @@ function render(meta, stats) {
   sel.addEventListener("change", draw);
   draw();
   const last = months[months.length - 1];
-  $("chartNote").textContent = `按论文上线日期统计（Early Access 也算上线）。${last} 只统计到最近一次更新为止。鼠标移到柱上看每组的篇数；下面的期刊表格列出了同样的数据。`;
+  $("chartNote").textContent = `期刊按论文上线日期统计（Early Access 也算上线），会议按 OpenAlex 记录的发表日期统计。${last} 只统计到最近一次更新为止。鼠标移到柱上看每组的篇数；下面的期刊表格列出了同样的数据。`;
 
   const rows = [];
   groups.forEach(g => {

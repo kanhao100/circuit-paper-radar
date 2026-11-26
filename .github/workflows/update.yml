@@ -29,6 +29,8 @@ jobs:
     timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main             # 排队等待的运行从最新的 main 开始，不用触发时的旧提交，免得数据互相覆盖
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"

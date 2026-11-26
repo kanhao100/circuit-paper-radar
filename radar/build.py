@@ -23,7 +23,10 @@ def build():
     venues = [dict(v, kind="journal") for v in vy["journals"]] + [dict(v, kind="conference") for v in vy.get("conferences", [])]
     os.makedirs(os.path.join(OUT, "detail"), exist_ok=True)
     index, details = [], {}
+    listed = {v["short"] for v in venues}
     for r in store.records():
+        if r.get("venue") not in listed:       # venue removed from config/venues.yaml: not shown
+            continue
         res = rules.classify(r["title"], r.get("abstract") or "", r["venue"])
         tags = {}
         for tid in res["tags"]:
@@ -57,12 +60,16 @@ def build():
     if os.path.isdir(os.path.join(OUT, "abs")) and not os.listdir(os.path.join(OUT, "abs")):
         os.rmdir(os.path.join(OUT, "abs"))
     runs = []
+    shown = {x["id"] for x in index}          # count only papers still on the site (venues can be removed later)
     for p in sorted(glob.glob(os.path.join(util.DATA, "runs", "*.json")), reverse=True):
         with open(p, encoding="utf-8") as fh:
             lg = json.load(fh)
-        runs.append({"date": lg["date"], "backfill": lg.get("backfill", False), "new": len(lg["new"]),
-                     "filled": len(lg["filled"]), "pending": lg.get("pending_after"), "errors": lg["errors"][:5],
-                     "tier_changes": lg["tier_changes"]})
+        runs.append({"date": lg["date"], "backfill": lg.get("backfill", False),
+                     "new": sum(1 for d in lg["new"] if d in shown),
+                     "filled": sum(1 for d in lg["filled"] if d in shown),
+                     "pending": lg.get("pending_after") if runs else sum(1 for x in index if x["ab"] == "pending"),
+                     "errors": lg["errors"][:5],
+                     "tier_changes": [c for c in lg["tier_changes"] if c["doi"] in shown]})
     meta = {"generated": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), "total": len(index),
             "tiers": [o["name"] for o in rules.tier_cfg["order"]],
             "areas": [{"name": t["name"], "desc": t.get("desc", "")} for t in rules.tags if t["dim"] == "area"],
@@ -80,7 +87,13 @@ def build():
 def stats(index, venues):
     """Aggregates for the overview page: per-journal monthly counts, abstract coverage, areas with examples."""
     group_of = {v["short"]: v.get("group", "") for v in venues}
-    months = sorted({(x["d"] or "")[:7] for x in index if x["d"]})
+    seen = sorted({(x["d"] or "")[:7] for x in index if x["d"]})
+    months = []                                  # every month from the first to the last, gaps included
+    if seen:
+        y, m = int(seen[0][:4]), int(seen[0][5:7])
+        while f"{y:04d}-{m:02d}" <= seen[-1]:
+            months.append(f"{y:04d}-{m:02d}")
+            y, m = (y + 1, 1) if m == 12 else (y, m + 1)
     vm, vt, gm, ac, av, ex, tc = {}, {}, {}, {}, {}, {}, {}
     for x in index:
         m, v = (x["d"] or "")[:7], x["v"]

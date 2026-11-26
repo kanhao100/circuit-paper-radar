@@ -149,36 +149,11 @@ tags:
       - 'neural (?:interfaces?|recording|probes?|implants?|stimulat\w*|signal acquisition)|neuroprosthe\w*|brain-(?:computer|machine)'
       - 'biosens\w*|bio-?signals?|biopotential|physiological|electrophysiolog\w*|point-of-care|lab-on-(?:a-)?chip'
       - 'retina|cochlea\w*|hearing aids?|pacemaker|drug delivery|optogenetic'
+      - 'image-guided surgery|surgical (?:robots?|guid\w*|navigation)|skin lesions?|lung nodules?|tumou?rs?|cancer|retinal (?:oct|images?)|\boct images?|fall[- ]risk'
     any_of_tags: [signal/ecg, signal/eeg, signal/ecog, signal/neural, signal/emg, signal/ppg, signal/pcg, signal/bcg,
                   signal/bioz, signal/biochem, signal/gas, signal/imaging, signal/resp,
                   task/arrhythmia, task/af, task/qrs, task/seizure, task/bci, task/mi, task/spikesort, task/disease,
                   task/rehab, task/emotion, task/sleep, task/bp, task/stim, hw/implant]
-
-  - id: area/neuro
-    dim: area
-    name: 神经科学/脑科学
-    desc: '神经机制、脑功能与认知、神经影像（fMRI 等）、动物模型、神经与精神疾病机理'
-    title_only: true
-    excludes: [area/snn]
-    ci:
-      - 'neuroscien\w*|neurolog\w*|neural (?:circuits?|activity|coding|dynamics|mechanisms?|correlates|representations?|oscillations?)|neurodevelopment\w*|neuroimaging|neuroprotect\w*|neuropsychiatr\w*|neurocognit\w*|neurogenesis|neuroplasticity|neuroendocrin\w*|(?:dopaminergic|cortical|hippocampal|motor|sensory|pyramidal|spinal|retinal|enteric|olfactory|mirror) neurons?|neuronal|brain|cortex|cortical|hippocamp\w*|cerebr\w*|cerebell\w*|thalam\w*|amygdala|striat\w*|basal ganglia|spinal cord|nerves?\b'
-      - 'cognitive (?:function|impairment|decline|control|load|neuroscience|performance|deficits?|flexibility)|cognition|working memory|episodic memory|memory (?:consolidation|formation|retrieval)|fear (?:memory|extinction|conditioning)|attentional|selective attention|(?:auditory|tactile|pain|speech|time) perception|perceptual (?:learning|decision\w*)|consciousness'
-      - 'astrocyt\w*|microglia\w*|glia\w*|dopamin\w*|serotonin\w*|gaba\w*|glutamat\w*|oxytocin|neurotransmi\w*|synaptic transmission|dendritic spines?|myelin\w*'
-      - 'fmri|functional connectivity|resting-state|white matter|gr[ae]y matter|diffusion tensor|fnirs|evoked potentials?|event-related potentials?|\bp300\b|gamma (?:oscillations?|entrainment)|alpha (?:oscillations?|power)'
-      - '\bmice\b|\bmouse\b|\brats?\b|zebrafish|macaques?|non-human primates?|rodents?'
-      - 'alzheimer\w*|parkinson\w*|dementia|schizophren\w*|autism|\badhd\b|depressi(?:on|ve)|anxiety|ptsd|post-traumatic|bipolar disorder|dystonia|neuropath\w*|neurodegenerat\w*|neuroinflamm\w*|cerebral ischemi\w*|migraine|chronic pain|insomnia|sleep deprivation|circadian'
-
-  - id: area/healthinfo
-    dim: area
-    name: 医学数据与健康信息学
-    desc: '医学影像分析、临床预测与诊断模型、电子病历、康复与步态分析、数字健康'
-    title_only: true
-    ci:
-      - 'medical (?:images?|imaging|records?|data|reports?|segmentation|diagnos\w*)|radiolog\w*|histopatholog\w*|patholog\w* (?:images?|slides?)|whole[- ]slide|deformable image registration|lesions?\b|tumou?rs?|cancer|mammogra\w*|fundus|retinal (?:images?|oct)|dermatolog\w*|x-ray|computed tomography|\bct\b (?:images?|scans?)|\bmri\b|ultrasound (?:images?|imaging)|\boct\b'
-      - 'electronic health records?|\behrs?\b|clinical (?:data|notes|decision|prediction|outcomes?|trials?|text)|patients?\b|cohort|survival (?:prediction|analysis)|(?:disease|clinical|health|mortality|cardiovascular|fall|metabolic) risk|risk (?:prediction|stratification)|prognos\w*|mortality|hospital\w*|\bicu\b|intensive care'
-      - 'telemedicine|telehealth|m-?health|digital health|health (?:records?|informatics|data|monitoring|care|status)|healthcare|wellbeing|well-being|obesity|metabolic|diabet\w*|cardiovascular|hypertension|covid|sepsis'
-      - 'gait|postur\w*|balance (?:training|impairment|assessment)|rehabilitat\w*|prosthe\w*|exoskeleton\w*|orthos[ie]s|stroke|spinal cord injury|amputee|upper[- ]limb|lower[- ]limb|wheelchair|assistive|visually impaired|hearing (?:loss|impair\w*)'
-      - 'drug (?:delivery|discovery|response)|therap(?:y|ies|eutic)|surgical|surgery|biologics|vaccine|immune (?:system|cells?|responses?|recognition|checkpoint)|immunotherap\w*|immunolog\w*|autoimmun\w*|antibod\w*|\bt cells?\b|antimicrobial|antibiotic'
 
   - id: area/sensor
     dim: area
@@ -966,7 +941,7 @@ tags:
 tiers:
   sets:
     snn:  [area/snn]
-    med:  [area/biomed, area/healthinfo, venue/biomed]
+    med:  [area/biomed, venue/biomed]
     hw:   [venue/hw, hw/asic, hw/fpga, hw/cim, hw/mcu, hw/nchip, hw/async, hw/mixed, hw/rtl, hw/gpu, hw/photonic, hw/snnacc, area/aihw]
     edge: [hw/edge, hw/wearable, hw/implant]
     aihw: [area/aihw, area/cim, method/hdc]

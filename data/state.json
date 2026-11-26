@@ -1,34 +1,10 @@
 {
- "backfills": {
-  "history-2018-neuro-ai-devices-biomed": {
-   "complete": true,
-   "venues_done": [
-    "NCE",
-    "TNNLS",
-    "FrontNeurosci",
-    "NatMachIntell",
-    "NatElectron",
-    "JXCDC",
-    "ProcIEEE",
-    "TBME",
-    "JBHI",
-    "TNSRE",
-    "JNE",
-    "NatBME"
-   ]
-  }
- },
+ "backfills": {},
  "venues": {
   "CAL": {
    "last_ok": "2026-11-26"
   },
-  "FrontNeurosci": {
-   "last_ok": "2026-11-26"
-  },
   "IEEEMicro": {
-   "last_ok": "2026-11-26"
-  },
-  "JBHI": {
    "last_ok": "2026-11-26"
   },
   "JETC": {
@@ -37,40 +13,16 @@
   "JETCAS": {
    "last_ok": "2026-11-26"
   },
-  "JNE": {
-   "last_ok": "2026-11-26"
-  },
   "JSSC": {
    "last_ok": "2026-11-26"
   },
-  "JXCDC": {
-   "last_ok": "2026-11-26"
-  },
-  "NCE": {
-   "last_ok": "2026-11-26"
-  },
-  "NatBME": {
-   "last_ok": "2026-11-26"
-  },
-  "NatElectron": {
-   "last_ok": "2026-11-26"
-  },
-  "NatMachIntell": {
-   "last_ok": "2026-11-26"
-  },
   "OJ-SSCS": {
-   "last_ok": "2026-11-26"
-  },
-  "ProcIEEE": {
    "last_ok": "2026-11-26"
   },
   "SSC-L": {
    "last_ok": "2026-11-26"
   },
   "TACO": {
-   "last_ok": "2026-11-26"
-  },
-  "TBME": {
    "last_ok": "2026-11-26"
   },
   "TBioCAS": {
@@ -92,12 +44,6 @@
    "last_ok": "2026-11-26"
   },
   "TECS": {
-   "last_ok": "2026-11-26"
-  },
-  "TNNLS": {
-   "last_ok": "2026-11-26"
-  },
-  "TNSRE": {
    "last_ok": "2026-11-26"
   },
   "TRETS": {

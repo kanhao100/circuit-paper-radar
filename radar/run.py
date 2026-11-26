@@ -38,9 +38,16 @@ def is_front_matter(rec, front, jnames):
     return not t or not rec.get("authors") or bool(front.search(t)) or t.lower() in jnames
 
 
-def purge(store, front, jnames):
-    """Drop archived entries that the current front-matter rules reject. Returns the number removed."""
-    gone = [r["doi"] for r in store.records() if is_front_matter(r, front, jnames)]
+def configured_venues():
+    vy = util.load_yaml("venues.yaml")
+    return {v["short"] for v in (vy.get("journals") or []) + (vy.get("conferences") or [])}
+
+
+def purge(store, front, jnames, known=None):
+    """Drop archived entries that the current front-matter rules reject, and (with `known`) papers of
+    venues no longer listed in config/venues.yaml. Returns the number removed."""
+    gone = [r["doi"] for r in store.records()
+            if is_front_matter(r, front, jnames) or (known is not None and r.get("venue") not in known)]
     for doi in gone:
         store.remove(doi)
     return len(gone)
@@ -50,9 +57,9 @@ def clean():
     s = util.SETTINGS
     venues = util.load_yaml("venues.yaml")["journals"]
     store = Store()
-    n = purge(store, re.compile(s["front_matter_regex"]), {v["name"].lower() for v in venues})
+    n = purge(store, re.compile(s["front_matter_regex"]), {v["name"].lower() for v in venues}, configured_venues())
     store.save()
-    print(f"clean: removed {n} front-matter entries, {len(store)} papers left")
+    print(f"clean: removed {n} front-matter or unlisted-venue entries, {len(store)} papers left")
 
 
 def update(run_date, only=None):
@@ -68,7 +75,8 @@ def update(run_date, only=None):
            "gave_up": 0, "errors": [], "per_venue": {}}
     backfill = not state["venues"]
     log["backfill"] = backfill
-    log["purged"] = purge(store, front, {v["name"].lower() for v in util.load_yaml("venues.yaml")["journals"]})
+    log["purged"] = purge(store, front, {v["name"].lower() for v in util.load_yaml("venues.yaml")["journals"]},
+                          configured_venues())
 
     for v in venues:
         vs = state["venues"].get(v["short"], {})
@@ -179,6 +187,7 @@ def history(run_date):
     store, rules = Store(), Rules()
     log = {"date": run_date.isoformat(), "new": [], "updated": 0, "filled": [], "tier_changes": [],
            "gave_up": 0, "errors": [], "per_venue": {}, "backfill": True, "history": [r["id"] for r in todo]}
+    log["purged"] = purge(store, front, jnames, configured_venues())
     for req in todo:
         st = done.setdefault(req["id"], {"venues_done": []})
         for short in req["venues"]:

@@ -1,10 +1,18 @@
 # circuit-paper-radar
 
-每周自动收集 29 本电路、神经形态、生物医学电路、体系结构期刊的新论文，用关键词规则分类，生成一个可浏览的网页。
+每周自动收集电路、体系结构与 EDA 方向的论文，用关键词规则分类，生成一个可浏览的网页。
+
+- **期刊（17 本）：**
+  - 固态电路：JSSC、SSC-L、OJ-SSCS
+  - 电路与系统：TCAS-I、TCAS-II、TVLSI、JETCAS、TCASAI、TBioCAS
+  - 体系结构与 EDA：TC、TCAD、TACO、CAL、IEEE Micro、TECS、TRETS、JETC
+- **会议（20 个，来自 dblp，2018 年起）：** ISSCC、VLSI、CICC、DAC、ISCA 等
+
+2026-11-26 起只做电路方向。生物医学工程、神经形态与 AI、器件类 12 本期刊（JBHI、TBME、TNSRE、JNE、Nature BME、Frontiers in Neuroscience、TNNLS、Nature MI、NCE、Nature Electronics、Proc. IEEE、JXCDC）连同已抓的 39,564 篇，已移到本仓库外的 `期刊追踪\待安排_生医神经器件期刊`，等以后另建网站。从 `config/venues.yaml` 删掉的期刊，下次运行时会自动从存档里清掉。
 
 ## 怎么运行
 - **自动：** GitHub Actions 每周日 22:00 UTC 运行（`.github/workflows/update.yml`），抓新论文、补摘要、重新生成网站，并把结果提交回仓库。
-- **手动：** 在仓库的 Actions 页面选 `weekly-update` → Run workflow。`all` 是抓取加生成，`build` 是只按当前规则重新生成。
+- **手动：** 在仓库的 Actions 页面选 `weekly-update` → Run workflow。`all` 是抓取加生成，`build` 是只按当前规则重新生成，`history` 是执行 `config/backfill.yaml` 里还没做完的历史回填。
 - **改规则：** 修改 `config/rules.yaml` 并推送后，会自动只重新生成网站，不抓取。整个存档都会按新规则重新分类。
 
 ## 数据从哪来
@@ -19,7 +27,8 @@
 ## 文件
 | 路径 | 内容 |
 |---|---|
-| `config/venues.yaml` | 追踪的期刊和 ISSN |
+| `config/venues.yaml` | 追踪的期刊（ISSN）和会议（dblp 键名） |
+| `config/backfill.yaml` | 历史回填请求（推送后由 Actions 执行，每个只做一次） |
 | `config/rules.yaml` | 分类规则（领域、信号、任务、硬件、方法、学习方式、类型、验证、方向档） |
 | `config/settings.yaml` | 回填起点、重试节奏、请求间隔等 |
 | `data/papers/YYYY/YYYY-MM.jsonl` | 论文存档，按上线月份分文件，一行一篇，以 DOI 为键 |

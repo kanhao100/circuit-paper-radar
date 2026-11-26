@@ -1,35 +1,23 @@
-# 追踪的期刊（2026-11-26 定：原 6 本 + A 档 12 本 + B 档 7 本 + 可选 4 本）
+# 追踪的期刊：只做电路、体系结构与 EDA（2026-11-26 定，17 本）。
+# 生物医学工程、神经形态与 AI、器件类 12 本已移到 期刊追踪\待安排_生医神经器件期刊，等以后另建网站。
 # flags: hw = 硬件类期刊（方向档里视为"有硬件"）；biomed = 生物医学电路期刊（视为"医疗"）
-# issn 已在 2026-11-26 用 Crossref 核对；Frontiers 类期刊要用电子版 ISSN
+# issn 已在 2026-11-26 用 Crossref 核对
 journals:
   - {short: JSSC,     name: IEEE Journal of Solid-State Circuits,                                         issn: 0018-9200, flags: [hw], group: 固态电路, publisher: IEEE, desc: '固态电路期刊，芯片设计顶刊，常有 ISSCC 扩展版'}
   - {short: TCAS-I,   name: 'IEEE Transactions on Circuits and Systems I: Regular Papers',                issn: 1549-8328, flags: [hw], group: 电路与系统, publisher: IEEE, desc: '电路与系统汇刊 I，长文'}
   - {short: TCAS-II,  name: 'IEEE Transactions on Circuits and Systems II: Express Briefs',               issn: 1549-7747, flags: [hw], group: 电路与系统, publisher: IEEE, desc: '电路与系统汇刊 II，短文快报'}
-  - {short: TBioCAS,  name: IEEE Transactions on Biomedical Circuits and Systems,                          issn: 1932-4545, flags: [hw, biomed], group: 生物医学, publisher: IEEE, desc: '生物医学电路与系统汇刊，每年约 60–90 篇'}
+  - {short: TBioCAS,  name: IEEE Transactions on Biomedical Circuits and Systems,                          issn: 1932-4545, flags: [hw, biomed], group: 电路与系统, publisher: IEEE, desc: '生物医学电路与系统汇刊，每年约 60–90 篇'}
   - {short: TVLSI,    name: IEEE Transactions on Very Large Scale Integration (VLSI) Systems,              issn: 1063-8210, flags: [hw], group: 电路与系统, publisher: IEEE, desc: '超大规模集成系统汇刊'}
   - {short: TC,       name: IEEE Transactions on Computers,                                                issn: 0018-9340, flags: [hw], group: 体系结构与 EDA, publisher: IEEE, desc: '计算机汇刊：体系结构、系统、并行计算'}
   - {short: TCASAI,   name: IEEE Transactions on Circuits and Systems for Artificial Intelligence,         issn: 2996-6647, flags: [hw], group: 电路与系统, publisher: IEEE, desc: '面向人工智能的电路与系统汇刊，2024 年创刊'}
-  - {short: NCE,      name: Neuromorphic Computing and Engineering,                                        issn: 2634-4386, flags: [], group: 神经形态与 AI, publisher: IOP, desc: '神经形态计算与工程'}
-  - {short: NatElectron, name: Nature Electronics,                                                         issn: 2520-1131, flags: [hw], group: 器件与综合, publisher: Nature, desc: '自然·电子学'}
   - {short: TCAD,     name: IEEE Transactions on Computer-Aided Design of Integrated Circuits and Systems, issn: 0278-0070, flags: [hw], group: 体系结构与 EDA, publisher: IEEE, desc: '集成电路与系统计算机辅助设计汇刊（EDA）'}
   - {short: JETCAS,   name: IEEE Journal on Emerging and Selected Topics in Circuits and Systems,          issn: 2156-3357, flags: [hw], group: 电路与系统, publisher: IEEE, desc: '电路与系统新兴专题期刊，以专刊形式出版'}
   - {short: SSC-L,    name: IEEE Solid-State Circuits Letters,                                             issn: 2573-9603, flags: [hw], group: 固态电路, publisher: IEEE, desc: '固态电路快报，短文'}
   - {short: OJ-SSCS,  name: IEEE Open Journal of the Solid-State Circuits Society,                         issn: 2644-1349, flags: [hw], group: 固态电路, publisher: IEEE, desc: '固态电路学会开放获取期刊'}
-  - {short: JXCDC,    name: IEEE Journal on Exploratory Solid-State Computational Devices and Circuits,    issn: 2329-9231, flags: [hw], group: 器件与综合, publisher: IEEE, desc: '探索性固态计算器件与电路期刊'}
   - {short: JETC,     name: ACM Journal on Emerging Technologies in Computing Systems,                     issn: 1550-4832, flags: [hw], group: 体系结构与 EDA, publisher: ACM, desc: '新兴计算技术期刊'}
   - {short: TECS,     name: ACM Transactions on Embedded Computing Systems,                                issn: 1539-9087, flags: [hw], group: 体系结构与 EDA, publisher: ACM, desc: '嵌入式计算系统汇刊'}
   - {short: TRETS,    name: ACM Transactions on Reconfigurable Technology and Systems,                     issn: 1936-7406, flags: [hw], group: 体系结构与 EDA, publisher: ACM, desc: '可重构技术与系统汇刊（FPGA）'}
-  - {short: ProcIEEE, name: Proceedings of the IEEE,                                                       issn: 0018-9219, flags: [], group: 器件与综合, publisher: IEEE, desc: 'IEEE 会刊，以综述为主'}
-  # B 档：量中等，靠方向档和领域筛选
-  - {short: TBME,     name: IEEE Transactions on Biomedical Engineering,                                   issn: 0018-9294, flags: [biomed], group: 生物医学, publisher: IEEE, desc: '生物医学工程汇刊'}
-  - {short: JBHI,     name: IEEE Journal of Biomedical and Health Informatics,                             issn: 2168-2194, flags: [biomed], group: 生物医学, publisher: IEEE, desc: '生物医学与健康信息学期刊'}
-  - {short: TNSRE,    name: IEEE Transactions on Neural Systems and Rehabilitation Engineering,            issn: 1534-4320, flags: [biomed], group: 生物医学, publisher: IEEE, desc: '神经系统与康复工程汇刊'}
-  - {short: JNE,      name: Journal of Neural Engineering,                                                 issn: 1741-2560, flags: [biomed], group: 生物医学, publisher: IOP, desc: '神经工程期刊（脑机接口、神经接口）'}
-  - {short: TNNLS,    name: IEEE Transactions on Neural Networks and Learning Systems,                     issn: 2162-237X, flags: [], group: 神经形态与 AI, publisher: IEEE, desc: '神经网络与学习系统汇刊，偏算法'}
-  - {short: FrontNeurosci, name: Frontiers in Neuroscience,                                                issn: 1662-453X, flags: [], group: 神经形态与 AI, publisher: Frontiers, desc: '神经科学前沿，含神经形态工程专栏，发文量大'}
-  - {short: NatBME,   name: Nature Biomedical Engineering,                                                 issn: 2157-846X, flags: [biomed], group: 生物医学, publisher: Nature, desc: '自然·生物医学工程'}
-  # 可选 4 本
-  - {short: NatMachIntell, name: Nature Machine Intelligence,                                              issn: 2522-5839, flags: [], group: 神经形态与 AI, publisher: Nature, desc: '自然·机器智能'}
+  # 体系结构补充
   - {short: IEEEMicro, name: IEEE Micro,                                                                   issn: 0272-1732, flags: [hw], group: 体系结构与 EDA, publisher: IEEE, desc: 'IEEE Micro，体系结构杂志'}
   - {short: CAL,      name: IEEE Computer Architecture Letters,                                            issn: 1556-6056, flags: [hw], group: 体系结构与 EDA, publisher: IEEE, desc: '计算机体系结构快报'}
   - {short: TACO,     name: ACM Transactions on Architecture and Code Optimization,                        issn: 1544-3566, flags: [hw], group: 体系结构与 EDA, publisher: ACM, desc: '体系结构与代码优化汇刊'}

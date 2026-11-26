@@ -97,7 +97,7 @@ function renderControls() {
   META.venues.forEach(v => { let g = groups.find(x => x.name === v.group); if (!g) groups.push(g = { name: v.group, vs: [] }); g.vs.push(v); });
   $("venueGroups").innerHTML = groups.map(g => `<div class="vgroup"><h3>${esc(g.name)} <button class="link" data-group="${esc(g.name)}">全选</button></h3><div class="vchips">${
     g.vs.map(v => `<button class="vchip" data-venue="${esc(v.short)}" aria-pressed="${st.venues.has(v.short)}" title="${esc(v.name)}（${esc(v.publisher)}）"><b>${esc(v.short)} <span class="n">${vc[v.short] || 0}</span></b><span>${esc(v.desc)}</span></button>`).join("")}</div></div>`).join("");
-  $("venueSummary").textContent = st.venues.size ? [...st.venues].join("、") : `全部 ${META.venues.length} 本`;
+  $("venueSummary").textContent = st.venues.size ? [...st.venues].join("、") : `全部 ${META.venues.length} 个`;
 
   const forArea = DATA.filter(r => match(r, "area"));
   const ac = {}; let none = 0;
@@ -332,7 +332,8 @@ Promise.all([fetch("data/index.json").then(r => { if (!r.ok) throw new Error(r.s
     DATA = d; META = m;
     META.venues.forEach(v => VENUE[v.short] = v);
     DATA.forEach(r => { r._h = (r.t + " " + Object.values(r.tags).flat().join(" ") + " " + r.au.join(" ") + " " + r.tier + " " + r.v + " " + ((VENUE[r.v] || {}).name || "")).toLowerCase(); });
-    $("sub").textContent = `${META.venues.length} 本期刊 · 共 ${META.total} 篇 · 数据更新于 ${META.generated} · 标签由关键词规则自动判断`;
+    const nj = META.venues.filter(v => v.kind !== "conference").length, nc = META.venues.length - nj;
+    $("sub").textContent = `${nj} 本期刊${nc ? `、${nc} 个会议` : ""} · 共 ${META.total} 篇 · 数据更新于 ${META.generated} · 标签由关键词规则自动判断`;
     readParams(); wire(); renderLatest(); renderControls(); render();
   })
   .catch(e => { $("sub").textContent = `数据没有载入（${e.message}）。第一次运行完成前这里是空的。`; });
