@@ -33,3 +33,26 @@ journals:
   - {short: IEEEMicro, name: IEEE Micro,                                                                   issn: 0272-1732, flags: [hw], group: 体系结构与 EDA, publisher: IEEE, desc: 'IEEE Micro，体系结构杂志'}
   - {short: CAL,      name: IEEE Computer Architecture Letters,                                            issn: 1556-6056, flags: [hw], group: 体系结构与 EDA, publisher: IEEE, desc: '计算机体系结构快报'}
   - {short: TACO,     name: ACM Transactions on Architecture and Code Optimization,                        issn: 1544-3566, flags: [hw], group: 体系结构与 EDA, publisher: ACM, desc: '体系结构与代码优化汇刊'}
+
+# 会议：论文目录来自 dblp 全库文件（dblp 键名见 dblp 字段），摘要照样用 OpenAlex 按 DOI 补。2018 年起。
+conferences:
+  - {short: ISSCC,   name: IEEE International Solid-State Circuits Conference, dblp: [isscc], group: 会议·固态电路, publisher: IEEE, desc: '国际固态电路会议，芯片设计顶会', flags: [hw]}
+  - {short: VLSI,    name: Symposium on VLSI Technology and Circuits, dblp: [vlsic, vlsit], group: 会议·固态电路, publisher: IEEE, desc: 'VLSI 技术与电路研讨会（2022 起技术与电路合办）', flags: [hw]}
+  - {short: CICC,    name: IEEE Custom Integrated Circuits Conference, dblp: [cicc], group: 会议·固态电路, publisher: IEEE, desc: '定制集成电路会议', flags: [hw]}
+  - {short: ESSCIRC, name: European Solid-State Circuits Conference, dblp: [esscirc], group: 会议·固态电路, publisher: IEEE, desc: '欧洲固态电路会议', flags: [hw]}
+  - {short: A-SSCC,  name: IEEE Asian Solid-State Circuits Conference, dblp: [asscc], group: 会议·固态电路, publisher: IEEE, desc: '亚洲固态电路会议', flags: [hw]}
+  - {short: BioCAS,  name: IEEE Biomedical Circuits and Systems Conference, dblp: [biocas], group: 会议·电路与系统, publisher: IEEE, desc: '生物医学电路与系统会议', flags: [hw, biomed]}
+  - {short: AICAS,   name: IEEE International Conference on Artificial Intelligence Circuits and Systems, dblp: [aicas], group: 会议·电路与系统, publisher: IEEE, desc: '人工智能电路与系统会议', flags: [hw]}
+  - {short: ISCAS,   name: IEEE International Symposium on Circuits and Systems, dblp: [iscas], group: 会议·电路与系统, publisher: IEEE, desc: '电路与系统国际研讨会，量大面广', flags: [hw]}
+  - {short: DAC,     name: Design Automation Conference, dblp: [dac], group: 会议·EDA 与体系结构, publisher: ACM/IEEE, desc: '设计自动化会议', flags: [hw]}
+  - {short: ICCAD,   name: IEEE/ACM International Conference on Computer-Aided Design, dblp: [iccad], group: 会议·EDA 与体系结构, publisher: ACM/IEEE, desc: '计算机辅助设计国际会议', flags: [hw]}
+  - {short: DATE,    name: Design, Automation and Test in Europe, dblp: [date], group: 会议·EDA 与体系结构, publisher: IEEE, desc: '欧洲设计自动化与测试会议', flags: [hw]}
+  - {short: ASP-DAC, name: Asia and South Pacific Design Automation Conference, dblp: [aspdac], group: 会议·EDA 与体系结构, publisher: ACM/IEEE, desc: '亚太设计自动化会议', flags: [hw]}
+  - {short: ISCA,    name: International Symposium on Computer Architecture, dblp: [isca], group: 会议·EDA 与体系结构, publisher: ACM/IEEE, desc: '计算机体系结构国际研讨会', flags: [hw]}
+  - {short: MICRO,   name: IEEE/ACM International Symposium on Microarchitecture, dblp: [micro], group: 会议·EDA 与体系结构, publisher: ACM/IEEE, desc: '微体系结构国际研讨会', flags: [hw]}
+  - {short: HPCA,    name: IEEE International Symposium on High-Performance Computer Architecture, dblp: [hpca], group: 会议·EDA 与体系结构, publisher: IEEE, desc: '高性能计算机体系结构研讨会', flags: [hw]}
+  - {short: ASPLOS,  name: Architectural Support for Programming Languages and Operating Systems, dblp: [asplos], group: 会议·EDA 与体系结构, publisher: ACM, desc: '体系结构、编程语言与操作系统会议', flags: [hw]}
+  - {short: FPGA,    name: ACM/SIGDA International Symposium on Field-Programmable Gate Arrays, dblp: [fpga], group: 会议·FPGA 与神经形态, publisher: ACM, desc: 'FPGA 国际研讨会', flags: [hw]}
+  - {short: FCCM,    name: IEEE Symposium on Field-Programmable Custom Computing Machines, dblp: [fccm], group: 会议·FPGA 与神经形态, publisher: IEEE, desc: '可编程定制计算机研讨会', flags: [hw]}
+  - {short: FPL,     name: International Conference on Field-Programmable Logic and Applications, dblp: [fpl], group: 会议·FPGA 与神经形态, publisher: IEEE, desc: '可编程逻辑与应用会议', flags: [hw]}
+  - {short: ICONS,   name: International Conference on Neuromorphic Systems, dblp: [icons2, icons], group: 会议·FPGA 与神经形态, publisher: ACM/IEEE, desc: '神经形态系统国际会议', flags: [hw]}

@@ -50,7 +50,7 @@ def fill_abstracts(store, run_date, log):
         if not batch:
             continue
         params = {"filter": "doi:" + "|".join("https://doi.org/" + r["doi"] for r in batch),
-                  "per-page": size, "select": "doi,abstract_inverted_index"}
+                  "per-page": size, "select": "doi,abstract_inverted_index,publication_date"}
         if key:
             params["api_key"] = key
         try:
@@ -58,10 +58,12 @@ def fill_abstracts(store, run_date, log):
         except util.HttpError as e:  # quota or outage: keep the rest pending, do not count as an attempt
             log["errors"].append(f"OpenAlex: {e}")
             break
-        found = {}
+        found, dates = {}, {}
         for w in data.get("results", []):
             if w.get("doi"):
-                found[w["doi"].lower().replace("https://doi.org/", "")] = rebuild(w.get("abstract_inverted_index"))
+                d = w["doi"].lower().replace("https://doi.org/", "")
+                found[d] = rebuild(w.get("abstract_inverted_index"))
+                dates[d] = w.get("publication_date")
         for r in batch:
             r["abstract_attempts"] = r.get("abstract_attempts", 0) + 1
             r["abstract_last_try"] = run_date.isoformat()
@@ -69,5 +71,10 @@ def fill_abstracts(store, run_date, log):
             if text:
                 r["abstract"], r["abstract_source"], r["abstract_status"] = text, "openalex", "ok"
                 filled.append(r["doi"])
-            store.touch(r)
+            if not r.get("online_date") and dates.get(r["doi"]):
+                store.remove(r["doi"])          # moves from the per-year shard to its month shard
+                r["online_date"] = dates[r["doi"]]
+                store.put(r)
+            else:
+                store.touch(r)
     return filled, gave_up, len(todo)

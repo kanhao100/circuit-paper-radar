@@ -13,8 +13,11 @@ PAPERS = os.path.join(DATA, "papers")
 
 
 def shard_of(rec):
-    month = (rec.get("online_date") or rec.get("first_seen") or "0000-00")[:7]
-    return month
+    if rec.get("online_date"):
+        return rec["online_date"][:7]
+    if rec.get("year"):                      # conference paper not yet dated: one shard per year
+        return f"{rec['year']}-conf"
+    return (rec.get("first_seen") or "0000-00")[:7]
 
 
 class Store:

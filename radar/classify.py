@@ -61,7 +61,8 @@ class Rules:
         self.by_id = {t["id"]: t for t in self.tags}
         self.venues = {}
         if os.path.exists(venues_path):
-            for v in yaml.safe_load(open(venues_path, encoding="utf-8")).get("journals", []):
+            vy = yaml.safe_load(open(venues_path, encoding="utf-8"))
+            for v in (vy.get("journals", []) or []) + (vy.get("conferences", []) or []):
                 self.venues[v["short"]] = v
 
     # --- pattern scoring -------------------------------------------------

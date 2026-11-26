@@ -1,0 +1,85 @@
+"""Import conference papers from the dblp full dump (dblp.xml.gz) into the archive.
+
+python -m radar.dblp path/to/dblp.xml.gz [--from-year 2018]
+
+Venues come from config/venues.yaml -> conferences (field `dblp`: list of dblp keys such as isscc).
+New papers enter with abstract_status=pending; the weekly run fills abstracts (and dates) from OpenAlex.
+Papers already in the archive are left alone, so re-running with a newer dump only adds new ones.
+"""
+import argparse
+import gzip
+import html
+import re
+
+from . import util
+from .store import Store
+
+FIELD = re.compile(r"<(author|title|year|pages|booktitle|ee|crossref)(?: [^>]*)?>(.*?)</\1>", re.S)
+TAG = re.compile(r"<[^>]+>")
+
+
+def iter_dblp(path, keys):
+    keyrx = re.compile(r'<inproceedings [^>]*key="conf/(' + "|".join(map(re.escape, keys)) + r')/([^"]+)"')
+    buf, cur = [], None
+    with gzip.open(path, "rt", encoding="iso-8859-1", errors="replace") as fh:
+        for line in fh:
+            if cur is None:
+                m = keyrx.search(line)
+                if not m:
+                    continue
+                cur, buf = (m.group(1), m.group(2)), [line]
+            else:
+                buf.append(line)
+            if "</inproceedings>" in line:
+                rec, (k, rest), cur = "".join(buf), cur, None
+                f = {"authors": [], "ee": []}
+                for tag, val in FIELD.findall(rec):
+                    val = html.unescape(TAG.sub("", val)).strip()
+                    if tag == "author":
+                        f["authors"].append(re.sub(r" \d{4}$", "", val))   # dblp disambiguation suffix
+                    elif tag == "ee":
+                        f["ee"].append(val)
+                    else:
+                        f[tag] = val
+                f["dblp_key"] = f"conf/{k}/{rest}"
+                f["dblp_venue"] = k
+                yield f
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("dump")
+    ap.add_argument("--from-year", type=int, default=2018)
+    a = ap.parse_args(argv)
+    confs = util.load_yaml("venues.yaml").get("conferences", [])
+    short_of = {k: c["short"] for c in confs for k in c["dblp"]}
+    front = re.compile(util.SETTINGS["front_matter_regex"])
+    store, today = Store(), util.today().isoformat()
+    added = skipped = nodoi = 0
+    for f in iter_dblp(a.dump, list(short_of)):
+        year = int(f.get("year") or 0)
+        if year < a.from_year:
+            continue
+        title = f.get("title", "").rstrip(".").strip()
+        doi = next((re.sub(r"^https?://(dx\.)?doi\.org/", "", e).lower() for e in f["ee"] if "doi.org/" in e), None)
+        if not doi:
+            nodoi += 1
+            continue
+        if not title or not f["authors"] or front.search(title):
+            skipped += 1
+            continue
+        if store.get(doi):
+            continue
+        store.put({"doi": doi, "title": title, "authors": f["authors"], "venue": short_of[f["dblp_venue"]],
+                   "year": year, "online_date": None, "issue_date": str(year), "volume": None, "issue": None,
+                   "pages": f.get("pages"), "url": f"https://doi.org/{doi}", "dblp": f["dblp_key"],
+                   "first_seen": today, "abstract": None, "abstract_source": None, "abstract_status": "pending",
+                   "abstract_attempts": 0, "abstract_last_try": None, "updated": today})
+        added += 1
+    shards = store.save()
+    print(f"dblp import: added {added}, skipped {skipped} (front matter/no authors), no DOI {nodoi}, "
+          f"archive now {len(store)}, shards written {shards}")
+
+
+if __name__ == "__main__":
+    main()

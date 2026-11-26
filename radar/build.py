@@ -19,7 +19,8 @@ OUT = os.path.join(util.SITE, "data")
 
 def build():
     rules, store = Rules(), Store()
-    venues = util.load_yaml("venues.yaml")["journals"]
+    vy = util.load_yaml("venues.yaml")
+    venues = [dict(v, kind="journal") for v in vy["journals"]] + [dict(v, kind="conference") for v in vy.get("conferences", [])]
     os.makedirs(os.path.join(OUT, "detail"), exist_ok=True)
     index, details = [], {}
     for r in store.records():
@@ -66,7 +67,7 @@ def build():
             "tiers": [o["name"] for o in rules.tier_cfg["order"]],
             "areas": [{"name": t["name"], "desc": t.get("desc", "")} for t in rules.tags if t["dim"] == "area"],
             "dims": rules.dimensions,
-            "venues": [{k: v.get(k, "") for k in ("short", "name", "group", "publisher", "desc")} for v in venues],
+            "venues": [{k: v.get(k, "") for k in ("short", "name", "group", "publisher", "desc", "kind")} for v in venues],
             "runs": runs, "backfill_from": str(util.SETTINGS["backfill_from"])}
     with open(os.path.join(OUT, "meta.json"), "w", encoding="utf-8", newline="\n") as fh:
         json.dump(meta, fh, ensure_ascii=False, indent=1)
