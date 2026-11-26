@@ -1,6 +1,6 @@
 # circuit-paper-radar
 
-每周自动收集 18 本电路 / 神经形态 / 生物医学电路期刊的新论文，用关键词规则分类，生成一个只给自己看的网页。
+每周自动收集 29 本电路、神经形态、生物医学电路、体系结构期刊的新论文，用关键词规则分类，生成一个可浏览的网页。
 
 ## 怎么运行
 - **自动：** GitHub Actions 每周一北京时间 09:00 运行（`.github/workflows/update.yml`），抓新论文、补摘要、重新生成网站，并把结果提交回仓库。
@@ -26,10 +26,13 @@
 | `data/runs/YYYY-MM-DD.json` | 每次运行的记录：新增、补到摘要、换档、出错 |
 | `data/state.json` | 每本期刊上次成功抓取的日期 |
 | `site/` | 网站：`index.html` 加生成的 `data/` |
+| `data/logs/last-run.log` | 最近一次运行的完整输出 |
 
 标签不存进存档，每次生成网站时按规则现算。方向档只在网站上用，不要导入成 Zotero 的 `tier:` 标签。
 
-## 网站托管（Cloudflare Pages，只有自己能看）
-1. Cloudflare 控制台 → Workers & Pages → Create → Pages → Connect to Git，选这个仓库。
-2. 设置：Production branch `main`；Framework preset 选 None；Build command 留空；Build output directory 填 `site`。
-3. 只让自己访问：先在 Pages 项目的 Settings 里开启 access policy（默认只保护预览部署）。再按 Cloudflare 文档 "Enable Access on your pages.dev domain" 的步骤，把 Access 应用的 Subdomain 里的 `*` 删掉，使正式域名也受保护。策略设为 Include → Emails → 自己的邮箱；登录方式加上 One-time PIN。
+## 网站（GitHub Pages，公开）
+- 地址：https://kanhao100.github.io/circuit-paper-radar/
+- 每次运行完由 workflow 自己发布（`deploy` 这一步）。
+- 第一次需要在仓库 Settings → Pages → Build and deployment → Source 里选 **GitHub Actions**。免费账号要求仓库是公开的。
+- 网页带 `noindex`，搜索引擎不收录，但知道地址的人都能打开。
+- 运行日志在 `data/logs/last-run.log`。运行失败时也会提交日志，方便排查。

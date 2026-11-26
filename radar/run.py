@@ -66,6 +66,8 @@ def update(run_date, only=None):
                 continue
             abstract = r.pop("_abstract")
             old = store.get(r["doi"])
+            if old is None and (r.get("online_date") or "9999") < str(s["backfill_from"]):
+                continue  # an old paper that only showed up because its metadata was re-deposited
             if old is None:
                 r.update({"first_seen": run_date.isoformat(), "abstract": abstract,
                           "abstract_source": "crossref" if abstract else None,

@@ -1,4 +1,4 @@
-# 追踪的期刊（2026-11-26 定：原 6 本 + A 档 12 本）
+# 追踪的期刊（2026-11-26 定：原 6 本 + A 档 12 本 + B 档 7 本 + 可选 4 本）
 # flags: hw = 硬件类期刊（方向档里视为"有硬件"）；biomed = 生物医学电路期刊（视为"医疗"）
 # issn 已在 2026-11-26 用 Crossref 核对；Frontiers 类期刊要用电子版 ISSN
 journals:
@@ -20,3 +20,16 @@ journals:
   - {short: TECS,     name: ACM Transactions on Embedded Computing Systems,                                issn: 1539-9087, flags: [hw]}
   - {short: TRETS,    name: ACM Transactions on Reconfigurable Technology and Systems,                     issn: 1936-7406, flags: [hw]}
   - {short: ProcIEEE, name: Proceedings of the IEEE,                                                       issn: 0018-9219, flags: []}
+  # B 档：量中等，靠方向档和领域筛选
+  - {short: TBME,     name: IEEE Transactions on Biomedical Engineering,                                   issn: 0018-9294, flags: [biomed]}
+  - {short: JBHI,     name: IEEE Journal of Biomedical and Health Informatics,                             issn: 2168-2194, flags: [biomed]}
+  - {short: TNSRE,    name: IEEE Transactions on Neural Systems and Rehabilitation Engineering,            issn: 1534-4320, flags: [biomed]}
+  - {short: JNE,      name: Journal of Neural Engineering,                                                 issn: 1741-2560, flags: [biomed]}
+  - {short: TNNLS,    name: IEEE Transactions on Neural Networks and Learning Systems,                     issn: 2162-237X, flags: []}
+  - {short: FrontNeurosci, name: Frontiers in Neuroscience,                                                issn: 1662-453X, flags: []}
+  - {short: NatBME,   name: Nature Biomedical Engineering,                                                 issn: 2157-846X, flags: [biomed]}
+  # 可选 4 本
+  - {short: NatMachIntell, name: Nature Machine Intelligence,                                              issn: 2522-5839, flags: []}
+  - {short: IEEEMicro, name: IEEE Micro,                                                                   issn: 0272-1732, flags: [hw]}
+  - {short: CAL,      name: IEEE Computer Architecture Letters,                                            issn: 1556-6056, flags: [hw]}
+  - {short: TACO,     name: ACM Transactions on Architecture and Code Optimization,                        issn: 1544-3566, flags: [hw]}
