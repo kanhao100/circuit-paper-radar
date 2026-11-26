@@ -1,4 +1,5 @@
 history: no pending backfill requests
-classify: all 40912 from scratch (no cache yet); results changed for 0 papers (tier 0) [553.1s]
-build: 40912 papers, 40091 abstracts in 116 month files
+abstracts for new papers: filled 15460 (tried 16604), still pending 1144, errors 0
+classify: 40843 reused, 15796 new, 1 with changed title/abstract; results changed for 0 papers (tier 0) [207.4s]
+build: 56640 papers, 55496 abstracts in 116 month files
 exit: 0
