@@ -149,7 +149,7 @@ tags:
       - 'neural (?:interfaces?|recording|probes?|implants?|stimulat\w*|signal acquisition)|neuroprosthe\w*|brain-(?:computer|machine)'
       - 'biosens\w*|bio-?signals?|biopotential|physiological|electrophysiolog\w*|point-of-care|lab-on-(?:a-)?chip'
       - 'retina|cochlea\w*|hearing aids?|pacemaker|drug delivery|optogenetic'
-      - 'image-guided surgery|surgical (?:robots?|guid\w*|navigation)|skin lesions?|lung nodules?|tumou?rs?|cancer|retinal (?:oct|images?)|\boct images?|fall[- ]risk'
+      - {re: 'image-guided surgery|surgical (?:robots?|guid\w*|navigation)|skin lesions?|lung nodules?|tumou?rs?|cancer|retinal (?:oct|images?)|\boct images?|fall[- ]risk', title_only: true}
     any_of_tags: [signal/ecg, signal/eeg, signal/ecog, signal/neural, signal/emg, signal/ppg, signal/pcg, signal/bcg,
                   signal/bioz, signal/biochem, signal/gas, signal/imaging, signal/resp,
                   task/arrhythmia, task/af, task/qrs, task/seizure, task/bci, task/mi, task/spikesort, task/disease,
