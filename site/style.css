@@ -7,6 +7,7 @@
   --t-c: #b0344f; --t-c-bg: #fbe8ec; --t-e: #2459a8; --t-e-bg: #e5edf9; --t-d: #8a5a00; --t-d-bg: #fbf0d9;
   --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100; --s5: #e87ba4; --s6: #008300;
   --grid: #e8ebee;
+  --hl: #c08a00; --hl-bg: #fdf7e6; --hl-tag: #f7e3ac; --hl-ink: #5a3c00;   /* highlighted venues (JSSC, ISSCC) */
   --font-body: "IBM Plex Sans", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
 }
@@ -19,6 +20,7 @@
     --t-c: #f2a0b2; --t-c-bg: #3d2129; --t-e: #9dbdf0; --t-e-bg: #1f2b40; --t-d: #f0c46a; --t-d-bg: #3a2e14;
     --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #0ca30c;
     --grid: #2a3037;
+    --hl: #e0b34f; --hl-bg: #262012; --hl-tag: #4a3b14; --hl-ink: #ffdc8f;
   }
 }
 * { box-sizing: border-box; }
@@ -69,6 +71,8 @@ input[type="search"] { flex: 1 1 240px; }
 .vchip b { font-size: 0.82rem; }
 .vchip span { font-size: 0.72rem; color: var(--muted); }
 .vchip .n { font-family: var(--font-mono); }
+.vchip.hl { border-color: var(--hl); background: var(--hl-bg); }
+.vchip.hl b { color: var(--hl-ink); }
 .vchip[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
 .bar { position: sticky; top: 0; z-index: 5; background: var(--bg); padding-block: 8px; border-bottom: 1px solid var(--line); display: grid; gap: 6px; }
 .selbar { font-size: 0.84rem; }
@@ -92,6 +96,9 @@ input[type="search"] { flex: 1 1 240px; }
 .dimtag { color: var(--muted); } .dimtag b { font-weight: 500; color: var(--fg); }
 .meta { font-size: 0.79rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 3px 12px; align-items: center; }
 .venue { font-weight: 600; color: var(--fg); }
+.venue.hl { background: var(--hl-tag); color: var(--hl-ink); border-radius: 4px; padding: 0 6px; }
+/* a highlighted paper: gold bar on the left and a light gold background; content stays aligned with the others */
+.item.hl { background: var(--hl-bg); box-shadow: inset 3px 0 0 var(--hl); margin-inline: -11px -8px; padding-inline: 11px 8px; }
 .pending { color: var(--warn); font-size: 0.79rem; }
 .body details { font-size: 0.85rem; }
 .body summary { cursor: pointer; color: var(--accent); width: fit-content; }
@@ -123,6 +130,9 @@ td.l, th.l { text-align: left; }
 td a { white-space: nowrap; }
 #monthView { max-width: 22rem; }
 tr.grp td { background: var(--chip-bg); font-weight: 600; text-align: left; }
+tr.hl td { background: var(--hl-bg); }
+tr.hl td:first-child { box-shadow: inset 3px 0 0 var(--hl); }
+tr.hl td:first-child b { color: var(--hl-ink); }
 td .full { color: var(--muted); font-size: 0.76rem; }
 .spark { display: block; }
 .areas { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; }

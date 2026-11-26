@@ -104,7 +104,7 @@ def build(verify=False):
             "years": [{"y": y, "n": len(by_year[y])} for y in sorted(by_year, reverse=True)],
             "areas": [{"name": t["name"], "desc": t.get("desc", "")} for t in rules.tags if t["dim"] == "area"],
             "dims": rules.dimensions,
-            "venues": [{k: v.get(k, "") for k in ("short", "name", "group", "publisher", "desc", "kind")} for v in venues],
+            "venues": [{k: v.get(k, "") for k in ("short", "name", "group", "publisher", "desc", "kind", "highlight")} for v in venues],
             "runs": runs, "backfill_from": str(util.SETTINGS["backfill_from"])}
     with open(os.path.join(OUT, "meta.json"), "w", encoding="utf-8", newline="\n") as fh:
         json.dump(meta, fh, ensure_ascii=False, indent=1)

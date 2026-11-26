@@ -173,7 +173,9 @@ function renderControls() {
   const groups = [];
   META.venues.forEach(v => { let g = groups.find(x => x.name === v.group); if (!g) groups.push(g = { name: v.group, vs: [] }); g.vs.push(v); });
   $("venueGroups").innerHTML = groups.map(g => `<div class="vgroup"><h3>${esc(g.name)} <button class="link" data-group="${esc(g.name)}">全选</button></h3><div class="vchips">${
-    g.vs.map(v => `<button class="vchip" data-venue="${esc(v.short)}" aria-pressed="${st.venues.has(v.short)}" title="${esc(v.name)}（${esc(v.publisher)}）"><b>${esc(v.short)} <span class="n">${vc[v.short] || 0}</span></b><span>${esc(v.desc)}</span></button>`).join("")}</div></div>`).join("");
+    g.vs.map(v => `<button class="vchip${v.highlight ? " hl" : ""}" data-venue="${esc(v.short)}" aria-pressed="${st.venues.has(v.short)}" title="${esc(v.name)}（${esc(v.publisher)}）"><b>${esc(v.short)} <span class="n">${vc[v.short] || 0}</span></b><span>${esc(v.desc)}</span></button>`).join("")}</div></div>`).join("");
+  const hl = META.venues.filter(v => v.highlight).map(v => v.short);
+  $("hlHint").textContent = hl.length ? `金色标出的是重点关注：${hl.join("、")}。` : "";
   $("venueSummary").textContent = st.venues.size ? [...st.venues].join("、") : `全部 ${META.venues.length} 个`;
 
   const forArea = DATA.filter(r => match(r, "area"));
@@ -203,14 +205,14 @@ function item(r) {
   else if (r.ab === "pending") abs = `<span class="pending">摘要待补（已试 ${r.tries} 次，之后每次更新会自动再试）</span>`;
   else if (r.ab === "gave_up") abs = `<span class="hint">一年内未取到摘要，标签只按标题判断</span>`;
   const v = VENUE[r.v] || {};
-  return `<div class="item">
+  return `<div class="item${v.highlight ? " hl" : ""}">
     <input type="checkbox" class="sel" data-id="${esc(r.id)}" ${SEL.has(r.id) ? "checked" : ""} aria-label="选择这篇">
     <button class="star" data-id="${esc(r.id)}" aria-pressed="${inCol}" title="${inCol ? "从" : "加入"}收藏夹「${esc(COLS.active)}」">${inCol ? "★" : "☆"}</button>
     <span class="tier ${code}" title="${esc(r.tier)}">${esc(tierShort(r.tier))}</span>
     <div class="body">
       <div class="t"><a href="https://doi.org/${esc(r.id)}" target="_blank" rel="noopener">${esc(r.t)}</a></div>
       ${areas ? `<div class="tags">${areas}</div>` : ""}${dims ? `<div class="tags">${dims}</div>` : ""}
-      <div class="meta"><span class="venue" title="${esc(v.name || "")}">${esc(r.v)}</span>${r.d ? `<span class="mono">上线 ${esc(r.d)}</span>` : ""}<span>${esc(au)}</span>${r.vi ? `<span class="mono">${esc(r.vi)}</span>` : ""}</div>
+      <div class="meta"><span class="venue${v.highlight ? " hl" : ""}" title="${esc(v.name || "")}${v.highlight ? "（重点关注）" : ""}">${esc(r.v)}</span>${r.d ? `<span class="mono">上线 ${esc(r.d)}</span>` : ""}<span>${esc(au)}</span>${r.vi ? `<span class="mono">${esc(r.vi)}</span>` : ""}</div>
       ${abs}
     </div></div>`;
 }

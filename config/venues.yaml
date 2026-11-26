@@ -1,9 +1,10 @@
 # 追踪的期刊：只做电路、体系结构与 EDA（2026-11-26 定，17 本）。
 # 生物医学工程、神经形态与 AI、器件类 12 本已移到 期刊追踪\待安排_生医神经器件期刊，等以后另建网站。
 # flags: hw = 硬件类期刊（方向档里视为"有硬件"）；biomed = 生物医学电路期刊（视为"医疗"）
+# highlight: true = 重点关注，网页上用金色标出（2026-11-26：JSSC、ISSCC）
 # issn 已在 2026-11-26 用 Crossref 核对
 journals:
-  - {short: JSSC,     name: IEEE Journal of Solid-State Circuits,                                         issn: 0018-9200, flags: [hw], group: 固态电路, publisher: IEEE, desc: '固态电路期刊，芯片设计顶刊，常有 ISSCC 扩展版'}
+  - {short: JSSC,     name: IEEE Journal of Solid-State Circuits,                                         issn: 0018-9200, flags: [hw], group: 固态电路, publisher: IEEE, highlight: true, desc: '固态电路期刊，芯片设计顶刊，常有 ISSCC 扩展版'}
   - {short: TCAS-I,   name: 'IEEE Transactions on Circuits and Systems I: Regular Papers',                issn: 1549-8328, flags: [hw], group: 电路与系统, publisher: IEEE, desc: '电路与系统汇刊 I，长文'}
   - {short: TCAS-II,  name: 'IEEE Transactions on Circuits and Systems II: Express Briefs',               issn: 1549-7747, flags: [hw], group: 电路与系统, publisher: IEEE, desc: '电路与系统汇刊 II，短文快报'}
   - {short: TBioCAS,  name: IEEE Transactions on Biomedical Circuits and Systems,                          issn: 1932-4545, flags: [hw, biomed], group: 电路与系统, publisher: IEEE, desc: '生物医学电路与系统汇刊，每年约 60–90 篇'}
@@ -24,7 +25,7 @@ journals:
 
 # 会议：论文目录来自 dblp 全库文件（dblp 键名见 dblp 字段），摘要照样用 OpenAlex 按 DOI 补。2018 年起。
 conferences:
-  - {short: ISSCC,   name: IEEE International Solid-State Circuits Conference, dblp: [isscc], group: 会议·固态电路, publisher: IEEE, desc: '国际固态电路会议，芯片设计顶会', flags: [hw]}
+  - {short: ISSCC,   name: IEEE International Solid-State Circuits Conference, dblp: [isscc], group: 会议·固态电路, publisher: IEEE, highlight: true, desc: '国际固态电路会议，芯片设计顶会', flags: [hw]}
   - {short: VLSI,    name: Symposium on VLSI Technology and Circuits, dblp: [vlsic, vlsit], group: 会议·固态电路, publisher: IEEE, desc: 'VLSI 技术与电路研讨会（2022 起技术与电路合办）', flags: [hw]}
   - {short: CICC,    name: IEEE Custom Integrated Circuits Conference, dblp: [cicc], group: 会议·固态电路, publisher: IEEE, desc: '定制集成电路会议', flags: [hw]}
   - {short: ESSCIRC, name: European Solid-State Circuits Conference, dblp: [esscirc], group: 会议·固态电路, publisher: IEEE, desc: '欧洲固态电路会议', flags: [hw]}

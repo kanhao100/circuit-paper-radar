@@ -131,7 +131,7 @@ function render(meta, stats) {
     rows.push(`<tr class="grp"><td colspan="7">${esc(g)} · ${vs.length} 本 · ${n} 篇</td></tr>`);
     vs.forEach(v => {
       const t = stats.venue_totals[v.short] || { n: 0, ok: 0 };
-      rows.push(`<tr><td class="l"><b>${esc(v.short)}</b></td><td class="l">${esc(v.name)}<div class="full">${esc(v.desc)}</div></td><td class="l">${esc(v.publisher)}</td>
+      rows.push(`<tr${v.highlight ? ' class="hl" title="重点关注"' : ""}><td class="l"><b>${esc(v.short)}</b></td><td class="l">${esc(v.name)}<div class="full">${esc(v.desc)}</div></td><td class="l">${esc(v.publisher)}</td>
         <td class="mono">${t.n}</td><td class="mono">${t.n ? Math.round(t.ok / t.n * 100) : 0}%</td><td class="l">${spark(stats.venue_month[v.short] || {}, months)}</td>
         <td><a href="index.html?venue=${encodeURIComponent(v.short)}&${ALL}">看论文</a></td></tr>`);
     });
