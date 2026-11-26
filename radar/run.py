@@ -207,6 +207,9 @@ def history(run_date):
             for r in recs:
                 if is_front_matter(r, front, jnames) or store.get(r["doi"]):
                     continue
+                if (r.get("online_date") or "9999") < str(req["from"]):
+                    continue          # an older paper whose DOI was only re-registered in the window
+
                 abstract = r.pop("_abstract")
                 r.update({"first_seen": run_date.isoformat(), "abstract": abstract, "history": req["id"],
                           "abstract_source": "crossref" if abstract else None,
