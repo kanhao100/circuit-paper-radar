@@ -42,6 +42,11 @@ class Store:
         self.by_doi[rec["doi"]] = rec
         self.dirty.add(shard_of(rec))
 
+    def remove(self, doi):
+        rec = self.by_doi.pop(doi, None)
+        if rec is not None:
+            self.dirty.add(shard_of(rec))
+
     def touch(self, rec):
         self.dirty.add(shard_of(rec))
 

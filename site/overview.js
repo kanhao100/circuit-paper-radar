@@ -121,7 +121,7 @@ function render(meta, stats) {
   $("venueRows").innerHTML = rows.join("");
 
   const counts = stats.area_counts, maxA = Math.max(...Object.values(counts), 1);
-  $("areaNote").textContent = `领域按标题判断（核心方向也看摘要），一篇论文可以属于多个领域。另有 ${stats.no_area} 篇没有归入任何领域，多是神经科学和健康信息学方向的论文。`;
+  $("areaNote").textContent = `领域按标题判断（核心方向也看摘要），一篇论文可以属于多个领域。另有 ${stats.no_area} 篇没有归入任何领域，可以在论文列表的"领域"里选"未归入领域"查看。`;
   $("areaCards").innerHTML = meta.areas.filter(a => counts[a.name]).sort((a, b) => counts[b.name] - counts[a.name]).map(a => {
     const tops = (stats.area_venues[a.name] || []).map(([v, n]) => `${esc(v)} ${n}`).join(" · ");
     const ex = (stats.area_examples[a.name] || []).map(x => `<li><a href="https://doi.org/${esc(x.id)}" target="_blank" rel="noopener">${esc(x.t)}</a> <span class="hint">${esc(x.v)}</span></li>`).join("");

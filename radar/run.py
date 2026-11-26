@@ -32,6 +32,29 @@ def save_state(state):
         json.dump(state, fh, ensure_ascii=False, indent=1, sort_keys=True)
 
 
+def is_front_matter(rec, front, jnames):
+    """Covers, tables of contents, society notices, editorials, corrections: no authors or a front-matter title."""
+    t = (rec.get("title") or "").strip()
+    return not t or not rec.get("authors") or bool(front.search(t)) or t.lower() in jnames
+
+
+def purge(store, front, jnames):
+    """Drop archived entries that the current front-matter rules reject. Returns the number removed."""
+    gone = [r["doi"] for r in store.records() if is_front_matter(r, front, jnames)]
+    for doi in gone:
+        store.remove(doi)
+    return len(gone)
+
+
+def clean():
+    s = util.SETTINGS
+    venues = util.load_yaml("venues.yaml")["journals"]
+    store = Store()
+    n = purge(store, re.compile(s["front_matter_regex"]), {v["name"].lower() for v in venues})
+    store.save()
+    print(f"clean: removed {n} front-matter entries, {len(store)} papers left")
+
+
 def update(run_date, only=None):
     s = util.SETTINGS
     venues = util.load_yaml("venues.yaml")["journals"]
@@ -45,6 +68,7 @@ def update(run_date, only=None):
            "gave_up": 0, "errors": [], "per_venue": {}}
     backfill = not state["venues"]
     log["backfill"] = backfill
+    log["purged"] = purge(store, front, {v["name"].lower() for v in util.load_yaml("venues.yaml")["journals"]})
 
     for v in venues:
         vs = state["venues"].get(v["short"], {})
@@ -62,7 +86,7 @@ def update(run_date, only=None):
             continue
         n_new = 0
         for r in recs:
-            if not r["title"] or front.search(r["title"]) or r["title"].lower() in jnames:
+            if is_front_matter(r, front, jnames):
                 continue
             abstract = r.pop("_abstract")
             old = store.get(r["doi"])
@@ -129,7 +153,7 @@ def update(run_date, only=None):
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["update", "build", "all"])
+    ap.add_argument("cmd", choices=["update", "build", "all", "clean"])
     ap.add_argument("--date", help="pretend today is this date (YYYY-MM-DD)")
     ap.add_argument("--only", help="comma-separated venue short names")
     a = ap.parse_args(argv)
@@ -140,7 +164,9 @@ def main(argv=None):
         if not log["per_venue"]:
             print("every Crossref query failed; not rebuilding")
             sys.exit(1)
-    if a.cmd in ("build", "all"):
+    if a.cmd == "clean":
+        clean()
+    if a.cmd in ("build", "all", "clean"):
         build.build()
 
 

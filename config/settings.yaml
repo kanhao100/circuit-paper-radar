@@ -20,5 +20,5 @@ abstract_retry:
   give_up_days: 365       # 满一年仍没有摘要，标记为"已放弃"，只按标题打标签
   batch_size: 50          # OpenAlex 一次按 DOI 查询的数量
 
-# 不收录的条目：期刊封面、目录、编委会、勘误等（只看标题）
-front_matter_regex: '(?i)^(?:front cover|back cover|table of contents|blank page|in memoriam)|publication information|information for authors|society information|editorial board|call for (?:papers|nominations|participation)|^(?:guest )?editorials?\b|corrections? to|\berratum\b|\bretraction\b|associate editor|reviewers? list|list of reviewers|ieee open access'
+# 不收录的条目：期刊封面、目录、编委会、勘误、学会广告等（只看标题）。另外，没有作者的条目一律不收录。
+front_matter_regex: '(?i)^(?:front cover|back cover|table of contents|blank page|in memoriam)|publication information|information for authors|society information|editorial board|call for (?:papers|nominations|participation)|^(?:guest )?editorials?\b|corrections? to|\berratum\b|\bretraction\b|associate editor|reviewers? list|list of reviewers|ieee open access|\beditorial\b(?!-)|^(?:correction|erratum|retraction)\s*(?::|to\b|notice)|^(?:author|publisher) correction|^(?:reply|response) to\b|scanning the issue|special issues?/special sections|future special issues|ieee connects you|membership benefits|ieee foundation|^computing edge$|unlock the benefits|recognize excellence|\bawards?\b.*(?:call|nominations)|^in this issue|^about this issue|^this month in|^news (?:&|and) views|^obituary'
