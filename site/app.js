@@ -172,11 +172,19 @@ function renderControls() {
   const vc = {}; forVenue.forEach(r => vc[r.v] = (vc[r.v] || 0) + 1);
   const groups = [];
   META.venues.forEach(v => { let g = groups.find(x => x.name === v.group); if (!g) groups.push(g = { name: v.group, vs: [] }); g.vs.push(v); });
-  $("venueGroups").innerHTML = groups.map(g => `<div class="vgroup"><h3>${esc(g.name)} <button class="link" data-group="${esc(g.name)}">全选</button></h3><div class="vchips">${
-    g.vs.map(v => `<button class="vchip${v.highlight ? " hl" : ""}" data-venue="${esc(v.short)}" aria-pressed="${st.venues.has(v.short)}" title="${esc(v.name)}（${esc(v.publisher)}）"><b>${esc(v.short)} <span class="n">${vc[v.short] || 0}</span></b><span>${esc(v.desc)}</span></button>`).join("")}</div></div>`).join("");
+  const vrow = (label, vs) => vs.length ? `<div class="vrow"><span class="vkind">${label}</span><div class="vchips">${vchips(vs)}</div></div>` : "";
+  const isConf = v => v.kind === "conference";
+  $("venueGroups").innerHTML = groups.map(g => `<div class="vgroup"><h3>${esc(g.name)} <button class="link" data-group="${esc(g.name)}">全选</button></h3>${
+    vrow("期刊", g.vs.filter(v => !isConf(v)))}${vrow("会议", g.vs.filter(isConf))}</div>`).join("");
+  const allJ = META.venues.filter(v => !isConf(v)).map(v => v.short), allC = META.venues.filter(isConf).map(v => v.short);
+  const same = a => a.length === st.venues.size && a.every(x => st.venues.has(x));
+  function vchips(vs) {
+    return vs.map(v => `<button class="vchip${v.highlight ? " hl" : ""}" data-venue="${esc(v.short)}" aria-pressed="${st.venues.has(v.short)}" title="${esc(v.name)}（${esc(v.publisher)}）"><b>${esc(v.short)} <span class="n">${vc[v.short] || 0}</span></b><span>${esc(v.desc)}</span></button>`).join("");
+  }
   const hl = META.venues.filter(v => v.highlight).map(v => v.short);
   $("hlHint").textContent = hl.length ? `金色标出的是重点关注：${hl.join("、")}。` : "";
-  $("venueSummary").textContent = st.venues.size ? [...st.venues].join("、") : `全部 ${META.venues.length} 个`;
+  $("venueSummary").textContent = !st.venues.size ? `全部 ${META.venues.length} 个` : same(allJ) ? `只看期刊（${allJ.length} 本）`
+    : same(allC) ? `只看会议（${allC.length} 个）` : [...st.venues].join("、");
 
   const forArea = DATA.filter(r => match(r, "area"));
   const ac = {}; let none = 0;
@@ -382,6 +390,10 @@ function wire() {
     if (b) { const v = b.dataset.venue; st.venues.has(v) ? st.venues.delete(v) : st.venues.add(v); refresh(); }
   });
   $("venueAll").addEventListener("click", () => { st.venues.clear(); refresh(); });
+  document.querySelectorAll("[data-vkind]").forEach(b => b.addEventListener("click", () => {
+    st.venues = new Set(META.venues.filter(v => (v.kind === "conference") === (b.dataset.vkind === "conference")).map(v => v.short));
+    refresh();
+  }));
   $("areaChips").addEventListener("click", e => { const b = e.target.closest("[data-area]"); if (b) { const a = b.dataset.area; st.areas.has(a) ? st.areas.delete(a) : st.areas.add(a); refresh(); } });
   $("areaAll").addEventListener("click", () => { st.areas.clear(); refresh(); });
   let tmr;

@@ -83,9 +83,7 @@ function drawStack(months, series) {
   $("legend").innerHTML = series.length > 1 ? series.map(s => `<span><i style="background:var(${s.color})"></i>${esc(s.name)}</span>`).join("") : "";
 }
 
-function spark(monthValues, months) {
-  const years = [...new Set(months.map(m => m.slice(0, 4)))], values = toYears(monthValues);
-  months = years;
+function spark(values, months) {   // values: {year: n}; months: the years to draw
   const w = 150, h = 26, n = months.length, bw = Math.max(0.8, w / n - (n > 40 ? 0.4 : 2)), mx = Math.max(...months.map(m => values[m] || 0), 1);
   return `<svg class="spark" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">${months.map((m, i) => {
     const v = values[m] || 0, hh = v ? Math.max(2, (v / mx) * (h - 2)) : 0;
@@ -101,38 +99,40 @@ function render(meta, stats) {
   $("sub").textContent = `${nj} 本期刊${nc ? `、${nc} 个会议` : ""} · ${total} 篇论文 · ${Math.round(ok / Math.max(total, 1) * 100)}% 有摘要 · ${months[0]} 到 ${months[months.length - 1]} · 数据更新于 ${meta.generated}`;
 
   const groups = stats.groups;
-  const confGroups = new Set(meta.venues.filter(v => v.kind === "conference").map(v => v.group));
-  const groupSeries = groups.filter(g => !confGroups.has(g)).map(g => ({ name: g, values: stats.group_month[g] || {} }));
-  if (confGroups.size) {
-    const conf = {};
-    confGroups.forEach(g => Object.entries(stats.group_month[g] || {}).forEach(([m, n]) => { conf[m] = (conf[m] || 0) + n; }));
-    groupSeries.push({ name: "会议", values: conf });
-  }
-  groupSeries.splice(SERIES.length);           // never more series than palette slots (colors are not cycled)
-  groupSeries.forEach((s, i) => { s.color = SERIES[i]; });
+  const kindOf = v => v.kind === "conference" ? "conference" : "journal";
+  // one fixed color per topic group (journals and conferences of a topic share it); never more than the palette
+  const groupSeries = (kind, byYear) => groups.slice(0, SERIES.length).map((g, i) => {
+    const vals = {};
+    meta.venues.filter(v => v.group === g && (!kind || kindOf(v) === kind)).forEach(v =>
+      Object.entries((byYear ? stats.venue_year : stats.venue_month)[v.short] || {}).forEach(([k, n]) => { if (k) vals[k] = (vals[k] || 0) + n; }));
+    return { name: g, color: SERIES[i], values: vals };
+  });
   const sel = $("monthView");
-  sel.innerHTML += meta.venues.map(v => `<option value="${esc(v.short)}">${esc(v.short)}：${esc(v.name)}</option>`).join("");
-  const years = [...new Set(months.map(m => m.slice(0, 4)))];
+  sel.innerHTML += `<optgroup label="单本期刊或会议">${meta.venues.map(v => `<option value="${esc(v.short)}">${esc(v.short)}${kindOf(v) === "conference" ? "（会议）" : ""}：${esc(v.name)}</option>`).join("")}</optgroup>`;
+  const years = stats.years;
   const draw = () => {
     const v = sel.value, byYear = $("grain").value === "year";
-    const ser = v === "__groups" ? groupSeries : [{ name: v, color: "--s1", values: stats.venue_month[v] || {} }];
-    drawStack(byYear ? years : months, byYear ? ser.map(s => ({ ...s, values: toYears(s.values) })) : ser);
+    const ser = v.startsWith("__") ? groupSeries({ __all: null, __journal: "journal", __conference: "conference" }[v], byYear)
+      : [{ name: v, color: "--s1", values: (byYear ? stats.venue_year : stats.venue_month)[v] || {} }];
+    drawStack(byYear ? years : months, ser);
   };
   sel.addEventListener("change", draw);
   $("grain").addEventListener("change", draw);
   draw();
   const last = months[months.length - 1];
-  $("chartNote").textContent = `期刊按论文上线日期统计（Early Access 也算上线），会议按 OpenAlex 记录的发表日期统计。${last.slice(0, 4)} 年只统计到 ${last}（最近一次更新）。鼠标移到柱上看每组的篇数；下面的表格列出了各刊各年的数据。`;
+  $("chartNote").textContent = `颜色按方向分，同一方向的期刊和会议同色；右边可以切换只看期刊或只看会议。期刊按论文上线日期统计（Early Access 也算上线），会议按 OpenAlex 记录的发表日期统计。${last.slice(0, 4)} 年只统计到 ${last}（最近一次更新）。`
+    + (stats.undated ? `还有 ${stats.undated} 篇会议论文暂时只有年份、没有具体日期：按年统计时计入当年，按月统计时不计入。` : "");
 
   const rows = [];
   groups.forEach(g => {
     const vs = meta.venues.filter(v => v.group === g);
     const n = vs.reduce((s, v) => s + ((stats.venue_totals[v.short] || {}).n || 0), 0);
-    rows.push(`<tr class="grp"><td colspan="7">${esc(g)} · ${vs.length} 本 · ${n} 篇</td></tr>`);
+    const nj = vs.filter(v => kindOf(v) === "journal").length, nc = vs.length - nj;
+    rows.push(`<tr class="grp"><td colspan="7">${esc(g)} · ${[nj ? `${nj} 本期刊` : "", nc ? `${nc} 个会议` : ""].filter(Boolean).join("、")} · ${n} 篇</td></tr>`);
     vs.forEach(v => {
       const t = stats.venue_totals[v.short] || { n: 0, ok: 0 };
-      rows.push(`<tr${v.highlight ? ' class="hl" title="重点关注"' : ""}><td class="l"><b>${esc(v.short)}</b></td><td class="l">${esc(v.name)}<div class="full">${esc(v.desc)}</div></td><td class="l">${esc(v.publisher)}</td>
-        <td class="mono">${t.n}</td><td class="mono">${t.n ? Math.round(t.ok / t.n * 100) : 0}%</td><td class="l">${spark(stats.venue_month[v.short] || {}, months)}</td>
+      rows.push(`<tr${v.highlight ? ' class="hl" title="重点关注"' : ""}><td class="l"><b>${esc(v.short)}</b>${kindOf(v) === "conference" ? ` <span class="kind">会议</span>` : ""}</td><td class="l">${esc(v.name)}<div class="full">${esc(v.desc)}</div></td><td class="l">${esc(v.publisher)}</td>
+        <td class="mono">${t.n}</td><td class="mono">${t.n ? Math.round(t.ok / t.n * 100) : 0}%</td><td class="l">${spark(stats.venue_year[v.short] || {}, years)}</td>
         <td><a href="index.html?venue=${encodeURIComponent(v.short)}&${ALL}">看论文</a></td></tr>`);
     });
   });

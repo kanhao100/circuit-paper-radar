@@ -125,7 +125,10 @@ def stats(index, venues):
             months.append(f"{y:04d}-{m:02d}")
             y, m = (y + 1, 1) if m == 12 else (y, m + 1)
     vm, vt, gm, ac, av, ex, tc = {}, {}, {}, {}, {}, {}, {}
+    vy = {}       # venue -> {year: n}; undated conference papers count in their conference year
     for x in index:
+        y = (x["d"] or x["m"] or "")[:4]
+        vy.setdefault(x["v"], {})[y] = vy.setdefault(x["v"], {}).get(y, 0) + 1
         m, v = (x["d"] or "")[:7], x["v"]
         vm.setdefault(v, {})[m] = vm.setdefault(v, {}).get(m, 0) + 1
         g = group_of.get(v, "")
@@ -143,7 +146,9 @@ def stats(index, venues):
         # representative examples: papers that belong to this area only, newest first
         best = sorted(xs, key=lambda x: (len(x["tags"].get("area", [])) != 1, -int((x["d"] or "0000-00-00").replace("-", ""))))[:3]
         examples[a] = [{"id": x["id"], "t": x["t"], "v": x["v"], "tier": x["tier"]} for x in best]
-    return {"months": months, "venue_month": vm, "venue_totals": vt, "group_month": gm,
+    return {"months": months, "venue_month": vm, "venue_year": vy, "venue_totals": vt, "group_month": gm,
+            "years": sorted({y for d in vy.values() for y in d if y.isdigit()}),
+            "undated": sum(1 for x in index if not x["d"]),
             "groups": list(dict.fromkeys(group_of[v["short"]] for v in venues)),
             "area_counts": ac, "area_venues": {a: sorted(d.items(), key=lambda kv: -kv[1])[:4] for a, d in av.items()},
             "area_examples": examples, "tier_counts": tc,

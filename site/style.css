@@ -67,6 +67,10 @@ input[type="search"] { flex: 1 1 240px; }
 .vgroup { display: grid; gap: 5px; }
 .vgroup h3 { margin: 0; font-size: 0.82rem; font-weight: 600; display: flex; gap: 10px; align-items: baseline; }
 .vchips { display: flex; flex-wrap: wrap; gap: 6px; }
+.vrow { display: grid; grid-template-columns: 2.4em minmax(0, 1fr); gap: 6px; align-items: start; margin-bottom: 6px; }
+.vkind { font-size: 0.72rem; color: var(--muted); padding-top: 7px; }
+.kind { font-size: 0.68rem; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; font-weight: 400; white-space: nowrap; }
+td.l:first-child { white-space: nowrap; }
 .vchip { font: inherit; text-align: left; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--fg); padding: 3px 9px; cursor: pointer; display: grid; line-height: 1.25; max-width: 15.5rem; }
 .vchip b { font-size: 0.82rem; }
 .vchip span { font-size: 0.72rem; color: var(--muted); }

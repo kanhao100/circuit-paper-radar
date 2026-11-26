@@ -34,7 +34,7 @@
     <details class="panel" id="venuePanel">
       <summary><span class="lab">期刊/会议</span> <span id="venueSummary">全部</span></summary>
       <div class="panel-body">
-        <div class="row"><button class="link" id="venueAll">全部</button><span class="hint">点期刊或会议可多选；组名旁的"全选"一次选整组。鼠标停在简称上看全称。<span id="hlHint"></span></span></div>
+        <div class="row"><button class="link" id="venueAll">全部</button><button class="link" data-vkind="journal">只看期刊</button><button class="link" data-vkind="conference">只看会议</button><span class="hint">按方向分组，每组分期刊和会议两行。点期刊或会议可多选；组名旁的"全选"一次选整组（期刊和会议一起）。鼠标停在简称上看全称。<span id="hlHint"></span></span></div>
         <div id="venueGroups"></div>
       </div>
     </details>
