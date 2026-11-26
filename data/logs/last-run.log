@@ -1,20 +1,4 @@
-  history JSSC           fetched   3294  new   2642
-  history SSC-L          fetched    778  new    689
-  history OJ-SSCS        fetched    169  new    140
-  history TCAS-I         fetched   4456  new   3911
-  history TCAS-II        fetched   5852  new   5436
-  history TVLSI          fetched   2326  new   1975
-  history JETCAS         fetched    734  new    546
-  history TCASAI         fetched     87  new     71
-  history TBioCAS        fetched   1240  new    938
-  history TC             fetched   1675  new   1657
-  history TCAD           fetched   3275  new   2925
-  history TACO           fetched    623  new    622
-  history CAL            fetched    432  new    425
-  history IEEEMicro      fetched   1233  new    686
-  history TECS           fetched    942  new    926
-  history TRETS          fetched    346  new    341
-  history JETC           fetched    340  new    330
-history 2026-11-26: new 24260, abstracts filled 21832 (tried 22653), still pending 821, errors 0
-build: 40930 papers, 40109 abstracts in 118 month files
+history: no pending backfill requests
+classify: all 40912 from scratch (no cache yet); results changed for 0 papers (tier 0) [553.1s]
+build: 40912 papers, 40091 abstracts in 116 month files
 exit: 0
