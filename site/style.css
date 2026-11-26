@@ -8,6 +8,7 @@
   --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100; --s5: #e87ba4; --s6: #008300;
   --grid: #e8ebee;
   --hl: #c08a00; --hl-bg: #fdf7e6; --hl-tag: #f7e3ac; --hl-ink: #5a3c00;   /* highlighted venues (JSSC, ISSCC) */
+  --s-other: #8d97a2;   /* chart: general journals (not a topic) */
   --font-body: "IBM Plex Sans", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
 }
@@ -21,6 +22,7 @@
     --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #0ca30c;
     --grid: #2a3037;
     --hl: #e0b34f; --hl-bg: #262012; --hl-tag: #4a3b14; --hl-ink: #ffdc8f;
+    --s-other: #6f7a86;
   }
 }
 * { box-sizing: border-box; }
@@ -100,6 +102,7 @@ td.l:first-child { white-space: nowrap; }
 .dimtag { color: var(--muted); } .dimtag b { font-weight: 500; color: var(--fg); }
 .meta { font-size: 0.79rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 3px 12px; align-items: center; }
 .venue { font-weight: 600; color: var(--fg); }
+.kwtag { font-size: 0.72rem; color: var(--muted); border: 1px dashed var(--line); border-radius: 4px; padding: 0 5px; }
 .venue.hl { background: var(--hl-tag); color: var(--hl-ink); border-radius: 4px; padding: 0 6px; }
 /* a highlighted paper: gold bar on the left and a light gold background; content stays aligned with the others */
 .item.hl { background: var(--hl-bg); box-shadow: inset 3px 0 0 var(--hl); margin-inline: -11px -8px; padding-inline: 11px 8px; }

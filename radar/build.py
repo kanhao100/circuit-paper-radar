@@ -18,13 +18,14 @@ from .classify import Rules
 from .store import Store, shard_of
 
 OUT = os.path.join(util.SITE, "data")
+GENERAL_GROUP = "综合期刊（关键词筛入）"
 
 
 def compact(x, tidx, tiers):
     """Index entry as written to site/data/index/YYYY.json: empty fields left out, tags and tier as numbers."""
     e = {"id": x["id"], "t": x["t"], "v": x["v"], "m": x["m"], "tr": tiers.index(x["tier"]),
          "g": [tidx[(d, n)] for d, ns in x["tags"].items() for n in ns]}
-    for k in ("au", "na", "d", "fs", "vi", "node", "ab", "tries"):
+    for k in ("au", "na", "d", "fs", "vi", "node", "ab", "tries", "kw"):
         if x.get(k):
             e[k] = x[k]
     return e
@@ -34,6 +35,8 @@ def build(verify=False):
     rules, store = Rules(), Store()
     vy = util.load_yaml("venues.yaml")
     venues = [dict(v, kind="journal") for v in vy["journals"]] + [dict(v, kind="conference") for v in vy.get("conferences", [])]
+    if os.path.exists(os.path.join(util.CONFIG, "general.yaml")):     # keyword-filtered general journals: one group of their own
+        venues += [dict(j, kind="journal", group=GENERAL_GROUP, general=True) for j in util.load_yaml("general.yaml")["journals"]]
     os.makedirs(os.path.join(OUT, "detail"), exist_ok=True)
     index, details = [], {}
     listed = {v["short"] for v in venues}
@@ -53,7 +56,8 @@ def build(verify=False):
         index.append({"id": r["doi"], "t": r["title"], "au": r.get("authors", [])[:3], "na": len(r.get("authors", [])),
                       "v": r["venue"], "d": r.get("online_date"), "fs": r.get("first_seen"), "vi": vi,
                       "tier": res["tier"], "tags": tags, "node": res["node_nm"],
-                      "ab": r.get("abstract_status"), "tries": r.get("abstract_attempts", 0), "m": m})
+                      "ab": r.get("abstract_status"), "tries": r.get("abstract_attempts", 0), "m": m,
+                      "kw": (r.get("kw") or {}).get("groups")})
         det = {"au": r.get("authors", []), "vol": r.get("volume"), "iss": r.get("issue"), "pg": r.get("pages")}
         if r.get("abstract"):
             det["ab"] = r["abstract"]
@@ -104,7 +108,7 @@ def build(verify=False):
             "years": [{"y": y, "n": len(by_year[y])} for y in sorted(by_year, reverse=True)],
             "areas": [{"name": t["name"], "desc": t.get("desc", "")} for t in rules.tags if t["dim"] == "area"],
             "dims": rules.dimensions,
-            "venues": [{k: v.get(k, "") for k in ("short", "name", "group", "publisher", "desc", "kind", "highlight")} for v in venues],
+            "venues": [{k: v.get(k, "") for k in ("short", "name", "group", "publisher", "desc", "kind", "highlight", "general")} for v in venues],
             "runs": runs, "backfill_from": str(util.SETTINGS["backfill_from"])}
     with open(os.path.join(OUT, "meta.json"), "w", encoding="utf-8", newline="\n") as fh:
         json.dump(meta, fh, ensure_ascii=False, indent=1)

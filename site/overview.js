@@ -101,12 +101,15 @@ function render(meta, stats) {
   const groups = stats.groups;
   const kindOf = v => v.kind === "conference" ? "conference" : "journal";
   // one fixed color per topic group (journals and conferences of a topic share it); never more than the palette
-  const groupSeries = (kind, byYear) => groups.slice(0, SERIES.length).map((g, i) => {
+  // keyword-filtered general journals are not a topic: they get a neutral gray instead of a seventh hue
+  const GEN = (meta.venues.find(v => v.general) || {}).group;
+  const topical = groups.filter(g => g !== GEN).slice(0, SERIES.length);
+  const groupSeries = (kind, byYear) => topical.map((g, i) => [g, SERIES[i]]).concat(GEN ? [[GEN, "--s-other"]] : []).map(([g, color]) => {
     const vals = {};
     meta.venues.filter(v => v.group === g && (!kind || kindOf(v) === kind)).forEach(v =>
       Object.entries((byYear ? stats.venue_year : stats.venue_month)[v.short] || {}).forEach(([k, n]) => { if (k) vals[k] = (vals[k] || 0) + n; }));
-    return { name: g, color: SERIES[i], values: vals };
-  });
+    return { name: g, color, values: vals };
+  }).filter(s => Object.keys(s.values).length);
   const sel = $("monthView");
   sel.innerHTML += `<optgroup label="单本期刊或会议">${meta.venues.map(v => `<option value="${esc(v.short)}">${esc(v.short)}${kindOf(v) === "conference" ? "（会议）" : ""}：${esc(v.name)}</option>`).join("")}</optgroup>`;
   const years = stats.years;
@@ -128,7 +131,8 @@ function render(meta, stats) {
     const vs = meta.venues.filter(v => v.group === g);
     const n = vs.reduce((s, v) => s + ((stats.venue_totals[v.short] || {}).n || 0), 0);
     const nj = vs.filter(v => kindOf(v) === "journal").length, nc = vs.length - nj;
-    rows.push(`<tr class="grp"><td colspan="7">${esc(g)} · ${[nj ? `${nj} 本期刊` : "", nc ? `${nc} 个会议` : ""].filter(Boolean).join("、")} · ${n} 篇</td></tr>`);
+    rows.push(`<tr class="grp"><td colspan="7">${esc(g)} · ${[nj ? `${nj} 本期刊` : "", nc ? `${nc} 个会议` : ""].filter(Boolean).join("、")} · ${n} 篇${
+      g === GEN ? `<span class="hint" style="font-weight:400">　不整本收录，只收标题或摘要命中电路、体系结构、SNN/神经形态等关键词的论文</span>` : ""}</td></tr>`);
     vs.forEach(v => {
       const t = stats.venue_totals[v.short] || { n: 0, ok: 0 };
       rows.push(`<tr${v.highlight ? ' class="hl" title="重点关注"' : ""}><td class="l"><b>${esc(v.short)}</b>${kindOf(v) === "conference" ? ` <span class="kind">会议</span>` : ""}</td><td class="l">${esc(v.name)}<div class="full">${esc(v.desc)}</div></td><td class="l">${esc(v.publisher)}</td>

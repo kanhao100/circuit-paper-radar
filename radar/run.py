@@ -50,8 +50,12 @@ def is_front_matter(rec, front, jnames):
 
 
 def configured_venues():
+    """Every venue the site shows: journals and conferences in venues.yaml, plus the keyword-filtered general journals."""
     vy = util.load_yaml("venues.yaml")
-    return {v["short"] for v in (vy.get("journals") or []) + (vy.get("conferences") or [])}
+    known = {v["short"] for v in (vy.get("journals") or []) + (vy.get("conferences") or [])}
+    if os.path.exists(os.path.join(util.CONFIG, "general.yaml")):
+        known |= {j["short"] for j in util.load_yaml("general.yaml")["journals"]}
+    return known
 
 
 def purge(store, front, jnames, known=None):
@@ -141,6 +145,22 @@ def update(run_date, only=None):
         state["venues"][v["short"]] = {"last_ok": run_date.isoformat()}
         log["per_venue"][v["short"]] = {"fetched": len(recs), "new": n_new}
         print(f"  {v['short']:12} fetched {len(recs):4}  new {n_new:4}", flush=True)
+
+    # general journals (Nature Communications, Science Advances, ...): keyword search on OpenAlex, admitted papers only.
+    # The window looks back 30 days, since OpenAlex can index a paper some days after its publication date.
+    if os.path.exists(os.path.join(util.CONFIG, "general.yaml")):
+        from . import general
+        if not only or set(only) & set(general.shorts()):
+            gs = state.setdefault("general", {})
+            last = util.parse_date(gs.get("last_ok"))
+            gsince = (last - dt.timedelta(days=30)) if last else util.parse_date(str(s["backfill_from"]))
+            try:
+                g = general.update_store(store, run_date, gsince.isoformat(), run_date.isoformat())
+                log["new"] += g["new"]
+                log["general"] = dict(g, new=len(g["new"]))
+                gs["last_ok"] = run_date.isoformat()
+            except util.HttpError as e:
+                log["errors"].append(f"OpenAlex general journals: {e}")
 
     # retry missing abstracts (new papers are included: most get one within a few days)
     pending_before = {r["doi"]: rules.classify(r["title"], "", r["venue"])["tier"]

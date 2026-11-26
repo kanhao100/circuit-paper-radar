@@ -66,7 +66,7 @@ function decode(e, y) {
   (e.g || []).forEach(i => { const [d, n] = META.tagnames[i]; (e.tags[d] = e.tags[d] || []).push(n); });
   e.au = e.au || []; e.na = e.na || e.au.length; e.node = e.node || []; e.vi = e.vi || ""; e.tries = e.tries || 0;
   e.ab = e.ab || null; e.d = e.d || null; e.fs = e.fs || null;
-  e._h = (e.t + " " + Object.values(e.tags).flat().join(" ") + " " + e.au.join(" ") + " " + e.tier + " " + e.v + " " + ((VENUE[e.v] || {}).name || "")).toLowerCase();
+  e._h = (e.t + " " + Object.values(e.tags).flat().join(" ") + " " + e.au.join(" ") + " " + e.tier + " " + e.v + " " + ((VENUE[e.v] || {}).name || "") + " " + (e.kw || []).join(" ")).toLowerCase();
   return e;
 }
 function loadYear(y) {
@@ -220,7 +220,7 @@ function item(r) {
     <div class="body">
       <div class="t"><a href="https://doi.org/${esc(r.id)}" target="_blank" rel="noopener">${esc(r.t)}</a></div>
       ${areas ? `<div class="tags">${areas}</div>` : ""}${dims ? `<div class="tags">${dims}</div>` : ""}
-      <div class="meta"><span class="venue${v.highlight ? " hl" : ""}" title="${esc(v.name || "")}${v.highlight ? "（重点关注）" : ""}">${esc(r.v)}</span>${r.d ? `<span class="mono">上线 ${esc(r.d)}</span>` : ""}<span>${esc(au)}</span>${r.vi ? `<span class="mono">${esc(r.vi)}</span>` : ""}</div>
+      <div class="meta"><span class="venue${v.highlight ? " hl" : ""}" title="${esc(v.name || "")}${v.highlight ? "（重点关注）" : ""}">${esc(r.v)}</span>${r.d ? `<span class="mono">上线 ${esc(r.d)}</span>` : ""}<span>${esc(au)}</span>${r.vi ? `<span class="mono">${esc(r.vi)}</span>` : ""}${r.kw ? `<span class="kwtag" title="综合期刊里按关键词筛进来的论文，后面是命中的关键词组">筛入：${esc(r.kw.join("、"))}</span>` : ""}</div>
       ${abs}
     </div></div>`;
 }

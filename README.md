@@ -20,6 +20,19 @@
 
 2026-11-26 起只做电路方向。生物医学工程、神经形态与 AI、器件类 12 本期刊（JBHI、TBME、TNSRE、JNE、Nature BME、Frontiers in Neuroscience、TNNLS、Nature MI、NCE、Nature Electronics、Proc. IEEE、JXCDC）连同已抓的 39,564 篇，已移到本仓库外的 `期刊追踪\待安排_生医神经器件期刊`，等以后另建网站。从 `config/venues.yaml` 删掉的期刊，下次运行时会自动从存档里清掉。
 
+## 综合期刊（关键词筛入）
+Nature Communications、Science Advances、Nature、Science、Nature Electronics、Nature Machine Intelligence、Nature Biomedical Engineering、Nature Sensors 这 8 本不整本收录，只收和电路、体系结构、SNN/神经形态相关的论文（2018 年起，2026-11-26 首次导入 1,760 篇）。
+
+- **怎么筛：** `config/general.yaml` 里按方向分了 6 组关键词（SNN 与神经形态、存内计算与忆阻器件、芯片处理器与体系结构、光计算、模拟射频与读出接口、生物电子与神经接口）。每组在 OpenAlex 那边按"期刊 + 关键词"检索标题和摘要，只返回命中的论文，不下载整本刊。
+- **本地再核对一遍：** 标题命中、摘要里有 2 个以上的词，或者 Nature 子刊摘要不可见但 OpenAlex 命中（标题要有硬件、计算类的词），才收。摘要里只有 1 个词的不收，除非标题里有明确的计算硬件词。CMOS、integrated circuit 只认标题；生物电子组要同时出现电路、芯片、无线、读出等系统层面的词。
+- **网站上：** 单独一组"综合期刊（关键词筛入）"，每篇标出命中的关键词组；概览图里用灰色。
+- **每周更新：** 每周查最近 30 天（OpenAlex 收录会晚几天），每周约 16 次检索，不到 0.02 美元。
+- **改规则：**
+  1. 改 `config/general.yaml`。
+  2. 先试跑看清单：`python -m radar.general --dry-run 输出目录`；只改了本地判断的话，用 `--recheck 输出目录`，不用再发请求。
+  3. 再导入：`python -m radar.general --import --from 2018-01-01 --prune`。`--prune` 会去掉按新规则不再收录的论文。
+- **OpenAlex 密钥：** OpenAlex 从 2026 年起按次计费。不带密钥时，同一个出口 IP 每天共用 0.10 美元，结果只能翻页码，不能用游标翻页。免费密钥每天 1 美元，在 https://openalex.org/settings/api-key 申请。本机用环境变量 `OPENALEX_API_KEY`；GitHub Actions 用同名的 Secret（Settings → Secrets and variables → Actions）。
+
 ## 怎么运行
 - **自动：** GitHub Actions 每周日 22:00 UTC 运行（`.github/workflows/update.yml`），抓新论文、补摘要、重新生成网站，并把结果提交回仓库。
 - **手动：** 在仓库的 Actions 页面选 `weekly-update` → Run workflow。`all` 是抓取加生成，`build` 是只按当前规则重新生成，`history` 是执行 `config/backfill.yaml` 里还没做完的历史回填。

@@ -18,6 +18,9 @@ Plural and dash variants of a term count once.
 
 python -m radar.general --recheck OUT
     re-run only the local check on OUT/hits.json with the current config (no requests)
+python -m radar.general --import [--from 2018-01-01] [--prune]
+    search and put the admitted papers into the archive (data/papers); --prune also removes general-journal papers
+    in that date range that the current rules no longer admit. The weekly update calls update_store() itself.
 
 python -m radar.general --dry-run OUT [--from 2018-01-01] [--until YYYY-MM-DD]
     writes OUT/hits.json and OUT/summary.json for review; the archive is not touched
@@ -109,7 +112,7 @@ def search(cfg, since, until, log=print):
             params = {"filter": f"primary_location.source.issn:{issns},from_publication_date:{since},"
                                 f"to_publication_date:{until},type:article|review,title_and_abstract.search:{q}",
                       "per-page": 200,
-                      "select": "id,doi,title,publication_date,type,authorships,abstract_inverted_index,primary_location"}
+                      "select": "id,doi,title,publication_date,type,authorships,abstract_inverted_index,primary_location,biblio"}
             # OpenAlex (2026): cursor paging past the first page needs an API key; without one, use page numbers
             # (up to 10,000 results per query). A keyword search costs $0.001 per request; budget: $0.10/day per IP
             # without a key, $1/day with a free key.
@@ -162,7 +165,7 @@ def collect(cfg, since, until, log=print):
         r = {"doi": doi, "title": (w.get("title") or "").strip(), "venue": j["short"], "online_date": w.get("publication_date"),
              "authors": [a["author"]["display_name"] for a in (w.get("authorships") or []) if (a.get("author") or {}).get("display_name")],
              "abstract": openalex.rebuild(w.get("abstract_inverted_index")), "oa_type": w.get("type"),
-             "openalex": w.get("id"), "server_groups": [gid]}
+             "openalex": w.get("id"), "server_groups": [gid], "biblio": w.get("biblio") or {}}
         if is_front_matter(r, front, jnames):
             dropped["front matter / no authors"] += 1
             continue
@@ -185,14 +188,88 @@ def check(cfg, recs, m=None, rules=None):
     return recs
 
 
+def shorts():
+    return [j["short"] for j in load()["journals"]]
+
+
+def to_record(r, run_date):
+    """Archive record (same fields as Crossref records) for an admitted hit."""
+    b = r.get("biblio") or {}
+    fp, lp = b.get("first_page"), b.get("last_page")
+    groups = {g["id"]: g["name"] for g in load()["groups"]}
+    ab = r.get("abstract")
+    return {"doi": r["doi"], "title": r["title"], "authors": r["authors"], "venue": r["venue"],
+            "online_date": r.get("online_date"), "issue_date": None, "volume": b.get("volume"), "issue": b.get("issue"),
+            "pages": f"{fp}-{lp}" if fp and lp and fp != lp else fp, "url": f"https://doi.org/{r['doi']}",
+            "first_seen": run_date, "abstract": ab, "abstract_source": "openalex" if ab else None,
+            "abstract_status": "ok" if ab else "pending", "abstract_attempts": 0, "abstract_last_try": None,
+            "updated": run_date, "openalex": r.get("openalex"),
+            "kw": {"groups": [groups.get(g, g) for g, m in r["match"].items() if not m.get("no_context")] or ["OpenAlex 摘要命中"],
+                   "strength": r["strength"]}}
+
+
+def update_store(store, run_date, since, until, log=print, prune=False):
+    """Search the general journals for since..until, add admitted papers, refresh known ones. Returns a summary."""
+    cfg = load()
+    recs, dropped = collect(cfg, since, until, log)
+    run_date = run_date if isinstance(run_date, str) else run_date.isoformat()
+    new, refreshed, keep = [], 0, set()
+    for r in recs:
+        if not r["admit"]:
+            continue
+        keep.add(r["doi"])
+        old = store.get(r["doi"])
+        if old is None:
+            store.put(to_record(r, run_date))
+            new.append(r["doi"])
+            continue
+        rec = to_record(r, run_date)
+        changed = old.get("kw") != rec["kw"]
+        old["kw"] = rec["kw"]
+        if rec["abstract"] and old.get("abstract_status") != "ok":
+            old.update({"abstract": rec["abstract"], "abstract_source": "openalex", "abstract_status": "ok"})
+            changed = True
+        for k in ("volume", "issue", "pages"):
+            if rec[k] and not old.get(k):
+                old[k] = rec[k]; changed = True
+        if changed:
+            old["updated"] = run_date
+            store.put(old)
+            refreshed += 1
+    pruned = []
+    if prune:
+        mine = set(j["short"] for j in cfg["journals"])
+        pruned = [r["doi"] for r in store.records() if r.get("venue") in mine and r["doi"] not in keep
+                  and since <= (r.get("online_date") or "") <= until]
+        for d in pruned:
+            store.remove(d)
+    out = {"hits": len(recs), "admitted": len(keep), "new": new, "refreshed": refreshed, "pruned": len(pruned),
+           "dropped": dict(dropped)}
+    log(f"general journals {since}..{until}: {len(recs)} hits, {len(keep)} admitted, {len(new)} new, "
+        f"{refreshed} refreshed, {len(pruned)} pruned")
+    return out
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", metavar="OUT", help="write hits for review to this folder; the archive is not touched")
     ap.add_argument("--recheck", metavar="OUT", help="redo only the local check on OUT/hits.json (no requests)")
+    ap.add_argument("--import", dest="do_import", action="store_true", help="put admitted papers into the archive")
+    ap.add_argument("--prune", action="store_true", help="with --import: drop general-journal papers the rules no longer admit")
     ap.add_argument("--from", dest="since", default="2018-01-01")
     ap.add_argument("--until", default=util.today().isoformat())
     a = ap.parse_args(argv)
     cfg = load()
+    if a.do_import:
+        from .run import load_state, save_state
+        from .store import Store
+        store, state = Store(), load_state()
+        update_store(store, util.today(), a.since, a.until, prune=a.prune)
+        store.save()
+        if a.until >= util.today().isoformat():
+            state.setdefault("general", {})["last_ok"] = util.today().isoformat()
+            save_state(state)
+        return
     if a.recheck:
         a.dry_run = a.recheck
         recs = check(cfg, json.load(open(os.path.join(a.recheck, "hits.json"), encoding="utf-8")))
