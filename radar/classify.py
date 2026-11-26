@@ -53,7 +53,7 @@ class Rules:
                     else:
                         pats.append((re.compile(p, flag), None, None, False))
             self.tags.append({
-                "id": t["id"], "dim": t.get("dim"), "name": t.get("name", t["id"]),
+                "id": t["id"], "dim": t.get("dim"), "name": t.get("name", t["id"]), "desc": t.get("desc", ""),
                 "pats": pats, "title_only": bool(t.get("title_only")),
                 "any_of_tags": t.get("any_of_tags", []) or [], "requires": t.get("requires", []) or [],
                 "requires_any": t.get("requires_any", []) or [], "excludes": t.get("excludes", []) or [],

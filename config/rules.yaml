@@ -88,6 +88,7 @@ tags:
   - id: area/snn
     dim: area
     name: SNN/神经形态
+    desc: '脉冲神经网络、神经形态芯片与器件、类脑计算、储备池计算'
     ci:
       - 'spiking'
       - '\bsnns?\b'
@@ -107,6 +108,7 @@ tags:
   - id: area/cim
     dim: area
     name: 存算一体/近存计算
+    desc: '存内计算（SRAM/RRAM/eDRAM 等 CIM 宏）、近存计算、近传感器计算'
     ci:
       - '(?:compute|computing|computation|processing)[- ]in[- ](?:memory|sram|dram|rram|mram|flash|cache)'
       - 'in-memory (?:comput\w*|process\w*|accelerat\w*|search|logic|matrix|mac)'
@@ -120,6 +122,7 @@ tags:
   - id: area/aihw
     dim: area
     name: AI 加速(非脉冲)
+    desc: '面向 DNN、CNN、Transformer、LLM 等的加速器、处理器、NPU'
     requires_any: [x/aihw_t, x/aiacc]   # 标题里同时有 AI 词和硬件词，或标题/摘要明确说是"AI 加速器/处理器"
     excludes: [area/snn]
 
@@ -130,12 +133,14 @@ tags:
   - id: area/aisw
     dim: area
     name: AI 算法/应用(未见硬件)
+    desc: '用了神经网络或机器学习，但标题和摘要里看不出硬件实现'
     requires: [x/ai]
     excludes: [area/aihw, area/snn, area/cim]
 
   - id: area/biomed
     dim: area
     name: 生物医学电路与系统
+    desc: '生理信号采集、神经接口与刺激、植入式和可穿戴设备、疾病诊断'
     ci:
       - 'biomedical|bio-medical|medical (?:devices?|imag\w*|electronics?|implants?|diagnos\w*|applications?|sensors?|monitor\w*)'
       - 'health ?care|e-health|mhealth|(?:physiological|vital[- ]sign|patient|health) monitor\w*'
@@ -150,6 +155,7 @@ tags:
   - id: area/sensor
     dim: area
     name: 传感器与读出接口
+    desc: '传感器读出电路、MEMS、温度/电容/电流等传感接口'
     title_only: true
     ci:
       - {re: '\bsensors?\b', unless: '(?:image|vision|cmos image) sensors?'}
@@ -162,6 +168,7 @@ tags:
   - id: area/imager
     dim: area
     name: 图像/视觉传感器
+    desc: 'CMOS 图像传感器、SPAD、激光雷达、事件相机'
     title_only: true
     ci:
       - 'image sensors?|imagers?\b|\bspads?\b|single-photon|lidar|time-of-flight|infrared (?:sensor|imag\w*|detector)|vis-nir'
@@ -174,6 +181,7 @@ tags:
   - id: area/dataconv
     dim: area
     name: 数据转换器(ADC/DAC/TDC)
+    desc: 'ADC、DAC、TDC 等数据转换器'
     title_only: true
     ci:
       - '\badcs?\b|analog-to-digital|digital-to-analog|\btdcs?\b|time-to-digital'
@@ -185,6 +193,7 @@ tags:
   - id: area/analog
     dim: area
     name: 模拟电路
+    desc: '放大器、基准源、比较器、模拟滤波器'
     title_only: true
     ci:
       - {re: 'amplifiers?\b', unless: '(?:power|low-noise|rf|distributed|doherty|class-[a-z]+|sense) amplifiers?'}
@@ -197,6 +206,7 @@ tags:
   - id: area/rf
     dim: area
     name: 射频/毫米波/无线
+    desc: '射频、毫米波、太赫兹、无线收发与雷达'
     title_only: true
     ci:
       - 'radio|low-noise amplifiers?|\blnas?\b|power amplifiers?|mixers?\b|doherty|balun|n-path'
@@ -211,6 +221,7 @@ tags:
   - id: area/wireline
     dim: area
     name: 有线/光互连
+    desc: 'SerDes、高速有线收发、光互连、芯粒互连'
     title_only: true
     ci:
       - 'serdes|wireline|\bpam-?\d\b|\bnrz\b|clock and data recovery|\bcdrs?\b|\bdfe\b|\bctle\b|\bffe\b|equaliz(?:er|ers|ation)'
@@ -222,6 +233,7 @@ tags:
   - id: area/clock
     dim: area
     name: 时钟/频率综合
+    desc: 'PLL、DLL、振荡器、时钟生成与相位插值'
     title_only: true
     ci:
       - '\bplls?\b|phase-locked|\bdlls?\b|delay-locked|fractional-n|frequency synthesi\w*|frequency multipliers?|frequency dividers?|injection-locked'
@@ -231,6 +243,7 @@ tags:
   - id: area/power
     dim: area
     name: 电源管理/能量采集
+    desc: 'DC-DC、LDO、电源管理、能量采集、无线供电'
     title_only: true
     ci:
       - 'dc-dc|dc/dc|ac-dc|\bldos?\b|low-dropout|buck|boost (?:convert\w*|regulat\w*)|voltage regulat\w*|\bpmic\b|charge pumps?'
@@ -243,6 +256,7 @@ tags:
   - id: area/memory
     dim: area
     name: 存储器电路
+    desc: 'SRAM、DRAM、Flash 与新型非易失存储器电路'
     title_only: true
     ci:
       - '\bsrams?\b|\bdrams?\b|\bhbm\d?\b|\bnand\b|nor flash|flash memor\w*|\bedram\b|\bmrams?\b|\bfram\b|register files?|\btcams?\b|content-addressable'
@@ -253,6 +267,7 @@ tags:
   - id: area/proc
     dim: area
     name: 处理器/SoC/数字设计
+    desc: '处理器、SoC、通用加速器、数字逻辑与标准单元'
     title_only: true
     ci:
       - 'processors?\b|system-on-(?:a-)?chip|\bcpus?\b|risc-?v|microcontrollers?|\bmcus?\b|digital signal processors?'
@@ -265,6 +280,7 @@ tags:
   - id: area/arch
     dim: area
     name: 体系结构/系统
+    desc: '缓存与存储系统、GPU、片上网络、调度、云与分布式系统'
     title_only: true
     ci:
       - 'caches?\b|memory (?:hierarch\w*|systems?|management|disaggregat\w*|access\w*|bandwidth|wall|tier\w*|controllers?)|\btlbs?\b|page tables?|prefetch\w*|branch predict\w*|coherence|out-of-order'
@@ -281,6 +297,7 @@ tags:
   - id: area/eda
     dim: area
     name: EDA/设计自动化
+    desc: '布局布线、逻辑综合、时序分析、验证、电路尺寸优化'
     title_only: true
     ci:
       - {re: 'placement', unless: 'transaction|replica|virtual machine|\bvms?\b|services?|tasks?|containers?|caches?|shard\w*|workloads?|data placement|sensor placement|electrode'}
@@ -296,6 +313,7 @@ tags:
   - id: area/test
     dim: area
     name: 测试/可靠性/容错
+    desc: '测试、可靠性、老化、容错与抗辐照'
     title_only: true
     ci:
       - 'fault[- ]toleran\w*|fault (?:injection|diagnos\w*|detection|models?|locali[sz]\w*|attacks?)|reliab\w*|aging|\bnbti\b|soft errors?|single[- ]event|radiation[- ](?:hard\w*|toleran\w*|effects?|induced)'
@@ -305,6 +323,7 @@ tags:
   - id: area/security
     dim: area
     name: 安全/密码/隐私
+    desc: '密码加速、后量子密码、PUF、侧信道、隐私计算'
     title_only: true
     ci:
       - 'crypto\w*|encrypt\w*|decrypt\w*|elliptic[- ]curve|post-quantum|lattice-based|kyber|dilithium|homomorphic|zero-knowledge|zk-snark|\bzkps?\b|\bpqc\b|\bm?lwe\b|\bkem\b|ml-kem|ml-dsa|cipher\w*'
@@ -316,6 +335,7 @@ tags:
   - id: area/arith
     dim: area
     name: 运算单元/近似计算
+    desc: '乘法器、浮点与定点运算单元、近似计算与随机计算'
     title_only: true
     ci:
       - {re: 'multipliers?\b', unless: '(?:frequency|clock) multipliers?'}
@@ -326,6 +346,7 @@ tags:
   - id: area/comm
     dim: area
     name: 通信/信号处理硬件
+    desc: '信道译码（LDPC/Polar 等）、MIMO、FFT、数字滤波'
     title_only: true
     ci:
       - 'ldpc|polar codes?|turbo (?:codes?|decod\w*)|viterbi|channel (?:decod\w*|estimat\w*|cod\w*)|\bmimo\b|ofdm|demodulat\w*|baseband|modems?\b|error-correcting codes?|forward error|\bfec\b'
@@ -337,6 +358,7 @@ tags:
   - id: area/emerging
     dim: area
     name: 新兴器件/新原理计算
+    desc: '忆阻器、铁电、自旋电子、二维材料、柔性电子、光计算、伊辛机'
     ci:
       - 'memristor\w*|memristive|\brram\b|\breram\b|resistive switching|phase-change|\bfefets?\b|ferroelectric|spintronic\w*|magnetic tunnel junctions?|\bmtjs?\b|skyrmion\w*|spin-orbit'
       - '2d (?:materials?|semiconductors?)|graphene|mos2|carbon nanotubes?|\bcnfets?\b|organic (?:transistors?|electrochemical|semiconductors?)|\boects?\b|flexible (?:electronics?|circuits?|sensors?)|stretchable|printed electronics?'
@@ -348,6 +370,7 @@ tags:
   - id: area/quantum
     dim: area
     name: 量子计算
+    desc: '低温 CMOS、量子比特控制与读出、量子电路编译'
     title_only: true
     ci:
       - 'quantum|qubits?|cryo-?cmos|cryogenic (?:cmos|control|readout|circuits?)|ion traps?'
@@ -355,6 +378,7 @@ tags:
   - id: area/powerelec
     dim: area
     name: 电力电子/电机/电网
+    desc: '电机驱动、逆变器、电网与新能源'
     title_only: true
     ci:
       - 'pmsm|motor drives?|(?:dc|ac|electric|induction|synchronous|bldc|brushless|stepper|servo) motors?|wind (?:power|turbines?)|\bdfig\b|distribution feeders?|microgrids?|power grids?|electrical grids?|power electronic\w*|h-bridge|spwm|electric vehicles?|wide-bandgap|\bwbg\b|sensorless (?:control|drives?|pmsm)'
@@ -363,6 +387,7 @@ tags:
   - id: area/systems
     dim: area
     name: 电路理论/非线性/控制
+    desc: '混沌、分岔、非线性动力学、观测器与控制、图信号处理'
     title_only: true
     ci:
       - 'chao(?:s|tic)|bifurcation|nonlinear dynamics|bursting|memristive (?:circuits?|systems?|neurons?|maps?)|synchroni[sz]ation of|consensus (?:control|tracking)|multi-agent systems?'

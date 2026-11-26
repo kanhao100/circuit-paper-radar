@@ -1,0 +1,153 @@
+/* Overview page: monthly stacked chart, journal table, area cards, tier explanations. */
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const SERIES = ["--s1", "--s2", "--s3", "--s4", "--s5", "--s6"];
+const TIER_DESC = {
+  "S": "SNN/神经形态 × 医疗 × 硬件，三者都有",
+  "A": "SNN/神经形态 × 医疗，没看到硬件实现",
+  "B": "SNN/神经形态 × 硬件或边缘低功耗，没有医疗",
+  "C": "医疗 × 硬件或边缘，但不是 SNN",
+  "E": "AI 加速器、存算一体、超维计算等通用 AI 硬件",
+  "D": "SNN/神经形态，但没看到硬件和医疗（算法、理论）",
+  "O": "以上都不符合",
+};
+const monthLabel = (m, multiYear) => multiYear ? m : `${+m.slice(5)}月`;
+
+function niceMax(v) {
+  const p = Math.pow(10, Math.floor(Math.log10(Math.max(v, 1))));
+  for (const k of [1, 2, 2.5, 5, 10]) if (k * p >= v) return k * p;
+  return 10 * p;
+}
+
+const tip = $("tip");
+function showTip(e, html) { tip.innerHTML = html; tip.hidden = false; moveTip(e); }
+function moveTip(e) {
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  let x = e.clientX + 14, y = e.clientY + 14;
+  if (x + w > innerWidth - 8) x = e.clientX - w - 14;
+  if (y + h > innerHeight - 8) y = e.clientY - h - 14;
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+}
+function hideTip() { tip.hidden = true; }
+
+// series: [{name, color, values: {month: n}}]
+function drawStack(months, series) {
+  const W = 960, H = 300, ml = 44, mr = 12, mt = 22, mb = 30;
+  const iw = W - ml - mr, ih = H - mt - mb;
+  const totals = months.map(m => series.reduce((s, x) => s + (x.values[m] || 0), 0));
+  const ymax = niceMax(Math.max(...totals, 1));
+  const ticks = 4, band = iw / months.length, bw = Math.min(54, band * 0.62);
+  const y = v => mt + ih - (v / ymax) * ih;
+  const multiYear = new Set(months.map(m => m.slice(0, 4))).size > 1;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  for (let i = 0; i <= ticks; i++) {
+    const v = ymax * i / ticks, yy = y(v);
+    svg += `<line x1="${ml}" x2="${W - mr}" y1="${yy}" y2="${yy}" stroke="var(--grid)" stroke-width="1"/>`;
+    svg += `<text x="${ml - 6}" y="${yy + 4}" text-anchor="end">${Math.round(v)}</text>`;
+  }
+  months.forEach((m, i) => {
+    const x = ml + band * i + (band - bw) / 2;
+    let acc = 0;
+    const segs = series.map(s => ({ s, v: s.values[m] || 0 })).filter(o => o.v > 0);
+    segs.forEach((o, j) => {
+      const y0 = y(acc), y1 = y(acc + o.v), hgt = Math.max(0, y0 - y1 - (j < segs.length - 1 ? 2 : 0));
+      const top = y0 - hgt;
+      const r = j === segs.length - 1 ? Math.min(4, hgt) : 0;
+      const d = r ? `M${x},${y0} V${top + r} Q${x},${top} ${x + r},${top} H${x + bw - r} Q${x + bw},${top} ${x + bw},${top + r} V${y0} Z`
+                  : `M${x},${y0} V${top} H${x + bw} V${y0} Z`;
+      svg += `<path d="${d}" fill="var(${o.s.color})" data-m="${m}" data-s="${esc(o.s.name)}" data-v="${o.v}" data-t="${totals[i]}"/>`;
+      acc += o.v;
+    });
+    svg += `<text class="tot" x="${x + bw / 2}" y="${y(totals[i]) - 6}" text-anchor="middle">${totals[i]}</text>`;
+    svg += `<text x="${x + bw / 2}" y="${H - 10}" text-anchor="middle">${monthLabel(m, multiYear)}</text>`;
+    // wide invisible hit target for the whole month
+    svg += `<rect x="${ml + band * i}" y="${mt}" width="${band}" height="${ih}" fill="transparent" data-month="${m}" data-t="${totals[i]}"/>`;
+  });
+  svg += `</svg>`;
+  const box = $("chart");
+  box.innerHTML = svg;
+  box.querySelectorAll("rect[data-month]").forEach(rc => {
+    rc.addEventListener("mousemove", e => {
+      const m = rc.dataset.month;
+      const rows = series.filter(s => s.values[m]).map(s => `<div><i style="display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;background:var(${s.color})"></i>${esc(s.name)}：<b>${s.values[m]}</b></div>`).reverse().join("");
+      showTip(e, `<div><b>${m}</b> 共 <b>${rc.dataset.t}</b> 篇</div>${series.length > 1 ? rows : ""}`);
+    });
+    rc.addEventListener("mouseleave", hideTip);
+  });
+  $("legend").innerHTML = series.length > 1 ? series.map(s => `<span><i style="background:var(${s.color})"></i>${esc(s.name)}</span>`).join("") : "";
+}
+
+function spark(values, months) {
+  const w = 120, h = 26, n = months.length, bw = w / n - 2, mx = Math.max(...months.map(m => values[m] || 0), 1);
+  return `<svg class="spark" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">${months.map((m, i) => {
+    const v = values[m] || 0, hh = v ? Math.max(2, (v / mx) * (h - 2)) : 0;
+    return `<rect x="${i * (w / n) + 1}" y="${h - hh}" width="${bw}" height="${hh}" rx="1" fill="var(--s1)"><title>${m}：${v} 篇</title></rect>`;
+  }).join("")}</svg>`;
+}
+
+function render(meta, stats) {
+  const total = meta.total;
+  const ok = Object.values(stats.venue_totals).reduce((s, v) => s + v.ok, 0);
+  const months = stats.months;
+  $("sub").textContent = `${meta.venues.length} 本期刊 · ${total} 篇论文 · ${Math.round(ok / Math.max(total, 1) * 100)}% 有摘要 · 收录 ${meta.backfill_from} 以后上线的论文 · 数据更新于 ${meta.generated}`;
+
+  const groups = stats.groups;
+  const groupSeries = groups.map((g, i) => ({ name: g, color: SERIES[i % SERIES.length], values: stats.group_month[g] || {} }));
+  const sel = $("monthView");
+  sel.innerHTML += meta.venues.map(v => `<option value="${esc(v.short)}">${esc(v.short)}：${esc(v.name)}</option>`).join("");
+  const draw = () => {
+    const v = sel.value;
+    if (v === "__groups") drawStack(months, groupSeries);
+    else drawStack(months, [{ name: v, color: "--s1", values: stats.venue_month[v] || {} }]);
+  };
+  sel.addEventListener("change", draw);
+  draw();
+  const last = months[months.length - 1];
+  $("chartNote").textContent = `按论文上线日期统计（Early Access 也算上线）。${last} 只统计到最近一次更新为止。鼠标移到柱上看每组的篇数；下面的期刊表格列出了同样的数据。`;
+
+  const rows = [];
+  groups.forEach(g => {
+    const vs = meta.venues.filter(v => v.group === g);
+    const n = vs.reduce((s, v) => s + ((stats.venue_totals[v.short] || {}).n || 0), 0);
+    rows.push(`<tr class="grp"><td colspan="7">${esc(g)} · ${vs.length} 本 · ${n} 篇</td></tr>`);
+    vs.forEach(v => {
+      const t = stats.venue_totals[v.short] || { n: 0, ok: 0 };
+      rows.push(`<tr><td class="l"><b>${esc(v.short)}</b></td><td class="l">${esc(v.name)}<div class="full">${esc(v.desc)}</div></td><td class="l">${esc(v.publisher)}</td>
+        <td class="mono">${t.n}</td><td class="mono">${t.n ? Math.round(t.ok / t.n * 100) : 0}%</td><td class="l">${spark(stats.venue_month[v.short] || {}, months)}</td>
+        <td><a href="index.html?venue=${encodeURIComponent(v.short)}">看论文</a></td></tr>`);
+    });
+  });
+  $("venueRows").innerHTML = rows.join("");
+
+  const counts = stats.area_counts, maxA = Math.max(...Object.values(counts), 1);
+  $("areaNote").textContent = `领域按标题判断（核心方向也看摘要），一篇论文可以属于多个领域。另有 ${stats.no_area} 篇没有归入任何领域，多是神经科学和健康信息学方向的论文。`;
+  $("areaCards").innerHTML = meta.areas.filter(a => counts[a.name]).sort((a, b) => counts[b.name] - counts[a.name]).map(a => {
+    const tops = (stats.area_venues[a.name] || []).map(([v, n]) => `${esc(v)} ${n}`).join(" · ");
+    const ex = (stats.area_examples[a.name] || []).map(x => `<li><a href="https://doi.org/${esc(x.id)}" target="_blank" rel="noopener">${esc(x.t)}</a> <span class="hint">${esc(x.v)}</span></li>`).join("");
+    return `<div class="card"><h3><span>${esc(a.name)}</span><span class="mono">${counts[a.name]}</span></h3>
+      <div class="share"><span style="width:${(counts[a.name] / maxA * 100).toFixed(1)}%"></span></div>
+      <p>${esc(a.desc)}</p><p>主要来自：${tops}</p><ul>${ex}</ul>
+      <a href="index.html?area=${encodeURIComponent(a.name)}">看这个领域的全部论文</a></div>`;
+  }).join("");
+
+  $("tierRows").innerHTML = meta.tiers.map(t => {
+    const code = /^[SABCDE] /.test(t) ? t[0] : "O";
+    const n = stats.tier_counts[t] || 0;
+    return `<div class="row"><span class="tier ${code}" style="min-width:7.5rem">${esc(code === "O" ? "其他" : t)}</span>
+      <span class="mono" style="min-width:3.5rem;text-align:right">${n}</span><span>${esc(TIER_DESC[code])}</span>
+      ${n ? `<a href="index.html?tier=${encodeURIComponent(t)}">看论文</a>` : ""}</div>`;
+  }).join("");
+
+  const runs = meta.runs;
+  $("dataNotes").innerHTML = [
+    `新论文来自 Crossref（按期刊 ISSN 和 DOI 登记日期查询，包括 Early Access），每周日 22:00 UTC 自动更新。`,
+    `摘要：出版社在 Crossref 里提供了就直接用；没有的去 OpenAlex 按 DOI 补拿。首次见到后 8 周内每次更新都重试，之后每月一次，满一年仍没有就只按标题打标签。`,
+    `分类、领域和方向档由关键词规则自动判断，改了规则以后整个存档会重新分类。`,
+    `已运行 ${runs.length} 次，最近一次 ${runs[0] ? esc(runs[0].date) : "—"}。`,
+  ].map(x => `<li>${x}</li>`).join("");
+}
+
+Promise.all([fetch("data/meta.json").then(r => r.json()), fetch("data/stats.json").then(r => r.json())])
+  .then(([m, s]) => render(m, s))
+  .catch(e => { $("sub").textContent = `数据没有载入（${e.message}）。`; });

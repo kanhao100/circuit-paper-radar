@@ -1,7 +1,8 @@
 """Regenerate site/data/ from the archive. Tags are computed here, from config/rules.yaml, every time.
 
 site/data/index.json      one light entry per paper (no abstract), newest first
-site/data/abs/YYYY-MM.json  {doi: abstract} for papers that went online in that month
+site/data/detail/YYYY-MM.json  {doi: {ab, au, vol, iss, pg}} for papers that went online in that month
+site/data/stats.json      aggregates for the overview page
 site/data/meta.json       tiers, areas, venues, run summaries
 """
 import datetime as dt
@@ -19,8 +20,8 @@ OUT = os.path.join(util.SITE, "data")
 def build():
     rules, store = Rules(), Store()
     venues = util.load_yaml("venues.yaml")["journals"]
-    os.makedirs(os.path.join(OUT, "abs"), exist_ok=True)
-    index, abstracts = [], {}
+    os.makedirs(os.path.join(OUT, "detail"), exist_ok=True)
+    index, details = [], {}
     for r in store.records():
         res = rules.classify(r["title"], r.get("abstract") or "", r["venue"])
         tags = {}
@@ -36,20 +37,24 @@ def build():
                       "v": r["venue"], "d": r.get("online_date"), "fs": r.get("first_seen"), "vi": vi,
                       "tier": res["tier"], "tags": tags, "node": res["node_nm"],
                       "ab": r.get("abstract_status"), "tries": r.get("abstract_attempts", 0), "m": m})
+        det = {"au": r.get("authors", []), "vol": r.get("volume"), "iss": r.get("issue"), "pg": r.get("pages")}
         if r.get("abstract"):
-            abstracts.setdefault(m, {})[r["doi"]] = r["abstract"]
+            det["ab"] = r["abstract"]
+        details.setdefault(m, {})[r["doi"]] = {k: v for k, v in det.items() if v}
     index.sort(key=lambda x: (x["d"] or "", x["id"]), reverse=True)
     with open(os.path.join(OUT, "index.json"), "w", encoding="utf-8", newline="\n") as fh:
         fh.write("[\n" + ",\n".join(json.dumps(x, ensure_ascii=False) for x in index) + "\n]\n")
     keep = set()
-    for m, d in abstracts.items():
-        p = os.path.join(OUT, "abs", f"{m}.json")
+    for m, d in details.items():
+        p = os.path.join(OUT, "detail", f"{m}.json")
         keep.add(os.path.abspath(p))
         with open(p, "w", encoding="utf-8", newline="\n") as fh:
             json.dump(d, fh, ensure_ascii=False, sort_keys=True)
-    for p in glob.glob(os.path.join(OUT, "abs", "*.json")):
+    for p in glob.glob(os.path.join(OUT, "detail", "*.json")) + glob.glob(os.path.join(OUT, "abs", "*.json")):
         if os.path.abspath(p) not in keep:
             os.remove(p)
+    if os.path.isdir(os.path.join(OUT, "abs")) and not os.listdir(os.path.join(OUT, "abs")):
+        os.rmdir(os.path.join(OUT, "abs"))
     runs = []
     for p in sorted(glob.glob(os.path.join(util.DATA, "runs", "*.json")), reverse=True):
         with open(p, encoding="utf-8") as fh:
@@ -59,8 +64,43 @@ def build():
                      "tier_changes": lg["tier_changes"]})
     meta = {"generated": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), "total": len(index),
             "tiers": [o["name"] for o in rules.tier_cfg["order"]],
-            "areas": [t["name"] for t in rules.tags if t["dim"] == "area"],
-            "dims": rules.dimensions, "venues": [{"short": v["short"], "name": v["name"]} for v in venues], "runs": runs}
+            "areas": [{"name": t["name"], "desc": t.get("desc", "")} for t in rules.tags if t["dim"] == "area"],
+            "dims": rules.dimensions,
+            "venues": [{k: v.get(k, "") for k in ("short", "name", "group", "publisher", "desc")} for v in venues],
+            "runs": runs, "backfill_from": str(util.SETTINGS["backfill_from"])}
     with open(os.path.join(OUT, "meta.json"), "w", encoding="utf-8", newline="\n") as fh:
         json.dump(meta, fh, ensure_ascii=False, indent=1)
-    print(f"build: {len(index)} papers, {sum(len(d) for d in abstracts.values())} abstracts in {len(abstracts)} month files")
+    with open(os.path.join(OUT, "stats.json"), "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(stats(index, venues), fh, ensure_ascii=False)
+    print(f"build: {len(index)} papers, {sum(1 for d in details.values() for x in d.values() if x.get('ab'))} abstracts in {len(details)} month files")
+
+
+
+def stats(index, venues):
+    """Aggregates for the overview page: per-journal monthly counts, abstract coverage, areas with examples."""
+    group_of = {v["short"]: v.get("group", "") for v in venues}
+    months = sorted({(x["d"] or "")[:7] for x in index if x["d"]})
+    vm, vt, gm, ac, av, ex, tc = {}, {}, {}, {}, {}, {}, {}
+    for x in index:
+        m, v = (x["d"] or "")[:7], x["v"]
+        vm.setdefault(v, {})[m] = vm.setdefault(v, {}).get(m, 0) + 1
+        g = group_of.get(v, "")
+        gm.setdefault(g, {})[m] = gm.setdefault(g, {}).get(m, 0) + 1
+        t = vt.setdefault(v, {"n": 0, "ok": 0, "pending": 0, "gave_up": 0})
+        t["n"] += 1
+        t[x["ab"] if x["ab"] in ("ok", "pending", "gave_up") else "pending"] += 1
+        tc[x["tier"]] = tc.get(x["tier"], 0) + 1
+        for a in x["tags"].get("area", []):
+            ac[a] = ac.get(a, 0) + 1
+            av.setdefault(a, {})[v] = av.setdefault(a, {}).get(v, 0) + 1
+            ex.setdefault(a, []).append(x)
+    examples = {}
+    for a, xs in ex.items():
+        # representative examples: papers that belong to this area only, newest first
+        best = sorted(xs, key=lambda x: (len(x["tags"].get("area", [])) != 1, -int((x["d"] or "0000-00-00").replace("-", ""))))[:3]
+        examples[a] = [{"id": x["id"], "t": x["t"], "v": x["v"], "tier": x["tier"]} for x in best]
+    return {"months": months, "venue_month": vm, "venue_totals": vt, "group_month": gm,
+            "groups": list(dict.fromkeys(group_of[v["short"]] for v in venues)),
+            "area_counts": ac, "area_venues": {a: sorted(d.items(), key=lambda kv: -kv[1])[:4] for a, d in av.items()},
+            "area_examples": examples, "tier_counts": tc,
+            "no_area": sum(1 for x in index if not x["tags"].get("area"))}

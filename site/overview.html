@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>电路论文雷达 · 概览</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>电路论文雷达 · 概览</h1>
+      <p class="sub" id="sub">正在载入…</p>
+    </div>
+    <nav class="nav" aria-label="页面"><a href="index.html">论文列表</a><a href="overview.html" aria-current="page">概览</a></nav>
+  </header>
+
+  <section class="block card" aria-labelledby="h-month">
+    <div class="row" style="justify-content: space-between">
+      <h2 id="h-month">每月新上线的论文</h2>
+      <label class="check">看
+        <select id="monthView" aria-label="按期刊组或单本期刊查看">
+          <option value="__groups">全部期刊（按期刊组分色）</option>
+        </select>
+      </label>
+    </div>
+    <div class="legend" id="legend"></div>
+    <div class="chart" id="chart" role="img" aria-label="每月新上线论文数的堆叠柱状图"></div>
+    <p class="hint" id="chartNote"></p>
+  </section>
+
+  <section class="block" aria-labelledby="h-venues">
+    <h2 id="h-venues">收录的期刊</h2>
+    <p class="hint">按期刊组排列。"每月分布"一列的小柱从左到右是各月份的篇数；点"看论文"进入论文列表并只显示这本刊。</p>
+    <div class="tablebox">
+      <table>
+        <thead><tr><th class="l">简称</th><th class="l">全称与说明</th><th class="l">出版社</th><th>论文</th><th>有摘要</th><th class="l">每月分布</th><th></th></tr></thead>
+        <tbody id="venueRows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="h-areas" id="areas">
+    <h2 id="h-areas">领域</h2>
+    <p class="hint" id="areaNote"></p>
+    <div class="areas" id="areaCards"></div>
+  </section>
+
+  <section class="block card" aria-labelledby="h-tiers">
+    <h2 id="h-tiers">方向档</h2>
+    <p class="hint">由关键词规则按"SNN/神经形态、医疗、硬件"三个方向自动判断，自上而下取第一条符合的。只用于网站上排序和筛选。</p>
+    <div class="tiers" id="tierRows"></div>
+  </section>
+
+  <section class="block card" aria-labelledby="h-data">
+    <h2 id="h-data">数据从哪来</h2>
+    <ul class="ups" id="dataNotes"></ul>
+  </section>
+</div>
+<div class="tip" id="tip" hidden></div>
+<script src="overview.js"></script>
+</body>
+</html>

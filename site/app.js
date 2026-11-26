@@ -1,0 +1,338 @@
+/* List page: filters, selection, favorites (browser-local), export to Zotero as RIS. */
+"use strict";
+const DIMS = [["signal", "信号"], ["task", "任务"], ["hw", "硬件"], ["method", "方法"], ["learn", "学习"], ["kind", "类型"], ["eval", "验证"]];
+// [dimension, RIS tag prefix, label, checked by default]
+const EXP_DIMS = [["signal", "signal", "信号", true], ["task", "task", "任务", true], ["hw", "hw", "硬件", true],
+  ["method", "method", "方法", true], ["learn", "learn", "学习方式", true], ["eval", "eval", "验证", false],
+  ["kind", "kind", "类型", false], ["area", "area", "领域", false]];
+const PAGE = 100;
+const st = { run: "all", abs: "all", hideExp: false, tier: "all", venues: new Set(), areas: new Set(), q: "", onlyCol: false, shown: PAGE };
+let DATA = [], META = null, VENUE = {};
+const SEL = new Set();
+const DETAIL = {};
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const tcode = t => (t && /^[SABCDE] /.test(t)) ? t[0] : "O";
+const tierShort = t => tcode(t) === "O" ? "其他" : t.replace("(非SNN)", "");
+const today = () => new Date().toISOString().slice(0, 10);
+
+// ---------- browser-local storage (favorites, exported marks, export options) ----------
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode: keep in memory only */ } },
+};
+let COLS = LS.get("cpr.collections", null);
+if (!COLS || !COLS.lists || !Object.keys(COLS.lists).length) COLS = { active: "默认收藏夹", lists: { "默认收藏夹": [] } };
+if (!COLS.lists[COLS.active]) COLS.active = Object.keys(COLS.lists)[0];
+let EXPORTED = new Set(LS.get("cpr.exported", []));
+const saveCols = () => LS.set("cpr.collections", COLS);
+const colSet = () => new Set(COLS.lists[COLS.active] || []);
+function setInCol(id, on) {
+  const s = colSet();
+  on ? s.add(id) : s.delete(id);
+  COLS.lists[COLS.active] = [...s];
+  saveCols();
+}
+
+// ---------- URL parameters (links from the overview page) ----------
+function readParams() {
+  const p = new URLSearchParams(location.search);
+  if (p.get("venue")) p.get("venue").split(",").forEach(v => st.venues.add(v));
+  if (p.get("area")) p.get("area").split(",").forEach(a => st.areas.add(a));
+  if (p.get("tier")) st.tier = p.get("tier");
+  if (p.get("run")) st.run = p.get("run");
+  if (p.get("q")) { st.q = p.get("q"); $("q").value = st.q; }
+  if (st.venues.size) $("venuePanel").open = true;
+  if (st.areas.size) $("areaPanel").open = true;
+}
+
+// ---------- filtering ----------
+function match(r, ignore) {
+  if (st.run !== "all" && r.fs !== st.run) return false;
+  if (st.abs !== "all" && r.ab !== st.abs) return false;
+  if (st.hideExp && EXPORTED.has(r.id)) return false;
+  if (ignore !== "tier" && st.tier !== "all" && r.tier !== st.tier) return false;
+  if (ignore !== "venue" && st.venues.size && !st.venues.has(r.v)) return false;
+  if (ignore !== "area" && st.areas.size) {
+    const a = r.tags.area || [];
+    if (!a.some(x => st.areas.has(x)) && !(st.areas.has("__none") && !a.length)) return false;
+  }
+  if (st.onlyCol && !colSet().has(r.id)) return false;
+  if (st.q && !st.q.toLowerCase().split(/\s+/).filter(Boolean).every(w => r._h.includes(w))) return false;
+  return true;
+}
+const filtered = () => DATA.filter(r => match(r));
+
+// ---------- controls ----------
+function renderLatest() {
+  const run = META.runs[0];
+  if (!run) return;
+  const byId = Object.fromEntries(DATA.map(r => [r.id, r]));
+  const ups = run.tier_changes.slice(0, 30).map(c => {
+    const r = byId[c.doi];
+    return `<li><a href="https://doi.org/${esc(c.doi)}" target="_blank" rel="noopener">${esc(r ? r.t : c.doi)}</a>：${esc(tierShort(c.from))} → ${esc(tierShort(c.to))}</li>`;
+  }).join("");
+  $("latest").innerHTML = `<h2>最近一次更新 ${esc(run.date)}${run.backfill ? "（首次回填）" : ""}</h2>
+    <div class="stats"><span>新增 <b>${run.new}</b> 篇</span><span>补到摘要 <b>${run.filled}</b> 篇</span>
+    <span>仍待补摘要 <b>${run.pending ?? "-"}</b> 篇</span><span>补到摘要后换档 <b>${run.tier_changes.length}</b> 篇</span></div>
+    ${ups ? `<ul class="ups">${ups}</ul>` : ""}
+    ${run.errors.length ? `<p class="err">本次有 ${run.errors.length} 处抓取出错，下次运行会自动重试：${esc(run.errors[0])}</p>` : ""}`;
+  $("latest").hidden = false;
+}
+
+function renderControls() {
+  $("runSel").innerHTML = [`<option value="all">全部期次</option>`, ...META.runs.map(r =>
+    `<option value="${esc(r.date)}">${esc(r.date)}（新增 ${r.new}${r.backfill ? "，首次回填" : ""}）</option>`)].join("");
+  $("runSel").value = st.run;
+  $("absSel").value = st.abs;
+
+  const forTier = DATA.filter(r => match(r, "tier"));
+  const items = [["all", "全部", forTier.length], ...META.tiers.map(t => [t, tierShort(t), forTier.filter(r => r.tier === t).length])].filter(x => x[0] === "all" || x[2]);
+  $("tierChips").innerHTML = items.map(([v, l, n]) => `<button class="chip" data-tier="${esc(v)}" aria-pressed="${st.tier === v}">${esc(l)}<span class="n">${n}</span></button>`).join("");
+
+  const forVenue = DATA.filter(r => match(r, "venue"));
+  const vc = {}; forVenue.forEach(r => vc[r.v] = (vc[r.v] || 0) + 1);
+  const groups = [];
+  META.venues.forEach(v => { let g = groups.find(x => x.name === v.group); if (!g) groups.push(g = { name: v.group, vs: [] }); g.vs.push(v); });
+  $("venueGroups").innerHTML = groups.map(g => `<div class="vgroup"><h3>${esc(g.name)} <button class="link" data-group="${esc(g.name)}">全选</button></h3><div class="vchips">${
+    g.vs.map(v => `<button class="vchip" data-venue="${esc(v.short)}" aria-pressed="${st.venues.has(v.short)}" title="${esc(v.name)}（${esc(v.publisher)}）"><b>${esc(v.short)} <span class="n">${vc[v.short] || 0}</span></b><span>${esc(v.desc)}</span></button>`).join("")}</div></div>`).join("");
+  $("venueSummary").textContent = st.venues.size ? [...st.venues].join("、") : `全部 ${META.venues.length} 本`;
+
+  const forArea = DATA.filter(r => match(r, "area"));
+  const ac = {}; let none = 0;
+  forArea.forEach(r => { const a = r.tags.area || []; if (!a.length) none++; a.forEach(x => ac[x] = (ac[x] || 0) + 1); });
+  $("areaChips").innerHTML = META.areas.filter(a => ac[a.name]).sort((a, b) => ac[b.name] - ac[a.name]).map(a =>
+    `<button class="chip" data-area="${esc(a.name)}" aria-pressed="${st.areas.has(a.name)}" title="${esc(a.desc)}">${esc(a.name)}<span class="n">${ac[a.name]}</span></button>`).join("")
+    + `<button class="chip" data-area="__none" aria-pressed="${st.areas.has("__none")}" title="规则没有归到任何领域的论文">未归入领域<span class="n">${none}</span></button>`;
+  $("areaSummary").textContent = st.areas.size ? [...st.areas].map(a => a === "__none" ? "未归入领域" : a).join("、") : "全部";
+
+  $("colSel").innerHTML = Object.keys(COLS.lists).map(n => `<option value="${esc(n)}">${esc(n)}（${COLS.lists[n].length}）</option>`).join("");
+  $("colSel").value = COLS.active;
+  $("onlyCol").checked = st.onlyCol;
+  $("hideExported").checked = st.hideExp;
+}
+
+// ---------- list ----------
+function item(r) {
+  const code = tcode(r.tier);
+  const areas = (r.tags.area || []).map(a => `<span class="area">${esc(a)}</span>`).join("") + (r.node || []).map(n => `<span class="node">${esc(n)}</span>`).join("")
+    + (EXPORTED.has(r.id) ? `<span class="badge">已导出</span>` : "");
+  const dims = DIMS.filter(([d]) => (r.tags[d] || []).length).map(([d, l]) => `<span class="dimtag">${l} <b>${esc(r.tags[d].join("、"))}</b></span>`).join("");
+  const au = r.na > 3 ? r.au.join(", ") + ` 等 ${r.na} 人` : r.au.join(", ");
+  const inCol = colSet().has(r.id);
+  let abs = "";
+  if (r.ab === "ok") abs = `<details data-id="${esc(r.id)}" data-m="${esc(r.m)}"><summary>摘要</summary><p>载入中…</p></details>`;
+  else if (r.ab === "pending") abs = `<span class="pending">摘要待补（已试 ${r.tries} 次，之后每次更新会自动再试）</span>`;
+  else if (r.ab === "gave_up") abs = `<span class="hint">一年内未取到摘要，标签只按标题判断</span>`;
+  const v = VENUE[r.v] || {};
+  return `<div class="item">
+    <input type="checkbox" class="sel" data-id="${esc(r.id)}" ${SEL.has(r.id) ? "checked" : ""} aria-label="选择这篇">
+    <button class="star" data-id="${esc(r.id)}" aria-pressed="${inCol}" title="${inCol ? "从" : "加入"}收藏夹「${esc(COLS.active)}」">${inCol ? "★" : "☆"}</button>
+    <span class="tier ${code}" title="${esc(r.tier)}">${esc(tierShort(r.tier))}</span>
+    <div class="body">
+      <div class="t"><a href="https://doi.org/${esc(r.id)}" target="_blank" rel="noopener">${esc(r.t)}</a></div>
+      ${areas ? `<div class="tags">${areas}</div>` : ""}${dims ? `<div class="tags">${dims}</div>` : ""}
+      <div class="meta"><span class="venue" title="${esc(v.name || "")}">${esc(r.v)}</span>${r.d ? `<span class="mono">上线 ${esc(r.d)}</span>` : ""}<span>${esc(au)}</span>${r.vi ? `<span class="mono">${esc(r.vi)}</span>` : ""}</div>
+      ${abs}
+    </div></div>`;
+}
+
+function render() {
+  const rows = filtered();
+  $("count").textContent = `${rows.length} 篇`;
+  $("list").innerHTML = rows.length ? rows.slice(0, st.shown).map(item).join("") : '<p class="empty">没有符合条件的论文。换个期次、期刊、方向档、领域或搜索词试试。</p>';
+  $("more").hidden = rows.length <= st.shown;
+  $("more").textContent = `再显示 ${Math.min(PAGE, rows.length - st.shown)} 篇（共 ${rows.length}）`;
+  updateSel();
+}
+function updateSel() {
+  $("selInfo").textContent = `已选 ${SEL.size} 篇`;
+  $("selClear").disabled = $("selToCol").disabled = !SEL.size;
+}
+function refresh() { st.shown = PAGE; renderControls(); render(); }
+
+// ---------- detail shards (full authors, abstract, volume/issue/pages) ----------
+function loadDetail(m) {
+  if (!DETAIL[m]) DETAIL[m] = fetch(`data/detail/${m}.json`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .catch(e => { delete DETAIL[m]; throw e; });
+  return DETAIL[m];
+}
+
+// ---------- RIS export ----------
+function risAuthor(name) {
+  const p = name.trim().split(/\s+/);
+  if (p.length < 2) return name.trim();
+  const fam = p.pop();
+  return `${fam}, ${p.join(" ")}`;
+}
+function risRecord(r, d, o) {
+  const L = [];
+  const add = (k, v) => { if (v !== undefined && v !== null && String(v).trim() !== "") L.push(`${k}  - ${String(v).replace(/\s+/g, " ").trim()}`); };
+  const v = VENUE[r.v] || {};
+  add("TY", "JOUR");
+  add("TI", r.t);
+  ((d && d.au) || r.au).forEach(a => add("AU", risAuthor(a)));
+  add("T2", v.name || r.v);
+  add("J2", r.v);
+  if (r.d) { add("PY", r.d.slice(0, 4)); add("DA", r.d.replace(/-/g, "/")); }
+  if (d) {
+    add("VL", d.vol); add("IS", d.iss);
+    if (d.pg) { const [sp, ep] = String(d.pg).split(/[-–]/); add("SP", sp); add("EP", ep); }
+  }
+  add("DO", r.id);
+  add("UR", `https://doi.org/${r.id}`);
+  if (o.abs && d && d.ab) add("AB", d.ab);
+  o.dims.forEach(([dim, prefix]) => (r.tags[dim] || []).forEach(t => add("KW", `${prefix}: ${t}`)));
+  if (o.src) add("KW", o.src);
+  if (o.note) add("N1", `电路论文雷达（规则自动判断）方向档：${r.tier}；领域：${(r.tags.area || []).join("、") || "无"}`);
+  L.push("ER  - ");
+  return L.join("\r\n");
+}
+function exportScope() {
+  const scope = document.querySelector('input[name="scope"]:checked').value;
+  if (scope === "selected") return DATA.filter(r => SEL.has(r.id));
+  if (scope === "filtered") return filtered();
+  const c = colSet();
+  return DATA.filter(r => c.has(r.id));
+}
+function openExport() {
+  $("nSel").textContent = SEL.size;
+  $("nFil").textContent = filtered().length;
+  $("nCol").textContent = (COLS.lists[COLS.active] || []).length;
+  $("colName").textContent = COLS.active;
+  const saved = LS.get("cpr.expopts", {});
+  $("expDims").innerHTML = EXP_DIMS.map(([dim, prefix, label, def]) =>
+    `<label><input type="checkbox" data-dim="${dim}" data-prefix="${prefix}" ${(saved.dims ? saved.dims.includes(dim) : def) ? "checked" : ""}> ${label}（${prefix}:）</label>`).join("");
+  $("expAbs").checked = saved.abs ?? true;
+  $("expNote").checked = saved.note ?? false;
+  $("expMark").checked = saved.mark ?? true;
+  $("expSrc").value = `src: 电路论文雷达 ${today()}`;
+  if (!SEL.size) document.querySelector('input[name="scope"][value="filtered"]').checked = true;
+  $("expErr").hidden = true;
+  $("exportDlg").showModal();
+}
+async function doExport() {
+  const rows = exportScope();
+  const err = $("expErr");
+  if (!rows.length) { err.textContent = "这个范围里没有论文。"; err.hidden = false; return; }
+  const o = {
+    abs: $("expAbs").checked, note: $("expNote").checked, mark: $("expMark").checked, src: $("expSrc").value.trim(),
+    dims: [...document.querySelectorAll("#expDims input:checked")].map(x => [x.dataset.dim, x.dataset.prefix]),
+  };
+  LS.set("cpr.expopts", { abs: o.abs, note: o.note, mark: o.mark, dims: o.dims.map(x => x[0]) });
+  $("doExport").disabled = true; $("doExport").textContent = "正在准备…";
+  try {
+    const months = [...new Set(rows.map(r => r.m))];
+    const shards = Object.fromEntries(await Promise.all(months.map(async m => [m, await loadDetail(m)])));
+    const text = rows.map(r => risRecord(r, shards[r.m][r.id], o)).join("\r\n\r\n") + "\r\n";
+    const blob = new Blob([text], { type: "application/x-research-info-systems;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `circuit-paper-radar_${today()}_${rows.length}篇.ris`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    if (o.mark) { rows.forEach(r => EXPORTED.add(r.id)); LS.set("cpr.exported", [...EXPORTED]); }
+    $("exportDlg").close();
+    render();
+  } catch (e) {
+    err.textContent = `导出失败：详情文件没有载入（${e.message}）。请检查网络后再试。`; err.hidden = false;
+  } finally {
+    $("doExport").disabled = false; $("doExport").textContent = "下载 RIS 文件";
+  }
+}
+
+// ---------- favorites management ----------
+function download(name, text, type) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type }));
+  a.download = name; document.body.appendChild(a); a.click(); a.remove();
+}
+function wireCollections() {
+  $("colSel").addEventListener("change", e => { COLS.active = e.target.value; saveCols(); refresh(); });
+  $("onlyCol").addEventListener("change", e => { st.onlyCol = e.target.checked; refresh(); });
+  $("colNew").addEventListener("click", () => {
+    const n = (prompt("新收藏夹的名字：", "") || "").trim();
+    if (!n) return;
+    if (COLS.lists[n]) { alert("已经有同名的收藏夹了。"); return; }
+    COLS.lists[n] = []; COLS.active = n; saveCols(); refresh();
+  });
+  $("colRename").addEventListener("click", () => {
+    const n = (prompt(`把「${COLS.active}」改名为：`, COLS.active) || "").trim();
+    if (!n || n === COLS.active) return;
+    if (COLS.lists[n]) { alert("已经有同名的收藏夹了。"); return; }
+    COLS.lists[n] = COLS.lists[COLS.active]; delete COLS.lists[COLS.active]; COLS.active = n; saveCols(); refresh();
+  });
+  $("colDelete").addEventListener("click", () => {
+    const n = COLS.active, k = COLS.lists[n].length;
+    if (!confirm(`删除收藏夹「${n}」（${k} 篇）？论文本身不受影响。`)) return;
+    delete COLS.lists[n];
+    if (!Object.keys(COLS.lists).length) COLS.lists["默认收藏夹"] = [];
+    COLS.active = Object.keys(COLS.lists)[0]; saveCols(); refresh();
+  });
+  $("colBackup").addEventListener("click", () => download(`circuit-paper-radar_收藏夹备份_${today()}.json`,
+    JSON.stringify({ collections: COLS, exported: [...EXPORTED] }, null, 1), "application/json"));
+  $("colRestore").addEventListener("change", async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try {
+      const d = JSON.parse(await f.text());
+      Object.entries(d.collections.lists).forEach(([n, ids]) => { COLS.lists[n] = [...new Set([...(COLS.lists[n] || []), ...ids])]; });
+      (d.exported || []).forEach(x => EXPORTED.add(x));
+      saveCols(); LS.set("cpr.exported", [...EXPORTED]); refresh();
+      alert("已恢复（与现有收藏合并）。");
+    } catch (err) { alert("这个文件不是收藏夹备份，没有恢复。"); }
+    e.target.value = "";
+  });
+}
+
+// ---------- events ----------
+function wire() {
+  $("runSel").addEventListener("change", e => { st.run = e.target.value; refresh(); });
+  $("absSel").addEventListener("change", e => { st.abs = e.target.value; refresh(); });
+  $("hideExported").addEventListener("change", e => { st.hideExp = e.target.checked; refresh(); });
+  $("tierChips").addEventListener("click", e => { const b = e.target.closest("[data-tier]"); if (b) { st.tier = b.dataset.tier; refresh(); } });
+  $("venueGroups").addEventListener("click", e => {
+    const g = e.target.closest("[data-group]");
+    if (g) { const vs = META.venues.filter(v => v.group === g.dataset.group).map(v => v.short); const all = vs.every(v => st.venues.has(v)); vs.forEach(v => all ? st.venues.delete(v) : st.venues.add(v)); refresh(); return; }
+    const b = e.target.closest("[data-venue]");
+    if (b) { const v = b.dataset.venue; st.venues.has(v) ? st.venues.delete(v) : st.venues.add(v); refresh(); }
+  });
+  $("venueAll").addEventListener("click", () => { st.venues.clear(); refresh(); });
+  $("areaChips").addEventListener("click", e => { const b = e.target.closest("[data-area]"); if (b) { const a = b.dataset.area; st.areas.has(a) ? st.areas.delete(a) : st.areas.add(a); refresh(); } });
+  $("areaAll").addEventListener("click", () => { st.areas.clear(); refresh(); });
+  let tmr;
+  $("q").addEventListener("input", e => { clearTimeout(tmr); tmr = setTimeout(() => { st.q = e.target.value.trim(); refresh(); }, 150); });
+  $("more").addEventListener("click", () => { st.shown += PAGE; render(); });
+  $("list").addEventListener("change", e => {
+    if (e.target.classList.contains("sel")) { e.target.checked ? SEL.add(e.target.dataset.id) : SEL.delete(e.target.dataset.id); updateSel(); }
+  });
+  $("list").addEventListener("click", e => {
+    const s = e.target.closest(".star");
+    if (s) { const on = s.getAttribute("aria-pressed") !== "true"; setInCol(s.dataset.id, on); s.setAttribute("aria-pressed", on); s.textContent = on ? "★" : "☆"; renderControls(); }
+  });
+  $("list").addEventListener("toggle", async e => {
+    const d = e.target;
+    if (d.tagName !== "DETAILS" || !d.open || d.dataset.loaded) return;
+    d.dataset.loaded = "1";
+    const p = d.querySelector("p");
+    try { const shard = await loadDetail(d.dataset.m); p.textContent = (shard[d.dataset.id] || {}).ab || "这篇的摘要没有找到。"; }
+    catch (err) { delete d.dataset.loaded; p.textContent = `摘要没有载入（${err.message}），请再点一次。`; }
+  }, true);
+  $("selAll").addEventListener("click", () => { filtered().forEach(r => SEL.add(r.id)); render(); });
+  $("selClear").addEventListener("click", () => { SEL.clear(); render(); });
+  $("selToCol").addEventListener("click", () => { const s = colSet(); SEL.forEach(id => s.add(id)); COLS.lists[COLS.active] = [...s]; saveCols(); renderControls(); render(); });
+  $("openExport").addEventListener("click", openExport);
+  $("doExport").addEventListener("click", doExport);
+  wireCollections();
+}
+
+Promise.all([fetch("data/index.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }),
+             fetch("data/meta.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })])
+  .then(([d, m]) => {
+    DATA = d; META = m;
+    META.venues.forEach(v => VENUE[v.short] = v);
+    DATA.forEach(r => { r._h = (r.t + " " + Object.values(r.tags).flat().join(" ") + " " + r.au.join(" ") + " " + r.tier + " " + r.v + " " + ((VENUE[r.v] || {}).name || "")).toLowerCase(); });
+    $("sub").textContent = `${META.venues.length} 本期刊 · 共 ${META.total} 篇 · 数据更新于 ${META.generated} · 标签由关键词规则自动判断`;
+    readParams(); wire(); renderLatest(); renderControls(); render();
+  })
+  .catch(e => { $("sub").textContent = `数据没有载入（${e.message}）。第一次运行完成前这里是空的。`; });

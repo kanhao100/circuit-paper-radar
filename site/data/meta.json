@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-26 16:58 UTC",
+ "generated": "2026-11-26 17:20 UTC",
  "total": 7784,
  "tiers": [
   "S 三者交集",
@@ -11,31 +11,106 @@
   "其他"
  ],
  "areas": [
-  "SNN/神经形态",
-  "存算一体/近存计算",
-  "AI 加速(非脉冲)",
-  "AI 算法/应用(未见硬件)",
-  "生物医学电路与系统",
-  "传感器与读出接口",
-  "图像/视觉传感器",
-  "数据转换器(ADC/DAC/TDC)",
-  "模拟电路",
-  "射频/毫米波/无线",
-  "有线/光互连",
-  "时钟/频率综合",
-  "电源管理/能量采集",
-  "存储器电路",
-  "处理器/SoC/数字设计",
-  "体系结构/系统",
-  "EDA/设计自动化",
-  "测试/可靠性/容错",
-  "安全/密码/隐私",
-  "运算单元/近似计算",
-  "通信/信号处理硬件",
-  "新兴器件/新原理计算",
-  "量子计算",
-  "电力电子/电机/电网",
-  "电路理论/非线性/控制"
+  {
+   "name": "SNN/神经形态",
+   "desc": "脉冲神经网络、神经形态芯片与器件、类脑计算、储备池计算"
+  },
+  {
+   "name": "存算一体/近存计算",
+   "desc": "存内计算（SRAM/RRAM/eDRAM 等 CIM 宏）、近存计算、近传感器计算"
+  },
+  {
+   "name": "AI 加速(非脉冲)",
+   "desc": "面向 DNN、CNN、Transformer、LLM 等的加速器、处理器、NPU"
+  },
+  {
+   "name": "AI 算法/应用(未见硬件)",
+   "desc": "用了神经网络或机器学习，但标题和摘要里看不出硬件实现"
+  },
+  {
+   "name": "生物医学电路与系统",
+   "desc": "生理信号采集、神经接口与刺激、植入式和可穿戴设备、疾病诊断"
+  },
+  {
+   "name": "传感器与读出接口",
+   "desc": "传感器读出电路、MEMS、温度/电容/电流等传感接口"
+  },
+  {
+   "name": "图像/视觉传感器",
+   "desc": "CMOS 图像传感器、SPAD、激光雷达、事件相机"
+  },
+  {
+   "name": "数据转换器(ADC/DAC/TDC)",
+   "desc": "ADC、DAC、TDC 等数据转换器"
+  },
+  {
+   "name": "模拟电路",
+   "desc": "放大器、基准源、比较器、模拟滤波器"
+  },
+  {
+   "name": "射频/毫米波/无线",
+   "desc": "射频、毫米波、太赫兹、无线收发与雷达"
+  },
+  {
+   "name": "有线/光互连",
+   "desc": "SerDes、高速有线收发、光互连、芯粒互连"
+  },
+  {
+   "name": "时钟/频率综合",
+   "desc": "PLL、DLL、振荡器、时钟生成与相位插值"
+  },
+  {
+   "name": "电源管理/能量采集",
+   "desc": "DC-DC、LDO、电源管理、能量采集、无线供电"
+  },
+  {
+   "name": "存储器电路",
+   "desc": "SRAM、DRAM、Flash 与新型非易失存储器电路"
+  },
+  {
+   "name": "处理器/SoC/数字设计",
+   "desc": "处理器、SoC、通用加速器、数字逻辑与标准单元"
+  },
+  {
+   "name": "体系结构/系统",
+   "desc": "缓存与存储系统、GPU、片上网络、调度、云与分布式系统"
+  },
+  {
+   "name": "EDA/设计自动化",
+   "desc": "布局布线、逻辑综合、时序分析、验证、电路尺寸优化"
+  },
+  {
+   "name": "测试/可靠性/容错",
+   "desc": "测试、可靠性、老化、容错与抗辐照"
+  },
+  {
+   "name": "安全/密码/隐私",
+   "desc": "密码加速、后量子密码、PUF、侧信道、隐私计算"
+  },
+  {
+   "name": "运算单元/近似计算",
+   "desc": "乘法器、浮点与定点运算单元、近似计算与随机计算"
+  },
+  {
+   "name": "通信/信号处理硬件",
+   "desc": "信道译码（LDPC/Polar 等）、MIMO、FFT、数字滤波"
+  },
+  {
+   "name": "新兴器件/新原理计算",
+   "desc": "忆阻器、铁电、自旋电子、二维材料、柔性电子、光计算、伊辛机"
+  },
+  {
+   "name": "量子计算",
+   "desc": "低温 CMOS、量子比特控制与读出、量子电路编译"
+  },
+  {
+   "name": "电力电子/电机/电网",
+   "desc": "电机驱动、逆变器、电网与新能源"
+  },
+  {
+   "name": "电路理论/非线性/控制",
+   "desc": "混沌、分岔、非线性动力学、观测器与控制、图信号处理"
+  }
  ],
  "dims": {
   "area": "领域",
@@ -50,119 +125,206 @@
  "venues": [
   {
    "short": "JSSC",
-   "name": "IEEE Journal of Solid-State Circuits"
+   "name": "IEEE Journal of Solid-State Circuits",
+   "group": "固态电路",
+   "publisher": "IEEE",
+   "desc": "固态电路期刊，芯片设计顶刊，常有 ISSCC 扩展版"
   },
   {
    "short": "TCAS-I",
-   "name": "IEEE Transactions on Circuits and Systems I: Regular Papers"
+   "name": "IEEE Transactions on Circuits and Systems I: Regular Papers",
+   "group": "电路与系统",
+   "publisher": "IEEE",
+   "desc": "电路与系统汇刊 I，长文"
   },
   {
    "short": "TCAS-II",
-   "name": "IEEE Transactions on Circuits and Systems II: Express Briefs"
+   "name": "IEEE Transactions on Circuits and Systems II: Express Briefs",
+   "group": "电路与系统",
+   "publisher": "IEEE",
+   "desc": "电路与系统汇刊 II，短文快报"
   },
   {
    "short": "TBioCAS",
-   "name": "IEEE Transactions on Biomedical Circuits and Systems"
+   "name": "IEEE Transactions on Biomedical Circuits and Systems",
+   "group": "生物医学",
+   "publisher": "IEEE",
+   "desc": "生物医学电路与系统汇刊，每年约 60–90 篇"
   },
   {
    "short": "TVLSI",
-   "name": "IEEE Transactions on Very Large Scale Integration (VLSI) Systems"
+   "name": "IEEE Transactions on Very Large Scale Integration (VLSI) Systems",
+   "group": "电路与系统",
+   "publisher": "IEEE",
+   "desc": "超大规模集成系统汇刊"
   },
   {
    "short": "TC",
-   "name": "IEEE Transactions on Computers"
+   "name": "IEEE Transactions on Computers",
+   "group": "体系结构与 EDA",
+   "publisher": "IEEE",
+   "desc": "计算机汇刊：体系结构、系统、并行计算"
   },
   {
    "short": "TCASAI",
-   "name": "IEEE Transactions on Circuits and Systems for Artificial Intelligence"
+   "name": "IEEE Transactions on Circuits and Systems for Artificial Intelligence",
+   "group": "电路与系统",
+   "publisher": "IEEE",
+   "desc": "面向人工智能的电路与系统汇刊，2024 年创刊"
   },
   {
    "short": "NCE",
-   "name": "Neuromorphic Computing and Engineering"
+   "name": "Neuromorphic Computing and Engineering",
+   "group": "神经形态与 AI",
+   "publisher": "IOP",
+   "desc": "神经形态计算与工程"
   },
   {
    "short": "NatElectron",
-   "name": "Nature Electronics"
+   "name": "Nature Electronics",
+   "group": "器件与综合",
+   "publisher": "Nature",
+   "desc": "自然·电子学"
   },
   {
    "short": "TCAD",
-   "name": "IEEE Transactions on Computer-Aided Design of Integrated Circuits and Systems"
+   "name": "IEEE Transactions on Computer-Aided Design of Integrated Circuits and Systems",
+   "group": "体系结构与 EDA",
+   "publisher": "IEEE",
+   "desc": "集成电路与系统计算机辅助设计汇刊（EDA）"
   },
   {
    "short": "JETCAS",
-   "name": "IEEE Journal on Emerging and Selected Topics in Circuits and Systems"
+   "name": "IEEE Journal on Emerging and Selected Topics in Circuits and Systems",
+   "group": "电路与系统",
+   "publisher": "IEEE",
+   "desc": "电路与系统新兴专题期刊，以专刊形式出版"
   },
   {
    "short": "SSC-L",
-   "name": "IEEE Solid-State Circuits Letters"
+   "name": "IEEE Solid-State Circuits Letters",
+   "group": "固态电路",
+   "publisher": "IEEE",
+   "desc": "固态电路快报，短文"
   },
   {
    "short": "OJ-SSCS",
-   "name": "IEEE Open Journal of the Solid-State Circuits Society"
+   "name": "IEEE Open Journal of the Solid-State Circuits Society",
+   "group": "固态电路",
+   "publisher": "IEEE",
+   "desc": "固态电路学会开放获取期刊"
   },
   {
    "short": "JXCDC",
-   "name": "IEEE Journal on Exploratory Solid-State Computational Devices and Circuits"
+   "name": "IEEE Journal on Exploratory Solid-State Computational Devices and Circuits",
+   "group": "器件与综合",
+   "publisher": "IEEE",
+   "desc": "探索性固态计算器件与电路期刊"
   },
   {
    "short": "JETC",
-   "name": "ACM Journal on Emerging Technologies in Computing Systems"
+   "name": "ACM Journal on Emerging Technologies in Computing Systems",
+   "group": "体系结构与 EDA",
+   "publisher": "ACM",
+   "desc": "新兴计算技术期刊"
   },
   {
    "short": "TECS",
-   "name": "ACM Transactions on Embedded Computing Systems"
+   "name": "ACM Transactions on Embedded Computing Systems",
+   "group": "体系结构与 EDA",
+   "publisher": "ACM",
+   "desc": "嵌入式计算系统汇刊"
   },
   {
    "short": "TRETS",
-   "name": "ACM Transactions on Reconfigurable Technology and Systems"
+   "name": "ACM Transactions on Reconfigurable Technology and Systems",
+   "group": "体系结构与 EDA",
+   "publisher": "ACM",
+   "desc": "可重构技术与系统汇刊（FPGA）"
   },
   {
    "short": "ProcIEEE",
-   "name": "Proceedings of the IEEE"
+   "name": "Proceedings of the IEEE",
+   "group": "器件与综合",
+   "publisher": "IEEE",
+   "desc": "IEEE 会刊，以综述为主"
   },
   {
    "short": "TBME",
-   "name": "IEEE Transactions on Biomedical Engineering"
+   "name": "IEEE Transactions on Biomedical Engineering",
+   "group": "生物医学",
+   "publisher": "IEEE",
+   "desc": "生物医学工程汇刊"
   },
   {
    "short": "JBHI",
-   "name": "IEEE Journal of Biomedical and Health Informatics"
+   "name": "IEEE Journal of Biomedical and Health Informatics",
+   "group": "生物医学",
+   "publisher": "IEEE",
+   "desc": "生物医学与健康信息学期刊"
   },
   {
    "short": "TNSRE",
-   "name": "IEEE Transactions on Neural Systems and Rehabilitation Engineering"
+   "name": "IEEE Transactions on Neural Systems and Rehabilitation Engineering",
+   "group": "生物医学",
+   "publisher": "IEEE",
+   "desc": "神经系统与康复工程汇刊"
   },
   {
    "short": "JNE",
-   "name": "Journal of Neural Engineering"
+   "name": "Journal of Neural Engineering",
+   "group": "生物医学",
+   "publisher": "IOP",
+   "desc": "神经工程期刊（脑机接口、神经接口）"
   },
   {
    "short": "TNNLS",
-   "name": "IEEE Transactions on Neural Networks and Learning Systems"
+   "name": "IEEE Transactions on Neural Networks and Learning Systems",
+   "group": "神经形态与 AI",
+   "publisher": "IEEE",
+   "desc": "神经网络与学习系统汇刊，偏算法"
   },
   {
    "short": "FrontNeurosci",
-   "name": "Frontiers in Neuroscience"
+   "name": "Frontiers in Neuroscience",
+   "group": "神经形态与 AI",
+   "publisher": "Frontiers",
+   "desc": "神经科学前沿，含神经形态工程专栏，发文量大"
   },
   {
    "short": "NatBME",
-   "name": "Nature Biomedical Engineering"
+   "name": "Nature Biomedical Engineering",
+   "group": "生物医学",
+   "publisher": "Nature",
+   "desc": "自然·生物医学工程"
   },
   {
    "short": "NatMachIntell",
-   "name": "Nature Machine Intelligence"
+   "name": "Nature Machine Intelligence",
+   "group": "神经形态与 AI",
+   "publisher": "Nature",
+   "desc": "自然·机器智能"
   },
   {
    "short": "IEEEMicro",
-   "name": "IEEE Micro"
+   "name": "IEEE Micro",
+   "group": "体系结构与 EDA",
+   "publisher": "IEEE",
+   "desc": "IEEE Micro，体系结构杂志"
   },
   {
    "short": "CAL",
-   "name": "IEEE Computer Architecture Letters"
+   "name": "IEEE Computer Architecture Letters",
+   "group": "体系结构与 EDA",
+   "publisher": "IEEE",
+   "desc": "计算机体系结构快报"
   },
   {
    "short": "TACO",
-   "name": "ACM Transactions on Architecture and Code Optimization"
+   "name": "ACM Transactions on Architecture and Code Optimization",
+   "group": "体系结构与 EDA",
+   "publisher": "ACM",
+   "desc": "体系结构与代码优化汇刊"
   }
  ],
  "runs": [
@@ -175,5 +337,6 @@
    "errors": [],
    "tier_changes": []
   }
- ]
+ ],
+ "backfill_from": "2026-01-01"
 }
