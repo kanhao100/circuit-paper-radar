@@ -1,0 +1,95 @@
+# 综合期刊：不整本收录，用关键词在 OpenAlex 那边筛选（只查标题和摘要），命中的论文才进存档。
+# 订阅制的 Nature 子刊在 OpenAlex 里大多没有摘要，基本只能按标题匹配。
+# 2026-11-26 起草，先试跑（python -m radar.general --dry-run 输出目录），看过清单再接入每周更新。
+
+journals:
+  - {short: NatCommun,     name: Nature Communications,        issn: [2041-1723],            publisher: Nature, desc: '自然·通讯，综合开放获取期刊'}
+  - {short: SciAdv,        name: Science Advances,             issn: [2375-2548],            publisher: AAAS,   desc: '科学·进展，综合开放获取期刊'}
+  - {short: Nature,        name: Nature,                       issn: [0028-0836, 1476-4687], publisher: Nature, desc: '自然'}
+  - {short: Science,       name: Science,                      issn: [0036-8075, 1095-9203], publisher: AAAS,   desc: '科学'}
+  - {short: NatElectron,   name: Nature Electronics,           issn: [2520-1131],            publisher: Nature, desc: '自然·电子学'}
+  - {short: NatMachIntell, name: Nature Machine Intelligence,  issn: [2522-5839],            publisher: Nature, desc: '自然·机器智能'}
+  - {short: NatBME,        name: Nature Biomedical Engineering, issn: [2157-846X],           publisher: Nature, desc: '自然·生物医学工程'}
+  - {short: NatSensors,    name: Nature Sensors,               issn: [3059-4499],            publisher: Nature, desc: '自然·传感器（2025 年创刊）'}
+
+# 关键词按方向分组。每组在 OpenAlex 上是一次 "词组 OR 词组 OR …" 的检索（不分大小写，会做词干变化）。
+# 本地再用同样的词核对一遍，记下命中在标题还是摘要：
+#   强 = 标题命中；中 = 只在摘要命中，但有 2 个以上不同的词；弱 = 只在摘要里出现 1 个词
+# cs: 里的是缩写，本地核对时区分大小写。容易撞上别的意思的缩写不用：ADC（医学里是表观扩散系数、抗体偶联药物）、
+# LNA（锁核酸）、BMI（体重指数）、SoC（电池荷电状态）、PCM（相变材料）；logic circuit 会撞上合成生物学的基因回路。
+# 摘要不可见（Nature 子刊）时，标题里要有下面这类词才收：
+hidden_title_context: 'comput|chip|circuit|processor|neuromorph|spiking|memrist|transistor|electronic|sensor|interface|implant|neural network|logic|memory|integrated|wireless|photonic|optical neural|accelerat|hardware|CMOS|FPGA|synap|neuron|decod'
+# 这几本本身就是电子/AI 期刊：摘要不可见时不再看标题，OpenAlex 命中就收
+hidden_admit_all: [NatElectron, NatSensors, NatMachIntell]
+# 只在摘要里出现 1 个词（弱）时，标题里有下面这类明确的计算硬件词才收
+weak_title_context: 'accelerat|neural network|neuromorph|spiking|memrist|synap|artificial neuron|in-memory|processor|\bchips?\b|circuit|\bCMOS\b|FPGA|hardware|deep learning|machine learning|edge (?:AI|computing|intelligence)|brain-(?:computer|machine)'
+# 收录规则：强、中、摘要不可见（标题过关或属于上面三本）、弱但标题过关。其余不收（试跑时一并列出来给人看）。
+admit: [strong, medium, hidden, weak_title]
+
+groups:
+  - id: snn
+    name: SNN 与神经形态计算
+    terms: [spiking neural network, spiking neural networks, spiking neural net, spiking neuron circuit, artificial spiking neuron,
+            silicon neuron, neuromorphic, spike-based, spike-driven, spike-timing-dependent plasticity, leaky integrate-and-fire,
+            integrate-and-fire neuron, surrogate gradient, brain-inspired computing, brain-inspired chip, brain-inspired hardware,
+            artificial neuron, artificial neurons, artificial synapse, artificial synapses, synaptic transistor, synaptic transistors,
+            synaptic device, synaptic devices, electronic synapse, optoelectronic synapse, photonic synapse, neuristor, retinomorphic,
+            event-based vision, event-based camera, event camera, dynamic vision sensor, event-driven computing,
+            reservoir computing, physical reservoir, in-sensor computing, near-sensor computing, dendritic computing,
+            oscillatory neural network, Ising machine, probabilistic computing, probabilistic bit, stochastic computing,
+            hyperdimensional computing]
+    cs: [STDP, SNN, SNNs]
+
+  - id: cim
+    name: 存内计算与忆阻器件
+    terms: [in-memory computing, compute-in-memory, computing-in-memory, computing in memory, processing-in-memory,
+            processing in memory, near-memory computing, memristor, memristors, memristive, resistive switching,
+            resistive random-access memory, phase-change memory, ferroelectric memory, ferroelectric transistor,
+            ferroelectric field-effect transistor, crossbar array, crossbar arrays, analog computing, analogue computing,
+            analog in-memory, analogue in-memory, matrix-vector multiplication, vector-matrix multiplication,
+            content-addressable memory]
+    cs: [RRAM, ReRAM, FeFET]
+
+  - id: chip
+    name: 芯片、处理器与体系结构
+    terms: [integrated circuit, integrated circuits, complementary metal-oxide-semiconductor, system-on-chip, system-on-a-chip,
+            chiplet, chiplets, microprocessor, microprocessors, microcontroller, AI chip, AI processor, neural processing unit,
+            computing chip, processor chip, on-chip learning, on-chip training, hardware accelerator, neural network accelerator,
+            deep learning accelerator, AI accelerator, accelerator chip, hardware implementation, hardware-software co-design,
+            energy-efficient hardware, edge AI, edge intelligence, tiny machine learning, field-programmable gate array,
+            application-specific integrated circuit, very-large-scale integration, computer architecture, von Neumann bottleneck,
+            memory wall, monolithic 3D integration, three-dimensional integration, wafer-scale integration]
+    cs: [CMOS, FPGA, FPGAs, ASIC, ASICs, VLSI, TinyML, NPU]
+    # 材料、器件论文常在摘要里拿这些词当背景（"CMOS 兼容""用于集成电路"），所以只在标题里出现才算
+    title_only: [CMOS, complementary metal-oxide-semiconductor, integrated circuit, integrated circuits,
+                 three-dimensional integration, wafer-scale integration]
+
+  - id: photonic
+    name: 光计算与光电 AI
+    terms: [optical computing, photonic computing, optical neural network, optical neural networks, photonic neural network,
+            photonic neural networks, diffractive neural network, diffractive deep neural network, photonic tensor core,
+            photonic accelerator, optical accelerator, photonic processor, optical processor, photonic integrated circuit,
+            optoelectronic computing, optical matrix multiplication, photonic chip]
+    title_only: [photonic integrated circuit, photonic chip]
+
+  - id: mixed
+    name: 模拟、射频电路与读出接口
+    terms: [analog-to-digital converter, analogue-to-digital converter, analog-to-digital conversion, digital-to-analog converter,
+            time-to-digital converter, readout circuit, readout integrated circuit, analog front-end, analogue front-end,
+            low-noise amplifier, transimpedance amplifier, instrumentation amplifier, phase-locked loop, voltage-controlled oscillator,
+            radio-frequency integrated circuit, RF front-end, wireless transceiver, frequency synthesizer,
+            power management integrated circuit, DC-DC converter, voltage regulator, energy harvesting circuit, sensor interface,
+            sensor readout]
+    cs: [RFIC, PMIC]
+
+  - id: bioelec
+    name: 生物电子、神经接口与可穿戴系统
+    terms: [brain-computer interface, brain–computer interface, brain-machine interface, brain–machine interface, neural interface,
+            neural interfaces, neural probe, neural probes, neural recording, neural implant, neural implants, neuroprosthesis,
+            neuroprosthetic, bioelectronic, bioelectronics, implantable electronics, implantable device, implantable devices,
+            wireless implant, wireless implantable, wearable electronics, wearable sensor, wearable sensors, electronic skin, e-skin,
+            skin-interfaced, soft electronics, flexible electronics, stretchable electronics, electrocorticography,
+            closed-loop neuromodulation, closed-loop stimulation]
+    cs: [BCI]
+    # 这一组只在同时出现电路、芯片或系统层面的词时才算数（纯材料的可穿戴、只用脑机接口做神经科学的不算）
+    context: '\bcircuits?\b|\bchips?\b|\bCMOS\b|integrated|wireless|read-?out|amplifier|\bASIC|system-on-(?:a-)?chip|low[- ]power|neuromorphic|spiking|on-chip|processor|signal processing|edge computing|decod(?:er|ing)|transceiver|analog front|microcontroller'
