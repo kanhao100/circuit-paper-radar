@@ -49,11 +49,11 @@ jobs:
           STATUS=${PIPESTATUS[0]}
           echo "exit: $STATUS" >> data/logs/last-run.log
           echo "STATUS=$STATUS" >> "$GITHUB_ENV"
-      - name: Commit (also when the run failed, so the log is visible)
+      - name: Commit data (also when the run failed, so the log is visible; site/data is rebuilt every run and not committed)
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data site
+          git add data
           if git diff --cached --quiet; then echo "nothing to commit"; else
             git commit -m "update $(date -u +%F)"
             git pull --rebase

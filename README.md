@@ -25,7 +25,7 @@
 | `data/papers/YYYY/YYYY-MM.jsonl` | 论文存档，按上线月份分文件，一行一篇，以 DOI 为键 |
 | `data/runs/YYYY-MM-DD.json` | 每次运行的记录：新增、补到摘要、换档、出错 |
 | `data/state.json` | 每本期刊上次成功抓取的日期 |
-| `site/` | 网站：`index.html` 加生成的 `data/` |
+| `site/` | 网站页面。`site/data/` 每次运行时生成，不进仓库；本地预览前先运行 `python -m radar.run build` |
 | `data/logs/last-run.log` | 最近一次运行的完整输出 |
 
 标签不存进存档，每次生成网站时按规则现算。方向档只在网站上用，不要导入成 Zotero 的 `tier:` 标签。
