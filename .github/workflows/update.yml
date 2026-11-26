@@ -12,7 +12,7 @@ on:
         options: [all, build]
   push:                         # 改了规则、期刊或代码：只重新生成网站（仓库还没有数据时会先做首次回填）
     branches: [main]
-    paths: ["config/**", "radar/**", "site/index.html", ".github/workflows/**"]
+    paths: ["config/**", "radar/**", "site/*.html", "site/*.js", "site/*.css", ".github/workflows/**"]
 
 permissions:
   contents: write
@@ -62,12 +62,16 @@ jobs:
       - name: Fail if the run failed
         if: env.STATUS != '0'
         run: exit 1
-      - uses: actions/upload-pages-artifact@v3
+      - name: "Upload site for Pages (only when repo variable PAGES_ENABLED is true)"
+        if: vars.PAGES_ENABLED == 'true'
+        uses: actions/upload-pages-artifact@v3
         with:
           path: site
+          retention-days: 1
 
   deploy:
     needs: update
+    if: vars.PAGES_ENABLED == 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
