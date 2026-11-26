@@ -19,7 +19,13 @@
 
   <section class="block card" aria-labelledby="h-month">
     <div class="row" style="justify-content: space-between">
-      <h2 id="h-month">每月新上线的论文</h2>
+      <h2 id="h-month">新上线的论文</h2>
+      <label class="check">
+        <select id="grain" aria-label="按年或按月统计">
+          <option value="year">按年</option>
+          <option value="month">按月</option>
+        </select>
+      </label>
       <label class="check">看
         <select id="monthView" aria-label="按期刊组或单本期刊、会议查看">
           <option value="__groups">全部（期刊按组分色，会议合为一色）</option>
@@ -27,16 +33,16 @@
       </label>
     </div>
     <div class="legend" id="legend"></div>
-    <div class="chart" id="chart" role="img" aria-label="每月新上线论文数的堆叠柱状图"></div>
+    <div class="chart" id="chart" role="img" aria-label="每年或每月新上线论文数的堆叠柱状图"></div>
     <p class="hint" id="chartNote"></p>
   </section>
 
   <section class="block" aria-labelledby="h-venues">
     <h2 id="h-venues">收录的期刊和会议</h2>
-    <p class="hint">按组排列，先期刊后会议。"每月分布"一列的小柱从左到右是各月份的篇数；点"看论文"进入论文列表并只显示这本刊或这个会议。</p>
+    <p class="hint">按组排列，先期刊后会议。"每年分布"一列的小柱从左到右是 2018 年起各年的篇数；点"看论文"进入论文列表并只显示这本刊或这个会议。</p>
     <div class="tablebox">
       <table>
-        <thead><tr><th class="l">简称</th><th class="l">全称与说明</th><th class="l">出版社</th><th>论文</th><th>有摘要</th><th class="l">每月分布</th><th></th></tr></thead>
+        <thead><tr><th class="l">简称</th><th class="l">全称与说明</th><th class="l">出版社</th><th>论文</th><th>有摘要</th><th class="l">每年分布</th><th></th></tr></thead>
         <tbody id="venueRows"></tbody>
       </table>
     </div>

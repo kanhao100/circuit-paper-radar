@@ -3,7 +3,8 @@
 python -m radar.run update   fetch new papers + retry missing abstracts, write data/
 python -m radar.run build    re-tag everything with config/rules.yaml and regenerate site/data/
 python -m radar.run all      update, then build  (what the weekly workflow runs)
-Options: --date YYYY-MM-DD (pretend today, for testing), --only JSSC,TCAS-I (limit venues)
+Options: --date YYYY-MM-DD (pretend today, for testing), --only JSSC,TCAS-I (limit venues),
+         --verify (build: check the incremental classification against a from-scratch run)
 """
 import argparse
 import datetime as dt
@@ -243,6 +244,7 @@ def main(argv=None):
     ap.add_argument("cmd", choices=["update", "build", "all", "clean", "history", "push"])
     ap.add_argument("--date", help="pretend today is this date (YYYY-MM-DD)")
     ap.add_argument("--only", help="comma-separated venue short names")
+    ap.add_argument("--verify", action="store_true", help="build: also classify everything from scratch and compare with the cached result")
     a = ap.parse_args(argv)
     run_date = util.parse_date(a.date) if a.date else util.today()
     only = set(a.only.split(",")) if a.only else None
@@ -256,7 +258,7 @@ def main(argv=None):
     if a.cmd in ("history", "push"):          # push: run pending history requests (if any), then rebuild
         history(run_date)
     if a.cmd in ("build", "all", "clean", "history", "push"):
-        build.build()
+        build.build(verify=a.verify)
 
 
 if __name__ == "__main__":

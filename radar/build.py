@@ -1,6 +1,9 @@
-"""Regenerate site/data/ from the archive. Tags are computed here, from config/rules.yaml, every time.
+"""Regenerate site/data/ from the archive. Tags come from config/rules.yaml; radar/classcache.py re-runs only
+what changed since the last build (papers with new text, tags whose rules changed).
 
-site/data/index.json      one light entry per paper (no abstract), newest first
+site/data/index/YYYY.json one light entry per paper (no abstract), newest first, one file per year;
+                          the list page loads the last 12 months by default and other years on request.
+                          Tags are numbers into meta.tagnames, the tier a number into meta.tiers.
 site/data/detail/YYYY-MM.json  {doi: {ab, au, vol, iss, pg}} for papers that went online in that month
 site/data/stats.json      aggregates for the overview page
 site/data/meta.json       tiers, areas, venues, run summaries
@@ -10,24 +13,34 @@ import glob
 import json
 import os
 
-from . import util
+from . import classcache, util
 from .classify import Rules
 from .store import Store, shard_of
 
 OUT = os.path.join(util.SITE, "data")
 
 
-def build():
+def compact(x, tidx, tiers):
+    """Index entry as written to site/data/index/YYYY.json: empty fields left out, tags and tier as numbers."""
+    e = {"id": x["id"], "t": x["t"], "v": x["v"], "m": x["m"], "tr": tiers.index(x["tier"]),
+         "g": [tidx[(d, n)] for d, ns in x["tags"].items() for n in ns]}
+    for k in ("au", "na", "d", "fs", "vi", "node", "ab", "tries"):
+        if x.get(k):
+            e[k] = x[k]
+    return e
+
+
+def build(verify=False):
     rules, store = Rules(), Store()
     vy = util.load_yaml("venues.yaml")
     venues = [dict(v, kind="journal") for v in vy["journals"]] + [dict(v, kind="conference") for v in vy.get("conferences", [])]
     os.makedirs(os.path.join(OUT, "detail"), exist_ok=True)
     index, details = [], {}
     listed = {v["short"] for v in venues}
-    for r in store.records():
-        if r.get("venue") not in listed:       # venue removed from config/venues.yaml: not shown
-            continue
-        res = rules.classify(r["title"], r.get("abstract") or "", r["venue"])
+    recs = [r for r in store.records() if r.get("venue") in listed]   # venues removed from venues.yaml are not shown
+    results = classcache.run(rules, recs, verify=verify)
+    for r in recs:
+        res = results[r["doi"]]
         tags = {}
         for tid in res["tags"]:
             t = rules.by_id[tid]
@@ -46,8 +59,24 @@ def build():
             det["ab"] = r["abstract"]
         details.setdefault(m, {})[r["doi"]] = {k: v for k, v in det.items() if v}
     index.sort(key=lambda x: (x["d"] or "", x["id"]), reverse=True)
-    with open(os.path.join(OUT, "index.json"), "w", encoding="utf-8", newline="\n") as fh:
-        fh.write("[\n" + ",\n".join(json.dumps(x, ensure_ascii=False) for x in index) + "\n]\n")
+    tagnames = [[t["dim"], t["name"]] for t in rules.tags if not t["id"].startswith("x/") and t["dim"]]
+    tidx = {(d, n): i for i, (d, n) in enumerate(tagnames)}
+    tiers = [o["name"] for o in rules.tier_cfg["order"]]
+    by_year = {}
+    for x in index:
+        by_year.setdefault((x["d"] or x["m"] or x["fs"] or "0000")[:4], []).append(x)
+    os.makedirs(os.path.join(OUT, "index"), exist_ok=True)
+    keep = set()
+    for y, xs in by_year.items():
+        p = os.path.join(OUT, "index", f"{y}.json")
+        keep.add(os.path.abspath(p))
+        with open(p, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write("[\n" + ",\n".join(json.dumps(compact(x, tidx, tiers), ensure_ascii=False, separators=(",", ":")) for x in xs) + "\n]\n")
+    for p in glob.glob(os.path.join(OUT, "index", "*.json")):
+        if os.path.abspath(p) not in keep:
+            os.remove(p)
+    if os.path.exists(os.path.join(OUT, "index.json")):      # single-file index from before the per-year split
+        os.remove(os.path.join(OUT, "index.json"))
     keep = set()
     for m, d in details.items():
         p = os.path.join(OUT, "detail", f"{m}.json")
@@ -71,7 +100,8 @@ def build():
                      "errors": lg["errors"][:5],
                      "tier_changes": [c for c in lg["tier_changes"] if c["doi"] in shown]})
     meta = {"generated": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), "total": len(index),
-            "tiers": [o["name"] for o in rules.tier_cfg["order"]],
+            "tiers": tiers, "tagnames": tagnames,
+            "years": [{"y": y, "n": len(by_year[y])} for y in sorted(by_year, reverse=True)],
             "areas": [{"name": t["name"], "desc": t.get("desc", "")} for t in rules.tags if t["dim"] == "area"],
             "dims": rules.dimensions,
             "venues": [{k: v.get(k, "") for k in ("short", "name", "group", "publisher", "desc", "kind")} for v in venues],

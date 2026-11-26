@@ -13,7 +13,8 @@
 ## 怎么运行
 - **自动：** GitHub Actions 每周日 22:00 UTC 运行（`.github/workflows/update.yml`），抓新论文、补摘要、重新生成网站，并把结果提交回仓库。
 - **手动：** 在仓库的 Actions 页面选 `weekly-update` → Run workflow。`all` 是抓取加生成，`build` 是只按当前规则重新生成，`history` 是执行 `config/backfill.yaml` 里还没做完的历史回填。
-- **改规则：** 修改 `config/rules.yaml` 并推送后，会自动只重新生成网站，不抓取。整个存档都会按新规则重新分类。
+- **改规则：** 修改 `config/rules.yaml` 并推送后，会自动只重新生成网站，不抓取。只有受影响的部分会重新分类（见下面"只重新分类有变化的论文"）。
+- **本地预览：** 运行 `python -m radar.run build` 生成 `site/data/`。第一次要从头分类，约 2.5 分钟（1.7 万篇）；之后只重算变化的部分，通常 1 秒左右。
 
 ## 数据从哪来
 - **新论文：** Crossref，按 ISSN 和 DOI 登记日期查询，包括 Early Access。每次抓取窗口往前重叠 14 天，按 DOI 去重。
@@ -35,9 +36,27 @@
 | `data/runs/YYYY-MM-DD.json` | 每次运行的记录：新增、补到摘要、换档、出错 |
 | `data/state.json` | 每本期刊上次成功抓取的日期 |
 | `site/` | 网站页面。`site/data/` 每次运行时生成，不进仓库；本地预览前先运行 `python -m radar.run build` |
+| `site/data/index/YYYY.json` | 按上线年份拆开的论文列表（不含摘要）。列表页默认只载入最近 12 个月，其他年份点了才载入 |
+| `site/data/detail/YYYY-MM.json` | 摘要、全部作者、卷期页码，按月拆开，展开摘要或导出时才载入 |
+| `.cache/classify.json` | 分类缓存，不进仓库（GitHub Actions 用 actions/cache 保存）。删掉也没关系，下次从头分类 |
 | `data/logs/last-run.log` | 最近一次运行的完整输出 |
 
-标签不存进存档，每次生成网站时按规则现算。方向档只在网站上用，不要导入成 Zotero 的 `tier:` 标签。
+标签不存进存档，生成网站时按规则算。方向档只在网站上用，不要导入成 Zotero 的 `tier:` 标签。
+
+## 只重新分类有变化的论文
+分类分两步：先逐个标签用正则匹配标题和摘要（慢），再按 `any_of_tags`、`requires`、`excludes` 组合，并定方向档（快）。缓存记下每篇论文每一步的结果和对应的"指纹"，生成网站时按下表决定重算什么：
+
+| 改了什么 | 重算什么 |
+|---|---|
+| `radar/classify.py`（文本规范化、打分代码） | 全部论文从头分类 |
+| 某篇论文的标题、摘要或期刊（例如补到了摘要） | 这篇从头分类 |
+| 某个标签的匹配词（`ci`/`cs`、`unless`/`only_if`、`title_only`），或新增标签 | 只把这个标签在所有论文上重新匹配一遍，其他标签沿用缓存 |
+| `scoring` 打分参数 | 所有标签重新匹配 |
+| 标签组合关系、标签顺序、删掉标签、方向档规则、期刊的 flags | 所有论文重做组合和定档（不跑正则，很快） |
+| 标签名称、说明、网页代码 | 不重算，名称在生成时现查 |
+
+每次生成会打印重算了什么，以及哪些论文的分类变了（完整清单在 `.cache/last-changes.json`，换档的前 15 篇直接打印出来）。改规则时可以据此检查效果。
+`python -m radar.run build --verify` 会再从头完整分类一遍，逐篇对比缓存结果，有任何不同就报错。2026-11-26 用它测过：改匹配词、改组合、调方向档顺序、改打分阈值、删增标签、改期刊 flags、改论文摘要，增量结果都和从头分类完全一致。
 
 ## 网站（GitHub Pages，公开）
 - 地址：https://kanhao100.github.io/circuit-paper-radar/

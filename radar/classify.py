@@ -1,9 +1,14 @@
 """Keyword classifier. Rules live in config/rules.yaml; venues in config/venues.yaml.
 
 classify(title, abstract, venue_short) -> {"tags": [...ids...], "node_nm": [...], "tier": str, "evidence": {...}}
-Tags are recomputed from raw records on every build, so editing rules.yaml re-tags the whole archive.
+
+Two stages, so a build can redo only what changed (see radar/classcache.py):
+  base(title, abstract)   per-tag pattern pass; the expensive part (regexes over title and abstract)
+  resolve(base, venue)    combine tags (any_of_tags / requires / excludes) and pick the tier; no regexes
 """
+import hashlib
 import html
+import json
 import os
 import re
 
@@ -13,6 +18,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 CONFIG = os.path.join(os.path.dirname(HERE), "config")
 
 _DASHES = dict.fromkeys(map(ord, "‐‑‒–—―−﹘﹣－"), "-")
+
+
+def _sha(obj):
+    return hashlib.sha1(json.dumps(obj, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()[:16]
 
 
 def normalize(text):
@@ -42,9 +51,10 @@ class Rules:
         self.tier_cfg = cfg["tiers"]
         self.tags = []
         for t in cfg["tags"]:
-            pats = []
+            pats, raw = [], []
             for flag, key in ((re.I, "ci"), (0, "cs")):
                 for p in t.get(key, []) or []:
+                    raw.append([key, p])
                     if isinstance(p, dict):
                         pats.append((re.compile(p["re"], flag),
                                      re.compile(p["unless"], re.I) if p.get("unless") else None,
@@ -54,11 +64,14 @@ class Rules:
                         pats.append((re.compile(p, flag), None, None, False))
             self.tags.append({
                 "id": t["id"], "dim": t.get("dim"), "name": t.get("name", t["id"]), "desc": t.get("desc", ""),
-                "pats": pats, "title_only": bool(t.get("title_only")),
+                "pats": pats, "raw_pats": raw, "title_only": bool(t.get("title_only")),
                 "any_of_tags": t.get("any_of_tags", []) or [], "requires": t.get("requires", []) or [],
                 "requires_any": t.get("requires_any", []) or [], "excludes": t.get("excludes", []) or [],
             })
         self.by_id = {t["id"]: t for t in self.tags}
+        if len(self.by_id) != len(self.tags):
+            dup = sorted({t["id"] for t in self.tags if sum(1 for u in self.tags if u["id"] == t["id"]) > 1})
+            raise ValueError(f"rules.yaml: duplicate tag id(s) {dup}")
         self.venues = {}
         if os.path.exists(venues_path):
             vy = yaml.safe_load(open(venues_path, encoding="utf-8"))
@@ -91,19 +104,40 @@ class Rules:
         ev = sorted(set(th)) + [f"摘要:{h}" for h in sorted(set(ah))]
         return score >= sc["threshold"], ev
 
-    # --- main ------------------------------------------------------------
-    def classify(self, title, abstract="", venue=None):
-        title, abstract = normalize(title), normalize(abstract)
+    # --- fingerprints for incremental builds ------------------------------
+    def pattern_keys(self):
+        """{tag id: fingerprint of everything its pattern pass depends on} for tags that have patterns."""
+        sc = self.scoring
+        return {t["id"]: _sha([t["raw_pats"], t["title_only"], sc]) for t in self.tags if t["pats"]}
+
+    def composite_key(self):
+        """Fingerprint of everything resolve() depends on besides the pattern results."""
+        spec = [[t["id"], bool(t["pats"]), t["any_of_tags"], t["requires"], t["requires_any"], t["excludes"]] for t in self.tags]
+        flags = {k: sorted(v.get("flags") or []) for k, v in self.venues.items()}
+        return _sha([spec, self.tier_cfg, flags])
+
+    # --- stage 1: pattern pass ---------------------------------------------
+    def base(self, title, abstract, only=None):
+        """Ids of tags whose patterns fire. title/abstract must already be normalize()d. `only`: limit to these tags."""
+        out = set()
+        for t in self.tags:
+            if t["pats"] and (only is None or t["id"] in only):
+                if self._pattern_pass(t, title, abstract)[0]:
+                    out.add(t["id"])
+        return out
+
+    # --- stage 2: combine and tier -------------------------------------------
+    def resolve(self, base_true, venue=None):
+        """(tag ids in rule order, tier) from the stage-1 result."""
+        base = {t["id"]: (t["id"] in base_true) if t["pats"] else None for t in self.tags}
+        present = self._combine(base, venue)
+        return [t["id"] for t in self.tags if t["id"] in present], self.tier(present)
+
+    def _combine(self, base, venue):
         present = set()
         v = self.venues.get(venue or "")
         for f in (v or {}).get("flags", []) or []:
             present.add(f"venue/{f}")
-        base, evidence = {}, {}
-        for t in self.tags:
-            ok, ev = self._pattern_pass(t, title, abstract)
-            base[t["id"]] = ok
-            if ev:
-                evidence[t["id"]] = ev
         for _ in range(6):  # resolve composite tags until stable
             changed = False
             for t in self.tags:
@@ -122,6 +156,19 @@ class Rules:
                     present.discard(t["id"]); changed = True
             if not changed:
                 break
+        return present
+
+    # --- main ------------------------------------------------------------
+    def classify(self, title, abstract="", venue=None):
+        """Everything in one go (no cache). Same result as base() + resolve()."""
+        title, abstract = normalize(title), normalize(abstract)
+        base, evidence = {}, {}
+        for t in self.tags:
+            ok, ev = self._pattern_pass(t, title, abstract)
+            base[t["id"]] = ok
+            if ev:
+                evidence[t["id"]] = ev
+        present = self._combine(base, venue)
         return {"tags": [t["id"] for t in self.tags if t["id"] in present],
                 "venue_flags": sorted(p for p in present if p.startswith("venue/")),
                 "node_nm": self.tech_nodes(title + " . " + abstract),

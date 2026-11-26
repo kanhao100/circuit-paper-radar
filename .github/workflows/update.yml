@@ -35,6 +35,12 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
+      - name: Restore the classification cache (a build then re-runs only papers or rules that changed)
+        uses: actions/cache@v4
+        with:
+          path: .cache
+          key: classify-${{ github.run_id }}
+          restore-keys: classify-
       - name: Run
         env:
           OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}   # 可选，没有也能跑

@@ -6,8 +6,13 @@ const EXP_DIMS = [["signal", "signal", "信号", true], ["task", "task", "任务
   ["method", "method", "方法", true], ["learn", "learn", "学习方式", true], ["eval", "eval", "验证", false],
   ["kind", "kind", "类型", false], ["area", "area", "领域", false]];
 const PAGE = 100;
-const st = { run: "all", abs: "all", hideExp: false, tier: "all", venues: new Set(), areas: new Set(), q: "", onlyCol: false, shown: PAGE };
-let DATA = [], META = null, VENUE = {};
+// recent: last 12 months (default); otherwise the years in `years`
+const st = { run: "all", abs: "all", hideExp: false, tier: "all", venues: new Set(), areas: new Set(), q: "", onlyCol: false, shown: PAGE,
+  recent: true, years: new Set() };
+let DATA = [], META = null, VENUE = {}, CUTOFF = "";
+const LOADED = {};   // year -> decoded rows (site/data/index/YYYY.json), kept once fetched
+const YEARP = {};    // year -> pending fetch
+const BYID = {};     // doi -> row, over every loaded year
 const SEL = new Set();
 const DETAIL = {};
 
@@ -25,12 +30,14 @@ const LS = {
 let COLS = LS.get("cpr.collections", null);
 if (!COLS || !COLS.lists || !Object.keys(COLS.lists).length) COLS = { active: "默认收藏夹", lists: { "默认收藏夹": [] } };
 if (!COLS.lists[COLS.active]) COLS.active = Object.keys(COLS.lists)[0];
+if (!COLS.y) COLS.y = {};   // doi -> year file it lives in, so a favorite from any year can be loaded on demand
 let EXPORTED = new Set(LS.get("cpr.exported", []));
 const saveCols = () => LS.set("cpr.collections", COLS);
 const colSet = () => new Set(COLS.lists[COLS.active] || []);
 function setInCol(id, on) {
   const s = colSet();
   on ? s.add(id) : s.delete(id);
+  if (on && BYID[id]) COLS.y[id] = BYID[id].y;
   COLS.lists[COLS.active] = [...s];
   saveCols();
 }
@@ -43,8 +50,68 @@ function readParams() {
   if (p.get("tier")) st.tier = p.get("tier");
   if (p.get("run")) st.run = p.get("run");
   if (p.get("q")) { st.q = p.get("q"); $("q").value = st.q; }
+  if (p.get("years")) {
+    const ys = p.get("years") === "all" ? META.years.map(x => x.y) : p.get("years").split(",").filter(y => META.years.some(x => x.y === y));
+    if (ys.length) { st.recent = false; st.years = new Set(ys); }
+  }
   if (st.venues.size) $("venuePanel").open = true;
   if (st.areas.size) $("areaPanel").open = true;
+}
+
+// ---------- per-year data files ----------
+function decode(e, y) {
+  e.y = y;
+  e.tier = META.tiers[e.tr] ?? "其他";
+  e.tags = {};
+  (e.g || []).forEach(i => { const [d, n] = META.tagnames[i]; (e.tags[d] = e.tags[d] || []).push(n); });
+  e.au = e.au || []; e.na = e.na || e.au.length; e.node = e.node || []; e.vi = e.vi || ""; e.tries = e.tries || 0;
+  e.ab = e.ab || null; e.d = e.d || null; e.fs = e.fs || null;
+  e._h = (e.t + " " + Object.values(e.tags).flat().join(" ") + " " + e.au.join(" ") + " " + e.tier + " " + e.v + " " + ((VENUE[e.v] || {}).name || "")).toLowerCase();
+  return e;
+}
+function loadYear(y) {
+  if (LOADED[y]) return Promise.resolve(LOADED[y]);
+  if (!YEARP[y]) YEARP[y] = fetch(`data/index/${y}.json`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(rows => { rows.forEach(e => { decode(e, y); BYID[e.id] = e; }); LOADED[y] = rows; delete YEARP[y]; return rows; })
+    .catch(e => { delete YEARP[y]; throw e; });
+  return YEARP[y];
+}
+const allYears = () => META.years.map(x => x.y);
+function viewYears() {
+  if (st.recent) return allYears().filter(y => y >= CUTOFF.slice(0, 4));
+  return allYears().filter(y => st.years.has(y));
+}
+function colYears() {
+  const ids = COLS.lists[COLS.active] || [];
+  if (ids.some(id => !COLS.y[id])) return allYears();   // favorites saved before years were recorded
+  return [...new Set(ids.map(id => COLS.y[id]))];
+}
+async function setView() {
+  const ys = st.onlyCol ? colYears() : viewYears();
+  const missing = ys.filter(y => !LOADED[y]);
+  if (missing.length) {
+    $("count").textContent = "载入中…";
+    $("list").innerHTML = `<p class="empty">正在载入 ${missing.sort().join("、")} 年的论文…</p>`;
+  }
+  try { await Promise.all(ys.map(loadYear)); }
+  catch (e) { $("list").innerHTML = `<p class="empty">论文数据没有载入（${esc(e.message)}），请刷新页面再试。</p>`; return; }
+  if (st.onlyCol) {
+    const c = colSet();
+    DATA = ys.flatMap(y => LOADED[y]).filter(r => c.has(r.id));
+  } else {
+    DATA = ys.sort().reverse().flatMap(y => LOADED[y]);
+    if (st.recent) DATA = DATA.filter(r => (r.d || `${r.y}-12-31`) >= CUTOFF);
+  }
+  refresh();
+}
+function renderYears() {
+  const chip = (attr, label, n, on, title) => `<button class="chip" ${attr} aria-pressed="${on}" title="${esc(title)}">${esc(label)}${n === "" ? "" : `<span class="n">${n}</span>`}</button>`;
+  $("yearChips").innerHTML = chip(`data-year="__recent"`, "最近 12 个月", "", st.recent && !st.onlyCol, `${CUTOFF} 以后上线的论文`)
+    + META.years.map(x => chip(`data-year="${esc(x.y)}"`, x.y, x.n, !st.recent && !st.onlyCol && st.years.has(x.y), `${x.y} 年上线的论文；可多选`)).join("")
+    + chip(`data-year="__all"`, "全部年份", "", !st.recent && !st.onlyCol && st.years.size === META.years.length, "载入全部年份，数据较大");
+  const ys = viewYears();
+  $("yearHint").textContent = st.onlyCol ? "只看收藏夹时显示收藏夹里的全部论文，不分年份。"
+    : (st.run !== "all" || st.q) && ys.length < META.years.length ? "期次和搜索只在选中的年份里进行；要查全部请点\"全部年份\"。" : "";
 }
 
 // ---------- filtering ----------
@@ -68,9 +135,8 @@ const filtered = () => DATA.filter(r => match(r));
 function renderLatest() {
   const run = META.runs[0];
   if (!run) return;
-  const byId = Object.fromEntries(DATA.map(r => [r.id, r]));
   const ups = run.tier_changes.slice(0, 30).map(c => {
-    const r = byId[c.doi];
+    const r = BYID[c.doi];
     return `<li><a href="https://doi.org/${esc(c.doi)}" target="_blank" rel="noopener">${esc(r ? r.t : c.doi)}</a>：${esc(tierShort(c.from))} → ${esc(tierShort(c.to))}</li>`;
   }).join("");
   $("latest").innerHTML = `<h2>最近一次更新 ${esc(run.date)}${run.backfill ? "（首次回填）" : ""}</h2>
@@ -82,6 +148,7 @@ function renderLatest() {
 }
 
 function renderControls() {
+  renderYears();
   $("runSel").innerHTML = [`<option value="all">全部期次</option>`, ...META.runs.map(r =>
     `<option value="${esc(r.date)}">${esc(r.date)}（新增 ${r.new}${r.backfill ? "，首次回填" : ""}）</option>`)].join("");
   $("runSel").value = st.run;
@@ -170,12 +237,14 @@ function risRecord(r, d, o) {
   const L = [];
   const add = (k, v) => { if (v !== undefined && v !== null && String(v).trim() !== "") L.push(`${k}  - ${String(v).replace(/\s+/g, " ").trim()}`); };
   const v = VENUE[r.v] || {};
-  add("TY", "JOUR");
+  const conf = v.kind === "conference";
+  add("TY", conf ? "CPAPER" : "JOUR");
   add("TI", r.t);
   ((d && d.au) || r.au).forEach(a => add("AU", risAuthor(a)));
   add("T2", v.name || r.v);
-  add("J2", r.v);
+  if (!conf) add("J2", r.v);
   if (r.d) { add("PY", r.d.slice(0, 4)); add("DA", r.d.replace(/-/g, "/")); }
+  else if (r.y) add("PY", r.y);
   if (d) {
     add("VL", d.vol); add("IS", d.iss);
     if (d.pg) { const [sp, ep] = String(d.pg).split(/[-–]/); add("SP", sp); add("EP", ep); }
@@ -189,12 +258,12 @@ function risRecord(r, d, o) {
   L.push("ER  - ");
   return L.join("\r\n");
 }
-function exportScope() {
+async function exportScope() {
   const scope = document.querySelector('input[name="scope"]:checked').value;
-  if (scope === "selected") return DATA.filter(r => SEL.has(r.id));
+  if (scope === "selected") return [...SEL].map(id => BYID[id]).filter(Boolean);
   if (scope === "filtered") return filtered();
-  const c = colSet();
-  return DATA.filter(r => c.has(r.id));
+  await Promise.all(colYears().map(loadYear));      // favorites may come from years not loaded yet
+  return [...colSet()].map(id => BYID[id]).filter(Boolean);
 }
 function openExport() {
   $("nSel").textContent = SEL.size;
@@ -213,7 +282,9 @@ function openExport() {
   $("exportDlg").showModal();
 }
 async function doExport() {
-  const rows = exportScope();
+  let rows;
+  try { rows = await exportScope(); }
+  catch (e) { $("expErr").textContent = `论文数据没有载入（${e.message}），请检查网络后再试。`; $("expErr").hidden = false; return; }
   const err = $("expErr");
   if (!rows.length) { err.textContent = "这个范围里没有论文。"; err.hidden = false; return; }
   const o = {
@@ -249,8 +320,8 @@ function download(name, text, type) {
   a.download = name; document.body.appendChild(a); a.click(); a.remove();
 }
 function wireCollections() {
-  $("colSel").addEventListener("change", e => { COLS.active = e.target.value; saveCols(); refresh(); });
-  $("onlyCol").addEventListener("change", e => { st.onlyCol = e.target.checked; refresh(); });
+  $("colSel").addEventListener("change", e => { COLS.active = e.target.value; saveCols(); st.onlyCol ? setView() : refresh(); });
+  $("onlyCol").addEventListener("change", e => { st.onlyCol = e.target.checked; setView(); });
   $("colNew").addEventListener("click", () => {
     const n = (prompt("新收藏夹的名字：", "") || "").trim();
     if (!n) return;
@@ -277,6 +348,7 @@ function wireCollections() {
     try {
       const d = JSON.parse(await f.text());
       Object.entries(d.collections.lists).forEach(([n, ids]) => { COLS.lists[n] = [...new Set([...(COLS.lists[n] || []), ...ids])]; });
+      Object.assign(COLS.y, d.collections.y || {});
       (d.exported || []).forEach(x => EXPORTED.add(x));
       saveCols(); LS.set("cpr.exported", [...EXPORTED]); refresh();
       alert("已恢复（与现有收藏合并）。");
@@ -320,20 +392,37 @@ function wire() {
   }, true);
   $("selAll").addEventListener("click", () => { filtered().forEach(r => SEL.add(r.id)); render(); });
   $("selClear").addEventListener("click", () => { SEL.clear(); render(); });
-  $("selToCol").addEventListener("click", () => { const s = colSet(); SEL.forEach(id => s.add(id)); COLS.lists[COLS.active] = [...s]; saveCols(); renderControls(); render(); });
+  $("selToCol").addEventListener("click", () => {
+    const s = colSet();
+    SEL.forEach(id => { s.add(id); if (BYID[id]) COLS.y[id] = BYID[id].y; });
+    COLS.lists[COLS.active] = [...s]; saveCols(); renderControls(); render();
+  });
+  $("yearChips").addEventListener("click", e => {
+    const b = e.target.closest("[data-year]"); if (!b) return;
+    const y = b.dataset.year;
+    st.onlyCol = false;
+    if (y === "__recent") { st.recent = true; st.years.clear(); }
+    else if (y === "__all") { st.recent = false; st.years = new Set(allYears()); }
+    else if (st.recent) { st.recent = false; st.years = new Set([y]); }
+    else { st.years.has(y) ? st.years.delete(y) : st.years.add(y); if (!st.years.size) st.recent = true; }
+    setView();
+  });
   $("openExport").addEventListener("click", openExport);
   $("doExport").addEventListener("click", doExport);
   wireCollections();
 }
 
-Promise.all([fetch("data/index.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }),
-             fetch("data/meta.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })])
-  .then(([d, m]) => {
-    DATA = d; META = m;
+fetch("data/meta.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .then(async m => {
+    META = m;
     META.venues.forEach(v => VENUE[v.short] = v);
-    DATA.forEach(r => { r._h = (r.t + " " + Object.values(r.tags).flat().join(" ") + " " + r.au.join(" ") + " " + r.tier + " " + r.v + " " + ((VENUE[r.v] || {}).name || "")).toLowerCase(); });
+    const g = new Date(META.generated.slice(0, 10) + "T00:00:00Z");
+    g.setUTCFullYear(g.getUTCFullYear() - 1);
+    CUTOFF = g.toISOString().slice(0, 10);
     const nj = META.venues.filter(v => v.kind !== "conference").length, nc = META.venues.length - nj;
     $("sub").textContent = `${nj} 本期刊${nc ? `、${nc} 个会议` : ""} · 共 ${META.total} 篇 · 数据更新于 ${META.generated} · 标签由关键词规则自动判断`;
-    readParams(); wire(); renderLatest(); renderControls(); render();
+    readParams(); wire();
+    await setView();
+    renderLatest();
   })
   .catch(e => { $("sub").textContent = `数据没有载入（${e.message}）。第一次运行完成前这里是空的。`; });

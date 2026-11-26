@@ -12,7 +12,10 @@ const TIER_DESC = {
   "D": "SNN/神经形态，但没看到硬件和医疗（算法、理论）",
   "O": "以上都不符合",
 };
-const monthLabel = (m, multiYear) => multiYear ? m : `${+m.slice(5)}月`;
+const monthLabel = (m, multiYear) => m.length === 4 ? m : multiYear ? m : `${+m.slice(5)}月`;
+const ALL = "years=all";   // overview counts cover every year, so its links open the list with all years loaded
+// {month: n} -> {year: n}
+const toYears = vals => { const o = {}; Object.entries(vals || {}).forEach(([m, n]) => { if (m) o[m.slice(0, 4)] = (o[m.slice(0, 4)] || 0) + n; }); return o; };
 
 function niceMax(v) {
   const p = Math.pow(10, Math.floor(Math.log10(Math.max(v, 1))));
@@ -73,18 +76,20 @@ function drawStack(months, series) {
     rc.addEventListener("mousemove", e => {
       const m = rc.dataset.month;
       const rows = series.filter(s => s.values[m]).map(s => `<div><i style="display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;background:var(${s.color})"></i>${esc(s.name)}：<b>${s.values[m]}</b></div>`).reverse().join("");
-      showTip(e, `<div><b>${m}</b> 共 <b>${rc.dataset.t}</b> 篇</div>${series.length > 1 ? rows : ""}`);
+      showTip(e, `<div><b>${m.length === 4 ? m + " 年" : m}</b> 共 <b>${rc.dataset.t}</b> 篇</div>${series.length > 1 ? rows : ""}`);
     });
     rc.addEventListener("mouseleave", hideTip);
   });
   $("legend").innerHTML = series.length > 1 ? series.map(s => `<span><i style="background:var(${s.color})"></i>${esc(s.name)}</span>`).join("") : "";
 }
 
-function spark(values, months) {
+function spark(monthValues, months) {
+  const years = [...new Set(months.map(m => m.slice(0, 4)))], values = toYears(monthValues);
+  months = years;
   const w = 150, h = 26, n = months.length, bw = Math.max(0.8, w / n - (n > 40 ? 0.4 : 2)), mx = Math.max(...months.map(m => values[m] || 0), 1);
   return `<svg class="spark" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">${months.map((m, i) => {
     const v = values[m] || 0, hh = v ? Math.max(2, (v / mx) * (h - 2)) : 0;
-    return `<rect x="${i * (w / n)}" y="${h - hh}" width="${bw}" height="${hh}" rx="1" fill="var(--s1)"><title>${m}：${v} 篇</title></rect>`;
+    return `<rect x="${i * (w / n)}" y="${h - hh}" width="${bw}" height="${hh}" rx="1" fill="var(--s1)"><title>${m} 年：${v} 篇</title></rect>`;
   }).join("")}</svg>`;
 }
 
@@ -107,15 +112,17 @@ function render(meta, stats) {
   groupSeries.forEach((s, i) => { s.color = SERIES[i]; });
   const sel = $("monthView");
   sel.innerHTML += meta.venues.map(v => `<option value="${esc(v.short)}">${esc(v.short)}：${esc(v.name)}</option>`).join("");
+  const years = [...new Set(months.map(m => m.slice(0, 4)))];
   const draw = () => {
-    const v = sel.value;
-    if (v === "__groups") drawStack(months, groupSeries);
-    else drawStack(months, [{ name: v, color: "--s1", values: stats.venue_month[v] || {} }]);
+    const v = sel.value, byYear = $("grain").value === "year";
+    const ser = v === "__groups" ? groupSeries : [{ name: v, color: "--s1", values: stats.venue_month[v] || {} }];
+    drawStack(byYear ? years : months, byYear ? ser.map(s => ({ ...s, values: toYears(s.values) })) : ser);
   };
   sel.addEventListener("change", draw);
+  $("grain").addEventListener("change", draw);
   draw();
   const last = months[months.length - 1];
-  $("chartNote").textContent = `期刊按论文上线日期统计（Early Access 也算上线），会议按 OpenAlex 记录的发表日期统计。${last} 只统计到最近一次更新为止。鼠标移到柱上看每组的篇数；下面的期刊表格列出了同样的数据。`;
+  $("chartNote").textContent = `期刊按论文上线日期统计（Early Access 也算上线），会议按 OpenAlex 记录的发表日期统计。${last.slice(0, 4)} 年只统计到 ${last}（最近一次更新）。鼠标移到柱上看每组的篇数；下面的表格列出了各刊各年的数据。`;
 
   const rows = [];
   groups.forEach(g => {
@@ -126,7 +133,7 @@ function render(meta, stats) {
       const t = stats.venue_totals[v.short] || { n: 0, ok: 0 };
       rows.push(`<tr><td class="l"><b>${esc(v.short)}</b></td><td class="l">${esc(v.name)}<div class="full">${esc(v.desc)}</div></td><td class="l">${esc(v.publisher)}</td>
         <td class="mono">${t.n}</td><td class="mono">${t.n ? Math.round(t.ok / t.n * 100) : 0}%</td><td class="l">${spark(stats.venue_month[v.short] || {}, months)}</td>
-        <td><a href="index.html?venue=${encodeURIComponent(v.short)}">看论文</a></td></tr>`);
+        <td><a href="index.html?venue=${encodeURIComponent(v.short)}&${ALL}">看论文</a></td></tr>`);
     });
   });
   $("venueRows").innerHTML = rows.join("");
@@ -139,7 +146,7 @@ function render(meta, stats) {
     return `<div class="card"><h3><span>${esc(a.name)}</span><span class="mono">${counts[a.name]}</span></h3>
       <div class="share"><span style="width:${(counts[a.name] / maxA * 100).toFixed(1)}%"></span></div>
       <p>${esc(a.desc)}</p><p>主要来自：${tops}</p><ul>${ex}</ul>
-      <a href="index.html?area=${encodeURIComponent(a.name)}">看这个领域的全部论文</a></div>`;
+      <a href="index.html?area=${encodeURIComponent(a.name)}&${ALL}">看这个领域的全部论文</a></div>`;
   }).join("");
 
   $("tierRows").innerHTML = meta.tiers.map(t => {
@@ -147,7 +154,7 @@ function render(meta, stats) {
     const n = stats.tier_counts[t] || 0;
     return `<div class="row"><span class="tier ${code}" style="min-width:7.5rem">${esc(code === "O" ? "其他" : t)}</span>
       <span class="mono" style="min-width:3.5rem;text-align:right">${n}</span><span>${esc(TIER_DESC[code])}</span>
-      ${n ? `<a href="index.html?tier=${encodeURIComponent(t)}">看论文</a>` : ""}</div>`;
+      ${n ? `<a href="index.html?tier=${encodeURIComponent(t)}&${ALL}">看论文</a>` : ""}</div>`;
   }).join("");
 
   const runs = meta.runs;
