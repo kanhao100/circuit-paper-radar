@@ -109,7 +109,8 @@ async function setView() {
     DATA = [...colSet()].map(id => BYID[id]).filter(Boolean).sort((a, b) => (b.d || b.y).localeCompare(a.d || a.y));
   } else {
     DATA = ys.sort().reverse().flatMap(y => LOADED[y]);
-    if (st.recent) DATA = DATA.filter(r => (r.d || `${r.y}-12-31`) >= CUTOFF);
+    // conference papers get their exact date from OpenAlex later; until then count them as mid-year
+    if (st.recent) DATA = DATA.filter(r => (r.d || `${r.y}-07-01`) >= CUTOFF);
   }
   refresh();
 }

@@ -7,6 +7,9 @@
   - 电路与系统：TCAS-I、TCAS-II、TVLSI、JETCAS、TCASAI、TBioCAS
   - 体系结构与 EDA：TC、TCAD、TACO、CAL、IEEE Micro、TECS、TRETS、JETC
 - **会议（20 个，来自 dblp，2018 年起）：** ISSCC、VLSI、CICC、DAC、ISCA 等
+  - 从 dblp 全库文件导入：`python -m radar.dblp D:/Download/dblp.xml.gz`。已在存档里的论文会跳过，所以换新的全库文件再跑一次，只会补进新增的论文。推送后，GitHub Actions 会给从没试过的论文补摘要和日期。
+  - 2026-11-26 修正：dblp 文件里常把上一条的结尾和下一条的开头写在同一行，旧代码因此漏掉了约一半论文。重新导入后，各会议各年的篇数和 dblp 一致（主题报告、教程、ISSCC 分会场导读和论坛等非论文条目除外）。
+  - dblp 本身没有收录的年份：VLSI 2025–2026、ESSCIRC 2020 及 2024 年起（改名 ESSERC）、A-SSCC 2022 和 2025、BioCAS 2020 和 2025，以及还没收录的 2026 年 ICCAD、MICRO、FPL、AICAS。这些需要换数据源补。
 
 2026-11-26 起只做电路方向。生物医学工程、神经形态与 AI、器件类 12 本期刊（JBHI、TBME、TNSRE、JNE、Nature BME、Frontiers in Neuroscience、TNNLS、Nature MI、NCE、Nature Electronics、Proc. IEEE、JXCDC）连同已抓的 39,564 篇，已移到本仓库外的 `期刊追踪\待安排_生医神经器件期刊`，等以后另建网站。从 `config/venues.yaml` 删掉的期刊，下次运行时会自动从存档里清掉。
 

@@ -21,4 +21,9 @@ abstract_retry:
   batch_size: 50          # OpenAlex 一次按 DOI 查询的数量
 
 # 不收录的条目：期刊封面、目录、编委会、勘误、学会广告等（只看标题）。另外，没有作者的条目一律不收录。
-front_matter_regex: '(?i)^(?:front cover|back cover|table of contents|blank page|in memoriam)|publication information|information for authors|society information|editorial board|call for (?:papers|nominations|participation)|^(?:guest )?editorials?\b|corrections? to|\berratum\b|\bretraction\b|associate editor|reviewers? list|list of reviewers|ieee open access|\beditorial\b(?!-)|^(?:correction|erratum|retraction)\s*(?::|to\b|notice)|^(?:author|publisher) correction|^(?:reply|response) to\b|scanning the issue|special issues?/special sections|future special issues|ieee connects you|membership benefits|ieee foundation|^computing edge$|unlock the benefits|recognize excellence|\bawards?\b.*(?:call|nominations)|^in this issue|^about this issue|^this month in|^news (?:&|and) views|^obituary'
+front_matter_regex: '(?i)^(?:front cover|back cover|table of contents|blank page|in memoriam)|publication information|information for authors|society information|editorial board|call for (?:papers|nominations|participation)|^(?:guest )?editorials?\b|corrections? to|\berratum\b|\bretraction\b|associate editor|reviewers? list|list of reviewers|ieee open access|\beditorial\b(?!-)|^(?:correction|erratum|retraction)\s*(?::|to\b|notice)|^(?:author|publisher) correction|^(?:reply|response) to\b|scanning the issue|special issues?/special sections|future special issues|ieee connects you|membership benefits|ieee foundation|^computing edge$|unlock the benefits|recognize excellence|\bawards?\b.*(?:call|nominations)|^in this issue|^about this issue|^this month in|^news (?:&|and) views|^obituary|^session \d+\w?\s*overview|^short course\b|^panel\s*:|^foreword\b|^preface$|^welcome\b|^message from\b'
+# 只用于会议论文：主题报告、教程（期刊里 "Keynote Paper:"、"Tutorial:" 是正式的特邀论文，不能去掉）
+front_matter_conference_regex: '(?i)^(?:keynote|plenary)\b|^tutorials?(?:[- ]\d+)?\s*:'
+# 只用于某个会议：ISSCC 的论坛 F1、晚间活动 EE/SE、短课 SC、教程 T（其他会议有论文就叫 "T3: …"、"SE3: …"）
+front_matter_by_venue:
+  ISSCC: '^(?:EE|SE|F|SC|T)\d{1,2}\s*:'

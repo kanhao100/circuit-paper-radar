@@ -33,10 +33,20 @@ def save_state(state):
         json.dump(state, fh, ensure_ascii=False, indent=1, sort_keys=True)
 
 
+_CONF_FRONT = re.compile(util.SETTINGS["front_matter_conference_regex"]) if util.SETTINGS.get("front_matter_conference_regex") else None
+_VENUE_FRONT = {k: re.compile(v) for k, v in (util.SETTINGS.get("front_matter_by_venue") or {}).items()}
+
+
 def is_front_matter(rec, front, jnames):
-    """Covers, tables of contents, society notices, editorials, corrections: no authors or a front-matter title."""
+    """Covers, tables of contents, society notices, editorials, corrections: no authors or a front-matter title.
+    Conference records (they carry a dblp key) also drop keynotes and tutorials; some venues have extra patterns."""
     t = (rec.get("title") or "").strip()
-    return not t or not rec.get("authors") or bool(front.search(t)) or t.lower() in jnames
+    if not t or not rec.get("authors") or front.search(t) or t.lower() in jnames:
+        return True
+    if rec.get("dblp") and _CONF_FRONT is not None and _CONF_FRONT.search(t):
+        return True
+    vf = _VENUE_FRONT.get(rec.get("venue"))
+    return bool(vf is not None and vf.search(t))
 
 
 def configured_venues():
@@ -242,6 +252,21 @@ def history(run_date):
     return log
 
 
+def fill_new(run_date):
+    """Abstracts for papers never tried yet (for example just imported from dblp), so they need not wait for Sunday.
+    Run on push; tries every pending paper that is due, the same as the weekly run."""
+    store = Store()
+    if not any(r.get("abstract_status") == "pending" and not r.get("abstract_attempts") for r in store.records()):
+        return
+    log = {"errors": []}
+    filled, gave_up, tried = openalex.fill_abstracts(store, run_date, log)
+    store.save()
+    pending = sum(1 for r in store.records() if r.get("abstract_status") == "pending")
+    print(f"abstracts for new papers: filled {len(filled)} (tried {tried}), still pending {pending}, errors {len(log['errors'])}")
+    for e in log["errors"]:
+        print("  error:", e)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["update", "build", "all", "clean", "history", "push"])
@@ -260,6 +285,8 @@ def main(argv=None):
         clean()
     if a.cmd in ("history", "push"):          # push: run pending history requests (if any), then rebuild
         history(run_date)
+    if a.cmd == "push":                        # papers added by hand (dblp import) get their abstracts now
+        fill_new(run_date)
     if a.cmd in ("build", "all", "clean", "history", "push"):
         build.build(verify=a.verify)
 

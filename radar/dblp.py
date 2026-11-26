@@ -12,17 +12,29 @@ import html
 import re
 
 from . import util
+from .run import is_front_matter
 from .store import Store
 
 FIELD = re.compile(r"<(author|title|year|pages|booktitle|ee|crossref)(?: [^>]*)?>(.*?)</\1>", re.S)
 TAG = re.compile(r"<[^>]+>")
+# dblp.xml often ends one record and starts the next on the same line ("</inproceedings><inproceedings key=...>").
+# Read line by line without splitting those and the new record looks finished at once and is lost (about half of them).
+SPLIT = re.compile(r"(</(?:article|inproceedings|proceedings|book|incollection|phdthesis|mastersthesis|www|data)>)(?=\s*<)")
+
+
+def _lines(fh):
+    for raw in fh:
+        if "><" in raw:
+            yield from SPLIT.sub(r"\1\n", raw).splitlines(keepends=True)
+        else:
+            yield raw
 
 
 def iter_dblp(path, keys):
     keyrx = re.compile(r'<inproceedings [^>]*key="conf/(' + "|".join(map(re.escape, keys)) + r')/([^"]+)"')
     buf, cur = [], None
     with gzip.open(path, "rt", encoding="iso-8859-1", errors="replace") as fh:
-        for line in fh:
+        for line in _lines(fh):
             if cur is None:
                 m = keyrx.search(line)
                 if not m:
@@ -65,7 +77,8 @@ def main(argv=None):
         if not doi:
             nodoi += 1
             continue
-        if not title or not f["authors"] or front.search(title):
+        if is_front_matter({"title": title, "authors": f["authors"], "venue": short_of[f["dblp_venue"]], "dblp": f["dblp_key"]},
+                           front, set()):
             skipped += 1
             continue
         if store.get(doi):
