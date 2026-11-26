@@ -14,7 +14,7 @@
 - **自动：** GitHub Actions 每周日 22:00 UTC 运行（`.github/workflows/update.yml`），抓新论文、补摘要、重新生成网站，并把结果提交回仓库。
 - **手动：** 在仓库的 Actions 页面选 `weekly-update` → Run workflow。`all` 是抓取加生成，`build` 是只按当前规则重新生成，`history` 是执行 `config/backfill.yaml` 里还没做完的历史回填。
 - **改规则：** 修改 `config/rules.yaml` 并推送后，会自动只重新生成网站，不抓取。只有受影响的部分会重新分类（见下面"只重新分类有变化的论文"）。
-- **本地预览：** 运行 `python -m radar.run build` 生成 `site/data/`。第一次要从头分类，约 2.5 分钟（1.7 万篇）；之后只重算变化的部分，通常 1 秒左右。
+- **本地预览：** 运行 `python -m radar.run build` 生成 `site/data/`。第一次要从头分类，4.1 万篇约 6 分钟；之后只重算变化的部分，整个生成通常 2–3 秒。
 
 ## 数据从哪来
 - **新论文：** Crossref，按 ISSN 和 DOI 登记日期查询，包括 Early Access。每次抓取窗口往前重叠 14 天，按 DOI 去重。
@@ -56,7 +56,7 @@
 | 标签名称、说明、网页代码 | 不重算，名称在生成时现查 |
 
 每次生成会打印重算了什么，以及哪些论文的分类变了（完整清单在 `.cache/last-changes.json`，换档的前 15 篇直接打印出来）。改规则时可以据此检查效果。
-`python -m radar.run build --verify` 会再从头完整分类一遍，逐篇对比缓存结果，有任何不同就报错。2026-11-26 用它测过：改匹配词、改组合、调方向档顺序、改打分阈值、删增标签、改期刊 flags、改论文摘要，增量结果都和从头分类完全一致。
+`python -m radar.run build --verify` 会再从头完整分类一遍，逐篇对比缓存结果，有任何不同就报错。2026-11-26 在 2,000 篇抽样上测过：改匹配词、改组合、调方向档顺序、改打分阈值、删增标签、改期刊 flags、改论文摘要，增量结果都和从头分类完全一致。
 
 ## 网站（GitHub Pages，公开）
 - 地址：https://kanhao100.github.io/circuit-paper-radar/
