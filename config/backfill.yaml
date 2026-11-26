@@ -3,7 +3,6 @@
 # cancel: true 的请求：删除它已经抓进来的论文，并不再执行。
 requests:
   - id: history-2018-neuro-ai-devices-biomed
-    cancel: true      # 理解错了，作废
     venues: [NCE, TNNLS, FrontNeurosci, NatMachIntell, NatElectron, JXCDC, ProcIEEE, TBME, JBHI, TNSRE, JNE, NatBME]
     from: 2018-01-01
     until: 2025-12-31
