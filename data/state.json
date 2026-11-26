@@ -1,0 +1,91 @@
+{
+ "venues": {
+  "CAL": {
+   "last_ok": "2026-11-26"
+  },
+  "FrontNeurosci": {
+   "last_ok": "2026-11-26"
+  },
+  "IEEEMicro": {
+   "last_ok": "2026-11-26"
+  },
+  "JBHI": {
+   "last_ok": "2026-11-26"
+  },
+  "JETC": {
+   "last_ok": "2026-11-26"
+  },
+  "JETCAS": {
+   "last_ok": "2026-11-26"
+  },
+  "JNE": {
+   "last_ok": "2026-11-26"
+  },
+  "JSSC": {
+   "last_ok": "2026-11-26"
+  },
+  "JXCDC": {
+   "last_ok": "2026-11-26"
+  },
+  "NCE": {
+   "last_ok": "2026-11-26"
+  },
+  "NatBME": {
+   "last_ok": "2026-11-26"
+  },
+  "NatElectron": {
+   "last_ok": "2026-11-26"
+  },
+  "NatMachIntell": {
+   "last_ok": "2026-11-26"
+  },
+  "OJ-SSCS": {
+   "last_ok": "2026-11-26"
+  },
+  "ProcIEEE": {
+   "last_ok": "2026-11-26"
+  },
+  "SSC-L": {
+   "last_ok": "2026-11-26"
+  },
+  "TACO": {
+   "last_ok": "2026-11-26"
+  },
+  "TBME": {
+   "last_ok": "2026-11-26"
+  },
+  "TBioCAS": {
+   "last_ok": "2026-11-26"
+  },
+  "TC": {
+   "last_ok": "2026-11-26"
+  },
+  "TCAD": {
+   "last_ok": "2026-11-26"
+  },
+  "TCAS-I": {
+   "last_ok": "2026-11-26"
+  },
+  "TCAS-II": {
+   "last_ok": "2026-11-26"
+  },
+  "TCASAI": {
+   "last_ok": "2026-11-26"
+  },
+  "TECS": {
+   "last_ok": "2026-11-26"
+  },
+  "TNNLS": {
+   "last_ok": "2026-11-26"
+  },
+  "TNSRE": {
+   "last_ok": "2026-11-26"
+  },
+  "TRETS": {
+   "last_ok": "2026-11-26"
+  },
+  "TVLSI": {
+   "last_ok": "2026-11-26"
+  }
+ }
+}
