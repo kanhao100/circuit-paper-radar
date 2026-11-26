@@ -151,9 +151,75 @@ def update(run_date, only=None):
     return log
 
 
+def history(run_date):
+    """Run pending requests from config/backfill.yaml (older papers for chosen journals), then fill abstracts."""
+    cfg = util.load_yaml("backfill.yaml") if os.path.exists(os.path.join(util.CONFIG, "backfill.yaml")) else {}
+    state = load_state()
+    done = state.setdefault("backfills", {})
+    todo = [r for r in (cfg.get("requests") or []) if not done.get(r["id"], {}).get("complete")]
+    if not todo:
+        print("history: no pending backfill requests")
+        return None
+    s = util.SETTINGS
+    allv = {v["short"]: v for v in util.load_yaml("venues.yaml")["journals"]}
+    front = re.compile(s["front_matter_regex"])
+    jnames = {v["name"].lower() for v in allv.values()}
+    store, rules = Store(), Rules()
+    log = {"date": run_date.isoformat(), "new": [], "updated": 0, "filled": [], "tier_changes": [],
+           "gave_up": 0, "errors": [], "per_venue": {}, "backfill": True, "history": [r["id"] for r in todo]}
+    for req in todo:
+        st = done.setdefault(req["id"], {"venues_done": []})
+        for short in req["venues"]:
+            if short in st["venues_done"]:
+                continue
+            v = allv.get(short)
+            if not v:
+                log["errors"].append(f"backfill {req['id']}: unknown venue {short}")
+                continue
+            try:
+                recs = crossref.fetch_venue(v, str(req["from"]), str(req["until"]))
+            except util.HttpError as e:
+                log["errors"].append(f"Crossref {short} ({req['id']}): {e}")
+                continue
+            n_new = 0
+            for r in recs:
+                if is_front_matter(r, front, jnames) or store.get(r["doi"]):
+                    continue
+                abstract = r.pop("_abstract")
+                r.update({"first_seen": run_date.isoformat(), "abstract": abstract, "history": req["id"],
+                          "abstract_source": "crossref" if abstract else None,
+                          "abstract_status": "ok" if abstract else "pending",
+                          "abstract_attempts": 0, "abstract_last_try": None, "updated": run_date.isoformat()})
+                store.put(r)
+                log["new"].append(r["doi"])
+                n_new += 1
+            st["venues_done"].append(short)
+            log["per_venue"][short] = {"fetched": len(recs), "new": n_new}
+            print(f"  history {short:14} fetched {len(recs):6}  new {n_new:6}", flush=True)
+            store.save()                      # keep progress if a later venue fails or the job times out
+            save_state(state)
+        st["complete"] = all(x in st["venues_done"] for x in req["venues"])
+    filled, gave_up, tried = openalex.fill_abstracts(store, run_date, log)
+    log["filled"] += filled
+    log["gave_up"] = len(gave_up)
+    log["abstract_tried"] = tried
+    log["pending_after"] = sum(1 for r in store.records() if r.get("abstract_status") == "pending")
+    log["total"] = len(store)
+    store.save()
+    save_state(state)
+    os.makedirs(RUNS, exist_ok=True)
+    with open(os.path.join(RUNS, f"{run_date.isoformat()}-history.json"), "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(log, fh, ensure_ascii=False, indent=1)
+    print(f"history {run_date}: new {len(log['new'])}, abstracts filled {len(filled)} (tried {tried}), "
+          f"still pending {log['pending_after']}, errors {len(log['errors'])}")
+    for e in log["errors"]:
+        print("  error:", e)
+    return log
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["update", "build", "all", "clean"])
+    ap.add_argument("cmd", choices=["update", "build", "all", "clean", "history", "push"])
     ap.add_argument("--date", help="pretend today is this date (YYYY-MM-DD)")
     ap.add_argument("--only", help="comma-separated venue short names")
     a = ap.parse_args(argv)
@@ -166,7 +232,9 @@ def main(argv=None):
             sys.exit(1)
     if a.cmd == "clean":
         clean()
-    if a.cmd in ("build", "all", "clean"):
+    if a.cmd in ("history", "push"):          # push: run pending history requests (if any), then rebuild
+        history(run_date)
+    if a.cmd in ("build", "all", "clean", "history", "push"):
         build.build()
 
 

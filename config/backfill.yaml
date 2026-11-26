@@ -1,0 +1,7 @@
+# 历史回填请求。推送这个文件后，GitHub Actions 会执行还没完成的请求（按 id 记录在 data/state.json，不会重复执行）。
+# 用 Crossref 按 DOI 登记日期抓 from..until 之间的论文；摘要随后由每次运行从 OpenAlex 补。
+requests:
+  - id: history-2018-neuro-ai-devices-biomed
+    venues: [NCE, TNNLS, FrontNeurosci, NatMachIntell, NatElectron, JXCDC, ProcIEEE, TBME, JBHI, TNSRE, JNE, NatBME]
+    from: 2018-01-01
+    until: 2025-12-31

@@ -6,10 +6,10 @@ on:
   workflow_dispatch:            # 在 Actions 页面手动运行
     inputs:
       mode:
-        description: "all = 抓取+生成网站；build = 只按当前规则重新生成网站"
+        description: "all = 抓取+生成网站；build = 只重新生成网站；history = 执行 config/backfill.yaml 里未完成的历史回填"
         default: all
         type: choice
-        options: [all, build]
+        options: [all, build, history]
   push:                         # 改了规则、期刊或代码：只重新生成网站（仓库还没有数据时会先做首次回填）
     branches: [main]
     paths: ["config/**", "radar/**", "site/*.html", "site/*.js", "site/*.css", ".github/workflows/**"]
@@ -26,7 +26,7 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -39,7 +39,7 @@ jobs:
         run: |
           MODE="all"
           if [ "${{ github.event_name }}" = "push" ]; then
-            if [ -f data/state.json ]; then MODE="build"; else MODE="all"; fi
+            if [ -f data/state.json ]; then MODE="push"; else MODE="all"; fi
           fi
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then MODE="${{ inputs.mode }}"; fi
           echo "mode: $MODE"
