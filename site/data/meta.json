@@ -1,0 +1,125 @@
+{
+ "generated": "2026-11-26 16:34 UTC",
+ "total": 0,
+ "tiers": [
+  "S 三者交集",
+  "A SNN×医疗",
+  "B SNN×硬件/边缘",
+  "C 硬件×医疗",
+  "E 通用AI硬件(非SNN)",
+  "D SNN基础方法",
+  "其他"
+ ],
+ "areas": [
+  "SNN/神经形态",
+  "存算一体/近存计算",
+  "AI 加速(非脉冲)",
+  "AI 算法/应用(未见硬件)",
+  "生物医学电路与系统",
+  "传感器与读出接口",
+  "图像/视觉传感器",
+  "数据转换器(ADC/DAC/TDC)",
+  "模拟电路",
+  "射频/毫米波/无线",
+  "有线/光互连",
+  "时钟/频率综合",
+  "电源管理/能量采集",
+  "存储器电路",
+  "处理器/SoC/数字设计",
+  "体系结构/系统",
+  "EDA/设计自动化",
+  "测试/可靠性/容错",
+  "安全/密码/隐私",
+  "运算单元/近似计算",
+  "通信/信号处理硬件",
+  "新兴器件/新原理计算",
+  "量子计算",
+  "电力电子/电机/电网",
+  "电路理论/非线性/控制"
+ ],
+ "dims": {
+  "area": "领域",
+  "signal": "信号",
+  "task": "任务",
+  "hw": "硬件",
+  "method": "方法",
+  "learn": "学习方式",
+  "kind": "类型",
+  "eval": "验证"
+ },
+ "venues": [
+  {
+   "short": "JSSC",
+   "name": "IEEE Journal of Solid-State Circuits"
+  },
+  {
+   "short": "TCAS-I",
+   "name": "IEEE Transactions on Circuits and Systems I: Regular Papers"
+  },
+  {
+   "short": "TCAS-II",
+   "name": "IEEE Transactions on Circuits and Systems II: Express Briefs"
+  },
+  {
+   "short": "TBioCAS",
+   "name": "IEEE Transactions on Biomedical Circuits and Systems"
+  },
+  {
+   "short": "TVLSI",
+   "name": "IEEE Transactions on Very Large Scale Integration (VLSI) Systems"
+  },
+  {
+   "short": "TC",
+   "name": "IEEE Transactions on Computers"
+  },
+  {
+   "short": "TCASAI",
+   "name": "IEEE Transactions on Circuits and Systems for Artificial Intelligence"
+  },
+  {
+   "short": "NCE",
+   "name": "Neuromorphic Computing and Engineering"
+  },
+  {
+   "short": "NatElectron",
+   "name": "Nature Electronics"
+  },
+  {
+   "short": "TCAD",
+   "name": "IEEE Transactions on Computer-Aided Design of Integrated Circuits and Systems"
+  },
+  {
+   "short": "JETCAS",
+   "name": "IEEE Journal on Emerging and Selected Topics in Circuits and Systems"
+  },
+  {
+   "short": "SSC-L",
+   "name": "IEEE Solid-State Circuits Letters"
+  },
+  {
+   "short": "OJ-SSCS",
+   "name": "IEEE Open Journal of the Solid-State Circuits Society"
+  },
+  {
+   "short": "JXCDC",
+   "name": "IEEE Journal on Exploratory Solid-State Computational Devices and Circuits"
+  },
+  {
+   "short": "JETC",
+   "name": "ACM Journal on Emerging Technologies in Computing Systems"
+  },
+  {
+   "short": "TECS",
+   "name": "ACM Transactions on Embedded Computing Systems"
+  },
+  {
+   "short": "TRETS",
+   "name": "ACM Transactions on Reconfigurable Technology and Systems"
+  },
+  {
+   "short": "ProcIEEE",
+   "name": "Proceedings of the IEEE"
+  }
+ ],
+ "runs": []
+}
