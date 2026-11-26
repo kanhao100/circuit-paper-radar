@@ -86,6 +86,16 @@ function colYears() {
   if (ids.some(id => !COLS.y[id])) return allYears();   // favorites saved before years were recorded
   return [...new Set(ids.map(id => COLS.y[id]))];
 }
+// load every paper of the current favorites list; a paper can move to another year file (a conference paper
+// gets its date later), so if one is still missing after its recorded year, load all years once
+async function ensureCol() {
+  await Promise.all(colYears().map(loadYear));
+  const ids = COLS.lists[COLS.active] || [];
+  if (ids.some(id => !BYID[id])) await Promise.all(allYears().map(loadYear));
+  let moved = false;
+  ids.forEach(id => { if (BYID[id] && COLS.y[id] !== BYID[id].y) { COLS.y[id] = BYID[id].y; moved = true; } });
+  if (moved) saveCols();
+}
 async function setView() {
   const ys = st.onlyCol ? colYears() : viewYears();
   const missing = ys.filter(y => !LOADED[y]);
@@ -93,11 +103,10 @@ async function setView() {
     $("count").textContent = "载入中…";
     $("list").innerHTML = `<p class="empty">正在载入 ${missing.sort().join("、")} 年的论文…</p>`;
   }
-  try { await Promise.all(ys.map(loadYear)); }
+  try { await (st.onlyCol ? ensureCol() : Promise.all(ys.map(loadYear))); }
   catch (e) { $("list").innerHTML = `<p class="empty">论文数据没有载入（${esc(e.message)}），请刷新页面再试。</p>`; return; }
   if (st.onlyCol) {
-    const c = colSet();
-    DATA = ys.flatMap(y => LOADED[y]).filter(r => c.has(r.id));
+    DATA = [...colSet()].map(id => BYID[id]).filter(Boolean).sort((a, b) => (b.d || b.y).localeCompare(a.d || a.y));
   } else {
     DATA = ys.sort().reverse().flatMap(y => LOADED[y]);
     if (st.recent) DATA = DATA.filter(r => (r.d || `${r.y}-12-31`) >= CUTOFF);
@@ -262,7 +271,7 @@ async function exportScope() {
   const scope = document.querySelector('input[name="scope"]:checked').value;
   if (scope === "selected") return [...SEL].map(id => BYID[id]).filter(Boolean);
   if (scope === "filtered") return filtered();
-  await Promise.all(colYears().map(loadYear));      // favorites may come from years not loaded yet
+  await ensureCol();      // favorites may come from years not loaded yet
   return [...colSet()].map(id => BYID[id]).filter(Boolean);
 }
 function openExport() {
