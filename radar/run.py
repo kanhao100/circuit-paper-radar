@@ -1,0 +1,145 @@
+"""Entry point.
+
+python -m radar.run update   fetch new papers + retry missing abstracts, write data/
+python -m radar.run build    re-tag everything with config/rules.yaml and regenerate site/data/
+python -m radar.run all      update, then build  (what the weekly workflow runs)
+Options: --date YYYY-MM-DD (pretend today, for testing), --only JSSC,TCAS-I (limit venues)
+"""
+import argparse
+import datetime as dt
+import json
+import os
+import re
+import sys
+
+from . import build, crossref, openalex, util
+from .classify import Rules
+from .store import Store
+
+STATE = os.path.join(util.DATA, "state.json")
+RUNS = os.path.join(util.DATA, "runs")
+
+
+def load_state():
+    if os.path.exists(STATE):
+        with open(STATE, encoding="utf-8") as fh:
+            return json.load(fh)
+    return {"venues": {}}
+
+
+def save_state(state):
+    with open(STATE, "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(state, fh, ensure_ascii=False, indent=1, sort_keys=True)
+
+
+def update(run_date, only=None):
+    s = util.SETTINGS
+    venues = util.load_yaml("venues.yaml")["journals"]
+    if only:
+        venues = [v for v in venues if v["short"] in only]
+    front = re.compile(s["front_matter_regex"])
+    jnames = {v["name"].lower() for v in venues}
+    rules = Rules()
+    store, state = Store(), load_state()
+    log = {"date": run_date.isoformat(), "new": [], "updated": 0, "filled": [], "tier_changes": [],
+           "gave_up": 0, "errors": [], "per_venue": {}}
+    backfill = not state["venues"]
+    log["backfill"] = backfill
+
+    for v in venues:
+        vs = state["venues"].get(v["short"], {})
+        last_ok = util.parse_date(vs.get("last_ok"))
+        if last_ok:
+            since = last_ok - dt.timedelta(days=s["overlap_days"])
+            update_since = since
+        else:
+            since, update_since = util.parse_date(str(s["backfill_from"])), None
+        try:
+            recs = crossref.fetch_venue(v, since.isoformat(), run_date.isoformat(), update_since and update_since.isoformat())
+        except util.HttpError as e:
+            log["errors"].append(f"Crossref {v['short']}: {e}")
+            continue
+        n_new = 0
+        for r in recs:
+            if not r["title"] or front.search(r["title"]) or r["title"].lower() in jnames:
+                continue
+            abstract = r.pop("_abstract")
+            old = store.get(r["doi"])
+            if old is None:
+                r.update({"first_seen": run_date.isoformat(), "abstract": abstract,
+                          "abstract_source": "crossref" if abstract else None,
+                          "abstract_status": "ok" if abstract else "pending",
+                          "abstract_attempts": 0, "abstract_last_try": None, "updated": run_date.isoformat()})
+                store.put(r)
+                log["new"].append(r["doi"])
+                n_new += 1
+            else:
+                changed = False
+                for k in ("title", "authors", "issue_date", "volume", "issue", "pages"):
+                    if r.get(k) and r[k] != old.get(k):
+                        old[k] = r[k]; changed = True
+                if not old.get("online_date") and r.get("online_date"):
+                    old["online_date"] = r["online_date"]; changed = True
+                if abstract and old.get("abstract_status") != "ok":
+                    before = rules.classify(old["title"], old.get("abstract") or "", old["venue"])["tier"]
+                    old.update({"abstract": abstract, "abstract_source": "crossref", "abstract_status": "ok"})
+                    after = rules.classify(old["title"], abstract, old["venue"])["tier"]
+                    log["filled"].append(old["doi"])
+                    if before != after:
+                        log["tier_changes"].append({"doi": old["doi"], "from": before, "to": after})
+                    changed = True
+                if changed:
+                    old["updated"] = run_date.isoformat()
+                    store.put(old)
+                    log["updated"] += 1
+        state["venues"][v["short"]] = {"last_ok": run_date.isoformat()}
+        log["per_venue"][v["short"]] = {"fetched": len(recs), "new": n_new}
+        print(f"  {v['short']:12} fetched {len(recs):4}  new {n_new:4}", flush=True)
+
+    # retry missing abstracts (new papers are included: most get one within a few days)
+    pending_before = {r["doi"]: rules.classify(r["title"], "", r["venue"])["tier"]
+                      for r in store.records() if r.get("abstract_status") == "pending"}
+    filled, gave_up, tried = openalex.fill_abstracts(store, run_date, log)
+    for doi in filled:
+        r = store.get(doi)
+        after = rules.classify(r["title"], r["abstract"], r["venue"])["tier"]
+        if pending_before.get(doi) and pending_before[doi] != after and doi not in log["new"]:
+            log["tier_changes"].append({"doi": doi, "from": pending_before[doi], "to": after})
+    log["filled"] += filled
+    log["gave_up"] = len(gave_up)
+    log["abstract_tried"] = tried
+    log["pending_after"] = sum(1 for r in store.records() if r.get("abstract_status") == "pending")
+    log["total"] = len(store)
+
+    shards = store.save()
+    save_state(state)
+    os.makedirs(RUNS, exist_ok=True)
+    with open(os.path.join(RUNS, f"{run_date.isoformat()}.json"), "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(log, fh, ensure_ascii=False, indent=1)
+    print(f"update {run_date}: new {len(log['new'])}, metadata updates {log['updated']}, abstracts filled {len(log['filled'])} "
+          f"(tried {tried}), still pending {log['pending_after']}, gave up {log['gave_up']}, tier changes {len(log['tier_changes'])}, "
+          f"shards written {shards}, errors {len(log['errors'])}")
+    for e in log["errors"]:
+        print("  error:", e)
+    return log
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("cmd", choices=["update", "build", "all"])
+    ap.add_argument("--date", help="pretend today is this date (YYYY-MM-DD)")
+    ap.add_argument("--only", help="comma-separated venue short names")
+    a = ap.parse_args(argv)
+    run_date = util.parse_date(a.date) if a.date else util.today()
+    only = set(a.only.split(",")) if a.only else None
+    if a.cmd in ("update", "all"):
+        log = update(run_date, only)
+        if not log["per_venue"]:
+            print("every Crossref query failed; not rebuilding")
+            sys.exit(1)
+    if a.cmd in ("build", "all"):
+        build.build()
+
+
+if __name__ == "__main__":
+    main()

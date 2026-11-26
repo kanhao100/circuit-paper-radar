@@ -1,0 +1,27 @@
+# 运行参数。改这里不需要动代码。
+
+# 第一次运行时从哪天开始回填（按 Crossref 的 DOI 登记日期）
+backfill_from: 2026-01-01
+
+# 每次抓取的时间窗口往前多重叠几天。IEEE 成批登记 DOI，重叠可以避免漏掉；重复的按 DOI 去重。
+overlap_days: 14
+
+# 请求之间的间隔（秒）和出错重试次数。Crossref 曾在 0.4 秒间隔时返回 429。
+request_delay_s: 1.5
+max_retries: 4
+
+# 请求头里的客户端名称（不放个人邮箱）
+user_agent: "circuit-paper-radar/1.0 (+https://github.com)"
+
+# 摘要补拿规则
+abstract_retry:
+  every_run_days: 56      # 首次见到后的 8 周内，每次运行都重试
+  monthly_after_days: 28  # 8 周以后，距上次尝试满 28 天才再试
+  give_up_days: 365       # 满一年仍没有摘要，标记为"已放弃"，只按标题打标签
+  batch_size: 50          # OpenAlex 一次按 DOI 查询的数量
+
+# 不收录的条目：期刊封面、目录、编委会、勘误等（只看标题）
+front_matter_regex: >-
+  (?i)^(?:front cover|back cover|table of contents|blank page|in memoriam)|publication information|information for authors|
+  society information|editorial board|call for (?:papers|nominations|participation)|\beditorial\b|corrections? to|
+  \berratum\b|\bretraction\b|associate editor|reviewers? list|list of reviewers|ieee open access|guest editorial

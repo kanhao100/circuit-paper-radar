@@ -1,0 +1,22 @@
+# 追踪的期刊（2026-11-26 定：原 6 本 + A 档 12 本）
+# flags: hw = 硬件类期刊（方向档里视为"有硬件"）；biomed = 生物医学电路期刊（视为"医疗"）
+# issn 已在 2026-11-26 用 Crossref 核对；Frontiers 类期刊要用电子版 ISSN
+journals:
+  - {short: JSSC,     name: IEEE Journal of Solid-State Circuits,                                         issn: 0018-9200, flags: [hw]}
+  - {short: TCAS-I,   name: 'IEEE Transactions on Circuits and Systems I: Regular Papers',                issn: 1549-8328, flags: [hw]}
+  - {short: TCAS-II,  name: 'IEEE Transactions on Circuits and Systems II: Express Briefs',               issn: 1549-7747, flags: [hw]}
+  - {short: TBioCAS,  name: IEEE Transactions on Biomedical Circuits and Systems,                          issn: 1932-4545, flags: [hw, biomed]}
+  - {short: TVLSI,    name: IEEE Transactions on Very Large Scale Integration (VLSI) Systems,              issn: 1063-8210, flags: [hw]}
+  - {short: TC,       name: IEEE Transactions on Computers,                                                issn: 0018-9340, flags: [hw]}
+  - {short: TCASAI,   name: IEEE Transactions on Circuits and Systems for Artificial Intelligence,         issn: 2996-6647, flags: [hw]}
+  - {short: NCE,      name: Neuromorphic Computing and Engineering,                                        issn: 2634-4386, flags: []}
+  - {short: NatElectron, name: Nature Electronics,                                                         issn: 2520-1131, flags: [hw]}
+  - {short: TCAD,     name: IEEE Transactions on Computer-Aided Design of Integrated Circuits and Systems, issn: 0278-0070, flags: [hw]}
+  - {short: JETCAS,   name: IEEE Journal on Emerging and Selected Topics in Circuits and Systems,          issn: 2156-3357, flags: [hw]}
+  - {short: SSC-L,    name: IEEE Solid-State Circuits Letters,                                             issn: 2573-9603, flags: [hw]}
+  - {short: OJ-SSCS,  name: IEEE Open Journal of the Solid-State Circuits Society,                         issn: 2644-1349, flags: [hw]}
+  - {short: JXCDC,    name: IEEE Journal on Exploratory Solid-State Computational Devices and Circuits,    issn: 2329-9231, flags: [hw]}
+  - {short: JETC,     name: ACM Journal on Emerging Technologies in Computing Systems,                     issn: 1550-4832, flags: [hw]}
+  - {short: TECS,     name: ACM Transactions on Embedded Computing Systems,                                issn: 1539-9087, flags: [hw]}
+  - {short: TRETS,    name: ACM Transactions on Reconfigurable Technology and Systems,                     issn: 1936-7406, flags: [hw]}
+  - {short: ProcIEEE, name: Proceedings of the IEEE,                                                       issn: 0018-9219, flags: []}
