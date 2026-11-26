@@ -2,7 +2,7 @@ name: weekly-update
 
 on:
   schedule:
-    - cron: "0 1 * * 1"        # 每周一 01:00 UTC（北京时间 09:00）抓取新论文、补摘要
+    - cron: "0 22 * * 0"       # 每周日 22:00 UTC（UTC+0）抓取新论文、补摘要
   workflow_dispatch:            # 在 Actions 页面手动运行
     inputs:
       mode:

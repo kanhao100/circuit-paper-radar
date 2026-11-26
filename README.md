@@ -3,7 +3,7 @@
 每周自动收集 29 本电路、神经形态、生物医学电路、体系结构期刊的新论文，用关键词规则分类，生成一个可浏览的网页。
 
 ## 怎么运行
-- **自动：** GitHub Actions 每周一北京时间 09:00 运行（`.github/workflows/update.yml`），抓新论文、补摘要、重新生成网站，并把结果提交回仓库。
+- **自动：** GitHub Actions 每周日 22:00 UTC 运行（`.github/workflows/update.yml`），抓新论文、补摘要、重新生成网站，并把结果提交回仓库。
 - **手动：** 在仓库的 Actions 页面选 `weekly-update` → Run workflow。`all` 是抓取加生成，`build` 是只按当前规则重新生成。
 - **改规则：** 修改 `config/rules.yaml` 并推送后，会自动只重新生成网站，不抓取。整个存档都会按新规则重新分类。
 
