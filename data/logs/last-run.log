@@ -1,4 +1,4 @@
 history: no pending backfill requests
-classify: 58400 reused, 0 new, 0 with changed title/abstract; results changed for 0 papers (tier 0) [1.4s]
-build: 58400 papers, 56748 abstracts in 116 month files
+classify: 57421 reused, 0 new, 979 with changed title/abstract; results changed for 0 papers (tier 0) [16.2s]
+build: 58400 papers, 57727 abstracts in 117 month files
 exit: 0
