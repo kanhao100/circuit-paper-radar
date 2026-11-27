@@ -2,12 +2,12 @@
 
 每周自动收集电路、体系结构与 EDA 方向的论文，用关键词规则分类，生成一个可浏览的网页。
 
-期刊和会议按同一套方向分组（`config/venues.yaml` 的 `group`），网页上每组分期刊、会议两行；JSSC 和 ISSCC 用金色标出（`highlight: true`）。
+期刊和会议按同一套方向分组（`config/venues.yaml` 的 `group`），网页上每组一行。本站给每本期刊、每个会议定了 SS、S、A+、A、B 五级评级，另有本站不收录的刊物作参照（TIM 在 B，C、D 两级如 IEEE IoT Journal、IEEE Access、MDPI）；写在 `config/ratings.yaml`，每项有一句理由，显示在概览页，可随时调整。网站上同一方向组里的期刊、会议也按这个文件的先后顺序排（先期刊后会议）。
 
 | 方向 | 期刊（17 本） | 会议（20 个，来自 dblp，缺的届次从 Crossref 补，2018 年起） |
 |---|---|---|
 | 固态电路 | JSSC、SSC-L、OJ-SSCS | ISSCC、VLSI、CICC、ESSCIRC、A-SSCC |
-| 电路与系统 | TCAS-I、TCAS-II、TVLSI、JETCAS、TCASAI、TBioCAS | ISCAS、BioCAS、AICAS |
+| 电路与系统 | TCAS-I、TCAS-II、TBioCAS、TCASAI、TVLSI、JETCAS | ISCAS、BioCAS、AICAS |
 | EDA | TCAD | DAC、ICCAD、DATE、ASP-DAC |
 | 体系结构 | TC、TACO、CAL、IEEE Micro、TECS | ISCA、MICRO、HPCA、ASPLOS |
 | FPGA 与可重构 | TRETS | FPGA、FCCM、FPL |
@@ -75,6 +75,7 @@ Nature Communications、Science Advances、Nature、Science、Nature Electronics
 | `data/runs/YYYY-MM-DD.json` | 每次运行的记录：新增、补到摘要、换档、出错 |
 | `data/changelog.jsonl` | 更新日志，概览页"更新日志"读它：每次抓取、回填、导入（dblp、Crossref 补会议、综合期刊）、补摘要追加一行（时间、类型、新论文、补到摘要、仍缺摘要、各刊会数字、错误）。只追加，git 按行合并（`.gitattributes` 的 `merge=union`）。日志上线前的记录由 `python -m radar.changelog --seed` 按 git 提交历史补出，标"重建" |
 | `data/state.json` | 每本期刊上次成功抓取的日期 |
+| `config/ratings.yaml` | 本站期刊评级：每本期刊、每个会议的级别（SS、S、A+、A、B，参照用的不收录刊物到 C、D）和一句理由（中英文），概览页显示 |
 | `config/en.yaml` | 网站英文版的名称：标签、领域、方向档、主题组、期刊说明 |
 | `site/` | 网站页面。`site/data/` 每次运行时生成，不进仓库；本地预览前先运行 `python -m radar.run build` |
 | `site/data/index/YYYY.json` | 按上线年份拆开的论文列表（不含摘要）。列表页默认只载入最近 12 个月，其他年份点了才载入 |

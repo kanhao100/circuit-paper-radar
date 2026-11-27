@@ -123,6 +123,12 @@ const EN = {
     "Grouped by topic, journals first; click a group to open or close it. The small bars under \"Per year\" are papers per year from 2018 on; \"Papers\" opens the list with only that journal or conference.",
   "全部展开": "Expand all",
   "全部收起": "Collapse all",
+  // venue ratings
+  "本站期刊评级": "This site's venue ratings",
+  "从本站读者的角度（电路、体系结构、EDA、神经形态硬件）给每本期刊、每个会议定一个级别，参考各学会的定位、CCF 推荐目录和领域内的一般看法。鼠标停在级别上看说明、停在简称上看理由，点简称看它的论文。":
+    "A grade for every journal and conference from this site's point of view (circuits, architecture, EDA, neuromorphic hardware), based on each society's positioning, the CCF list and common opinion in the field. Hover a grade for what it means and a name for the reason; click a name for its papers.",
+  "未评级": "Not rated yet",
+  "本站不收录": "Not on this site",
   // update log
   "更新日志": "Update log",
   "每次抓取新论文、导入会议或补摘要记一行，最新的在上面。点一行看各期刊、会议的数字。标\"重建\"的几行是日志功能上线前的记录，按 git 提交历史补出。":
@@ -203,7 +209,6 @@ const EN = {
   "选择这篇": "Select this paper",
   "从收藏夹「{c}」移除": "Remove from “{c}”",
   "加入收藏夹「{c}」": "Add to “{c}”",
-  "（重点关注）": " (watched)",
   "上线 {d}": "Online {d}",
   "综合期刊里按关键词筛进来的论文，后面是命中的关键词组": "Admitted from a general journal by keywords; the matching keyword groups follow",
   "筛入：{k}": "Matched: {k}",
@@ -261,7 +266,6 @@ const EN = {
   "{n} 篇_": "{n} papers",
   "　不整本收录，只收标题或摘要命中电路、体系结构、SNN/神经形态等关键词的论文":
     "  Not covered in full: only papers whose title or abstract matches circuit, architecture, SNN/neuromorphic and related keywords",
-  "重点关注": "Watched",
   "会议_kind": "Conference",
   "看论文": "Papers",
   "领域按标题和摘要里的明确说法判断，部分刊会的论文直接归入对应领域（如 TCAD、ICCAD 归入 EDA），一篇论文可以属于多个领域。点领域名展开说明和例子。另有 {n} 篇没有归入任何领域，可以在论文列表的\"领域\"里选\"未归入领域\"查看。":

@@ -143,7 +143,7 @@ def fits(f, x, vmap):
     v = vmap.get(x["v"], {})
     if f.get("group") and v.get("group") != f["group"]:
         return False
-    if f.get("highlight") and not v.get("highlight"):
+    if f.get("venues") and x["v"] not in f["venues"]:
         return False
     if f.get("areas") and not set(f["areas"]) & set(x["tags"].get("area", [])):
         return False
@@ -156,7 +156,7 @@ def fits_ed(f, short, vmap):
         return False            # an edition has no per-paper areas
     if f.get("group") and v.get("group") != f["group"]:
         return False
-    return not f.get("highlight") or v.get("highlight")
+    return not f.get("venues") or short in f["venues"]
 
 
 def _feed(f, lang, name, papers, editions, site, today, cfg, by_doi, vmap, en, dimname):

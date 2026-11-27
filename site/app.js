@@ -280,7 +280,7 @@ function renderControls() {
   const allJ = META.venues.filter(v => !isConf(v)).map(v => v.short), allC = META.venues.filter(isConf).map(v => v.short);
   const same = a => a.length === st.venues.size && a.every(x => st.venues.has(x));
   function vchips(vs) {
-    return vs.map(v => `<button class="chip${v.highlight ? " hl" : ""}" data-venue="${esc(v.short)}" aria-pressed="${st.venues.has(v.short)}" title="${esc(t("{n}（{p}）", { n: v.name, p: v.publisher }) + "\n" + vdesc(v))}">${esc(v.short)}<span class="n">${vc[v.short] || 0}</span></button>`).join("");
+    return vs.map(v => `<button class="chip" data-venue="${esc(v.short)}" aria-pressed="${st.venues.has(v.short)}" title="${esc(t("{n}（{p}）", { n: v.name, p: v.publisher }) + "\n" + vdesc(v))}">${esc(v.short)}<span class="n">${vc[v.short] || 0}</span></button>`).join("");
   }
   $("venueSummary").textContent = !st.venues.size ? t("全部 {n} 个", { n: META.venues.length }) : same(allJ) ? t("只看期刊（{n} 本）", { n: allJ.length })
     : same(allC) ? t("只看会议（{n} 个）", { n: allC.length }) : [...st.venues].join(t("、"));
@@ -318,14 +318,14 @@ function item(r) {
   else if (r.ab === "gave_up") abs = `<span class="hint">${t("一年内未取到摘要，标签只按标题判断")}</span>`;
   else if (r.ab === "closed") abs = `<span class="hint">${t("出版社没有开放这篇的摘要，标签只按标题判断。")}<a href="https://doi.org/${esc(r.id)}" target="_blank" rel="noopener">${t("到出版社页面看摘要")}</a></span>`;
   const v = VENUE[r.v] || {};
-  return `<div class="item${v.highlight ? " hl" : ""}">
+  return `<div class="item">
     <input type="checkbox" class="sel" data-id="${esc(r.id)}" ${SEL.has(r.id) ? "checked" : ""} aria-label="${t("选择这篇")}">
     <button class="star" data-id="${esc(r.id)}" aria-pressed="${inCol}" title="${esc(t(inCol ? "从收藏夹「{c}」移除" : "加入收藏夹「{c}」", { c: colLabel(COLS.active) }))}">${inCol ? "★" : "☆"}</button>
     <span class="tier ${code}" title="${esc(r.tier)}">${esc(tierShort(r.tier))}</span>
     <div class="body">
       <div class="t"><a href="${esc(link(r))}" target="_blank" rel="noopener">${esc(r.t)}</a></div>
       ${areas ? `<div class="tags">${areas}</div>` : ""}${dims ? `<div class="tags">${dims}</div>` : ""}
-      <div class="meta"><span class="venue${v.highlight ? " hl" : ""}" title="${esc(v.name || "")}${r.cy ? " " + r.cy : ""}${v.highlight ? t("（重点关注）") : ""}">${esc(r.v)}${r.cy ? `<span class="ed">'${String(r.cy).slice(2)}</span>` : ""}</span>${r.d ? `<span class="mono">${esc(t("上线 {d}", { d: r.d }))}</span>` : ""}<span>${esc(au)}</span>${r.vi ? `<span class="mono">${esc(r.vi)}</span>` : ""}${r.kw ? `<span class="kwtag" title="${t("综合期刊里按关键词筛进来的论文，后面是命中的关键词组")}">${esc(t("筛入：{k}", { k: r.kw.map(nm).join(t("、")) }))}</span>` : ""}</div>
+      <div class="meta"><span class="venue" title="${esc(v.name || "")}${r.cy ? " " + r.cy : ""}">${esc(r.v)}${r.cy ? `<span class="ed">'${String(r.cy).slice(2)}</span>` : ""}</span>${r.d ? `<span class="mono">${esc(t("上线 {d}", { d: r.d }))}</span>` : ""}<span>${esc(au)}</span>${r.vi ? `<span class="mono">${esc(r.vi)}</span>` : ""}${r.kw ? `<span class="kwtag" title="${t("综合期刊里按关键词筛进来的论文，后面是命中的关键词组")}">${esc(t("筛入：{k}", { k: r.kw.map(nm).join(t("、")) }))}</span>` : ""}</div>
       ${abs}
     </div></div>`;
 }

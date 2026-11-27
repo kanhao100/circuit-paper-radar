@@ -9,11 +9,11 @@ max_items: 500           # 每个订阅最多 500 条
 conference_years_back: 1 # 会议不逐篇推送，每届一条"已收录 N 篇"；只给今年和去年的届次发
 ttl_minutes: 1440        # 建议阅读器每天查一次
 
-# 订阅列表。group：按方向组（venues.yaml 的 group）；areas：按本站领域，跨所有期刊会议；highlight：重点关注的期刊会议。
+# 订阅列表。group：按方向组（venues.yaml 的 group）；areas：按本站领域，跨所有期刊会议；venues：只收这几本期刊、会议（简称）。
 # 不写条件的就是全部。name 是中文名；英文名取 config/en.yaml，那里没有的写 name_en。
 feeds:
   - {slug: all,      name: 全部新论文, name_en: All new papers}
-  - {slug: watch,    name: 重点关注（JSSC、ISSCC）, name_en: Watch list (JSSC and ISSCC), highlight: true}
+  - {slug: watch,    name: 重点关注（JSSC、ISSCC）, name_en: Watch list (JSSC and ISSCC), venues: [JSSC, ISSCC]}
   - {slug: ssc,      name: 固态电路, group: 固态电路}
   - {slug: cas,      name: 电路与系统, group: 电路与系统}
   - {slug: eda,      name: EDA, group: EDA}

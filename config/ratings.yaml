@@ -1,0 +1,77 @@
+# 本站期刊评级：从本站读者的角度（电路、体系结构、EDA、神经形态硬件）给每本期刊、每个会议定一个级别，显示在概览页。
+# 2026-11-27 定的五档（用户给的框架）：SS 是 Nature、Science 正刊；S 是它们的子刊，加上 JSSC、ISSCC（体系结构四大会同在 A+）；
+# A+ 是各方向重要的会议和期刊；A 是 IEEE Transactions 等期刊（本站收录的 IEEE 期刊至少 A）、ACM TACO 和较好的会议；B 是 ISCAS 这类规模大、覆盖广的会议、
+# 讨论较少的 ACM 期刊（TECS、TRETS、JETC），
+# 以及 TIM 这类偏应用的期刊；C、D 是本站不收录的刊物，列出来作参照：C 如 IEEE IoT Journal、IEEE Sensors Journal，D 如 MDPI、IEEE Access、Scientific Reports。
+# grades：级别和说明（中英文）；venues：简称 -> {grade, note, note_en}，简称与 venues.yaml、general.yaml 一致。
+# 同一级里，概览页按这里的先后顺序排。
+# venues.yaml 里有、这里没有的刊会，生成时会提示并显示为"未评级"；这里有、本站不收录的刊物要写 name（全称），网页上标"本站不收录"。
+
+grades:
+  - {grade: SS, desc: '正刊：Nature、Science', desc_en: 'Nature and Science themselves'}
+  - {grade: S,  desc: '子刊和电路旗舰：Nature、Science 子刊，以及 JSSC、ISSCC', desc_en: 'Their family journals, plus the circuit flagships JSSC and ISSCC'}
+  - {grade: A+, desc: '重要：各方向的一流会议和核心期刊（含体系结构四大会）', desc_en: 'Important: first-rate conferences and core journals in each field (including the big four architecture conferences)'}
+  - {grade: A,  desc: 'IEEE Transactions 等期刊（本站收录的 IEEE 期刊至少 A）和 ACM TACO，以及较好的会议', desc_en: 'IEEE Transactions and other journals (every IEEE journal on this site is at least A) and ACM TACO, plus good conferences'}
+  - {grade: B,  desc: '规模大、覆盖广的会议，如 ISCAS；讨论较少的 ACM 期刊（TECS、TRETS、JETC）；以及 TIM 这类偏应用的期刊', desc_en: 'Large, broad conferences such as ISCAS; less-discussed ACM journals (TECS, TRETS, JETC); and application-oriented journals such as TIM'}
+  - {grade: C,  desc: '本站不收录：量大、偏应用的期刊，如 IEEE IoT Journal、IEEE Sensors Journal', desc_en: 'Not on this site: high-volume, application-oriented journals such as IEEE IoT Journal and IEEE Sensors Journal'}
+  - {grade: D,  desc: '本站不收录：大体量开放获取刊物，如 MDPI、IEEE Access、Scientific Reports', desc_en: 'Not on this site: very high-volume open-access outlets such as MDPI, IEEE Access and Scientific Reports'}
+
+venues:
+  # SS
+  Nature:  {grade: SS, note: '正刊（本站只收关键词筛入的论文）', note_en: 'The main journal (keyword-filtered here)'}
+  Science: {grade: SS, note: '正刊（本站只收关键词筛入的论文）', note_en: 'The main journal (keyword-filtered here)'}
+  # S
+  JSSC:    {grade: S, note: '固态电路旗舰期刊，常收 ISSCC、VLSI 的扩展版', note_en: 'Flagship solid-state circuits journal; often extended ISSCC and VLSI papers'}
+  ISSCC:   {grade: S, note: '芯片设计的"奥林匹克"，论文都要流片实测', note_en: 'The chip-design flagship; every paper shows measured silicon'}
+  NatCommun:     {grade: S, note: 'Nature 子刊，综合大刊，器件与神经形态的工作多', note_en: 'Nature family journal; broad, with many device and neuromorphic papers'}
+  SciAdv:        {grade: S, note: 'Science 子刊，综合开放获取', note_en: 'Science family journal; broad and open access'}
+  NatElectron:   {grade: S, note: 'Nature 子刊，电子器件与电路', note_en: 'Nature family journal for electronic devices and circuits'}
+  NatMachIntell: {grade: S, note: 'Nature 子刊，人工智能', note_en: 'Nature family journal for machine intelligence'}
+  NatBME:        {grade: S, note: 'Nature 子刊，生物医学工程', note_en: 'Nature family journal for biomedical engineering'}
+  NatSensors:    {grade: S, note: 'Nature 子刊，2025 年创刊', note_en: 'Nature family journal, launched in 2025'}
+  # A+
+  TCAS-I:  {grade: A+, note: '电路与系统主刊，长文', note_en: 'The main circuits-and-systems journal, full papers'}
+  TCAD:    {grade: A+, note: 'EDA 最重要的期刊', note_en: 'The leading EDA journal'}
+  VLSI:    {grade: A+, note: '与 ISSCC 并称的两大电路顶会，技术与电路合办', note_en: 'With ISSCC, one of the two top circuit conferences; technology and circuits together'}
+  CICC:    {grade: A+, note: '老牌定制电路会议，模拟与混合信号强', note_en: 'Long-running custom-IC conference, strong in analog and mixed-signal'}
+  DAC:     {grade: A+, note: 'EDA 旗舰会议', note_en: 'Flagship EDA conference'}
+  ICCAD:   {grade: A+, note: '与 DAC 并列的 EDA 顶会', note_en: 'Top EDA conference alongside DAC'}
+  ISCA:    {grade: A+, note: '体系结构四大会之首，传统声望最高', note_en: 'First of the big four architecture conferences, with the longest-standing reputation'}
+  MICRO:   {grade: A+, note: '体系结构四大会之一，偏微体系结构，与 ISCA 并列', note_en: 'One of the big four, focused on microarchitecture; on par with ISCA'}
+  HPCA:    {grade: A+, note: '体系结构四大会之一', note_en: 'One of the big four architecture conferences'}
+  ASPLOS:  {grade: A+, note: '体系结构四大会之一，偏体系结构与系统、语言的交叉', note_en: 'One of the big four; architecture meets systems and languages'}
+  FPGA:    {grade: A+, note: 'FPGA 方向旗舰会议', note_en: 'Flagship FPGA conference'}
+  # A
+  SSC-L:   {grade: A, note: '固态电路快报，短文，多有流片实测', note_en: 'Solid-state circuits letters; short papers, mostly with measured silicon'}
+  OJ-SSCS: {grade: A, note: '固态电路学会的开放获取期刊，较新', note_en: "The society's newer open-access journal"}
+  TCAS-II: {grade: A, note: '电路与系统快报，量大', note_en: 'Circuits-and-systems express briefs, high volume'}
+  TBioCAS: {grade: A, note: '生物医学电路方向最好的期刊', note_en: 'Leading journal for biomedical circuits'}
+  TCASAI:  {grade: A, note: '2024 年创刊', note_en: 'Launched in 2024'}
+  TVLSI:   {grade: A, note: 'VLSI 系统设计的主力期刊', note_en: 'Main journal for VLSI system design'}
+  JETCAS:  {grade: A, note: '专刊形式出版，水平随专刊而变', note_en: 'Published as special issues; quality varies by issue'}
+  TC:      {grade: A, note: '老牌计算机汇刊；体系结构界更看重会议', note_en: 'Long-running computers journal; the architecture community weighs conferences more'}
+  TACO:    {grade: A, note: '体系结构与编译优化期刊，CCF A 类，论文可在 HiPEAC 报告', note_en: 'Architecture and code optimization journal; CCF-A, papers can be presented at HiPEAC'}
+  CAL:     {grade: A, note: '体系结构快报，四页短文', note_en: 'Architecture letters, four-page papers'}
+  IEEEMicro: {grade: A, note: '每年的 Top Picks 专刊汇集体系结构顶会精选', note_en: 'Its yearly Top Picks issue collects the best architecture papers'}
+  ESSCIRC: {grade: A, note: '欧洲电路主会；2024 年起与器件会议 ESSDERC 合办为 ESSERC，范围扩到器件与工艺', note_en: "Europe's main circuit conference; merged with the device conference ESSDERC as ESSERC from 2024, so it now covers devices and process too"}
+  A-SSCC:  {grade: A, note: '亚洲固态电路会议，优秀论文常扩展到 JSSC', note_en: 'Asian solid-state circuits conference; best papers often extended to JSSC'}
+  DATE:    {grade: A, note: '欧洲设计自动化与测试主会', note_en: "Europe's main design, automation and test conference"}
+  FCCM:    {grade: A, note: 'FPGA 与定制计算的主要会议', note_en: 'Main conference on FPGAs and custom computing'}
+  # B
+  TECS:    {grade: B, note: 'ACM 嵌入式计算系统期刊，讨论较少；ESWEEK 专刊（CASES、CODES+ISSS、EMSOFT）较好', note_en: 'ACM embedded computing systems journal, little discussed; its ESWEEK issue (CASES, CODES+ISSS, EMSOFT) is the strong part'}
+  TRETS:   {grade: B, note: 'ACM 可重构期刊，体量小，FPGA 界更看重会议', note_en: 'ACM reconfigurable-computing journal; small, and the FPGA community weighs conferences more'}
+  JETC:    {grade: B, note: 'ACM 新兴计算期刊，覆盖广、讨论少', note_en: 'ACM emerging-computing journal; broad and little discussed'}
+  ISCAS:   {grade: B, note: '电路与系统学会旗舰会议，规模大、覆盖广', note_en: "The CAS society's flagship conference; large and broad"}
+  BioCAS:  {grade: B, note: '生物医学电路会议', note_en: 'Biomedical circuits conference'}
+  AICAS:   {grade: B, note: 'AI 电路与系统会议，较新', note_en: 'Newer conference on AI circuits and systems'}
+  ASP-DAC: {grade: B, note: '亚太设计自动化会议', note_en: 'Asia and South Pacific design automation conference'}
+  FPL:     {grade: B, note: '欧洲 FPGA 会议', note_en: 'European FPGA conference'}
+  ICONS:   {grade: B, note: '神经形态系统会议，规模小', note_en: 'Small neuromorphic-systems conference'}
+  TIM:     {grade: B, name: IEEE Transactions on Instrumentation and Measurement, note: '仪器与测量汇刊，偏测量应用（本站不收录）', note_en: 'Instrumentation and measurement; application-oriented (not on this site)'}
+  # C：本站不收录
+  IoT-J:   {grade: C, name: IEEE Internet of Things Journal, note: '物联网期刊，量大、偏应用', note_en: 'Internet of Things journal; high volume, application-oriented'}
+  IEEE Sensors J: {grade: C, name: IEEE Sensors Journal, note: '传感器期刊，量大、偏应用', note_en: 'Sensors journal; high volume, application-oriented'}
+  # D：本站不收录
+  MDPI:    {grade: D, name: 'MDPI 旗下期刊（Sensors、Electronics、Micromachines 等）', note: '大体量开放获取出版社，审稿快、录用宽', note_en: 'High-volume open-access publisher (Sensors, Electronics, Micromachines, ...); fast review, broad acceptance'}
+  IEEE Access: {grade: D, name: IEEE Access, note: '综合开放获取期刊，量极大', note_en: 'Broad open-access journal with a very large volume'}
+  SciRep:  {grade: D, name: Scientific Reports, note: 'Springer Nature 的综合开放获取期刊，量极大，不是 Nature 子刊那一档', note_en: "Springer Nature's broad open-access journal with a very large volume; not in the league of the Nature family journals"}

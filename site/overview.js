@@ -125,6 +125,29 @@ $("venueAll").addEventListener("click", () => {
   syncFoldAll();
 });
 
+// this site's venue ratings (config/ratings.yaml via meta.ratings and venue.rating / rnote): one row per grade
+function renderRatings(meta, stats) {
+  const grades = meta.ratings || [];
+  if (!grades.length) { $("rating").hidden = true; return; }
+  const en = LANG === "en";
+  const note = v => (en ? v.rnote_en : v.rnote) || "";
+  const pill = v => `<a class="chip" href="index.html?venue=${encodeURIComponent(v.short)}&${ALL}" title="${esc(v.name + (note(v) ? "\n" + note(v) : ""))}">${esc(v.short)}<span class="n">${(stats.venue_totals[v.short] || {}).n || 0}</span></a>`;
+  // venues this site does not collect (meta.rating_extra): reference only, no link or count
+  const xpill = v => `<span class="chip ext" title="${esc(v.name + (note(v) ? "\n" + note(v) : ""))}">${esc(v.short)}</span>`;
+  const part = (label, vs, f = pill) => vs.length ? `<span class="vkind">${label}</span>${vs.map(f).join("")}` : "";
+  // compact: badge (its description on hover) + pills (each venue's reason on hover)
+  const row = (badge, desc, vs, xs = []) => `<div class="rrow"><span class="grade g-${esc(badge.replace("+", "p"))}" title="${esc(desc)}">${esc(badge)}</span>
+      <div class="vchips">${part(t("期刊"), vs.filter(v => v.kind !== "conference"))}${part(t("会议"), vs.filter(v => v.kind === "conference"))}${part(t("本站不收录"), xs, xpill)}</div></div>`;
+  const known = new Set(grades.map(g => g.grade));
+  const unrated = meta.venues.filter(v => !known.has(v.rating));
+  const extra = meta.rating_extra || [];
+  // within a grade, the order of config/ratings.yaml
+  const byOrder = (a, b) => (a.rorder ?? 1e9) - (b.rorder ?? 1e9);
+  $("ratingRows").innerHTML = grades.map(g => row(g.grade, en ? g.desc_en : g.desc, meta.venues.filter(v => v.rating === g.grade).sort(byOrder),
+                                                  extra.filter(v => v.rating === g.grade).sort(byOrder))).join("")
+    + (unrated.length ? row("—", t("未评级"), unrated) : "");
+}
+
 // area cards: start folded, same pattern as the venue groups
 const openAreas = new Set();
 function setArea(card, open) {
@@ -248,13 +271,14 @@ function render(meta, stats) {
       g === GEN ? `<span class="hint" style="font-weight:400">${t("　不整本收录，只收标题或摘要命中电路、体系结构、SNN/神经形态等关键词的论文")}</span>` : ""}</td></tr>`);
     vs.forEach(v => {
       const tot = stats.venue_totals[v.short] || { n: 0, ok: 0 };
-      rows.push(`<tr data-g="${gi}"${open ? "" : " hidden"}${v.highlight ? ` class="hl" title="${t("重点关注")}"` : ""}><td class="l"><b>${esc(v.short)}</b>${kindOf(v) === "conference" ? ` <span class="kind">${t("会议_kind")}</span>` : ""}</td><td class="l">${esc(v.name)}<div class="full">${esc(vdesc(v))}</div></td><td class="l">${esc(v.publisher)}</td>
+      rows.push(`<tr data-g="${gi}"${open ? "" : " hidden"}><td class="l"><b>${esc(v.short)}</b>${kindOf(v) === "conference" ? ` <span class="kind">${t("会议_kind")}</span>` : ""}</td><td class="l">${esc(v.name)}<div class="full">${esc(vdesc(v))}</div></td><td class="l">${esc(v.publisher)}</td>
         <td class="mono">${tot.n}</td><td class="mono">${tot.n ? Math.round(tot.ok / tot.n * 100) : 0}%</td><td class="l">${spark(stats.venue_year[v.short] || {}, years)}</td>
         <td><a href="index.html?venue=${encodeURIComponent(v.short)}&${ALL}">${t("看论文")}</a></td></tr>`);
     });
   });
   $("venueRows").innerHTML = rows.join("");
   syncFoldAll();
+  renderRatings(meta, stats);
 
   const counts = stats.area_counts, maxA = Math.max(...Object.values(counts), 1);
   $("areaNote").textContent = t("领域按标题和摘要里的明确说法判断，部分刊会的论文直接归入对应领域（如 TCAD、ICCAD 归入 EDA），一篇论文可以属于多个领域。点领域名展开说明和例子。另有 {n} 篇没有归入任何领域，可以在论文列表的\"领域\"里选\"未归入领域\"查看。", { n: stats.no_area });
@@ -330,7 +354,7 @@ function renderConfs(meta, stats) {
   const groups = [...new Set(confs.map(v => v.group))];
   $("confTable").innerHTML = `<thead><tr><th class="l">${t("会议_col")}</th><th>${t("通常")}</th>${years.map(y => `<th>${y}</th>`).join("")}<th class="l">${t("下一步")}</th></tr></thead><tbody>`
     + groups.map(g => `<tr class="grp"><td colspan="${years.length + 3}">${esc(nm(g))}</td></tr>`
-      + confs.filter(v => v.group === g).map(v => `<tr${v.highlight ? ' class="hl"' : ""}><td class="l"><b title="${esc(v.name)}">${esc(v.short)}</b>${v.note ? ` <span class="kind" title="${esc(vnote(v))}">${t("说明")}</span>` : ""}</td>
+      + confs.filter(v => v.group === g).map(v => `<tr><td class="l"><b title="${esc(v.name)}">${esc(v.short)}</b>${v.note ? ` <span class="kind" title="${esc(vnote(v))}">${t("说明")}</span>` : ""}</td>
         <td class="mono">${v.month ? mon(v.month) : ""}</td>${years.map(y => cell(v, y)).join("")}<td class="l">${esc(next(v))}</td></tr>`).join("")).join("")
     + "</tbody>";
 }

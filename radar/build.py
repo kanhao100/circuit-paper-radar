@@ -60,6 +60,12 @@ def build(verify=False):
     venues = [dict(v, kind="journal") for v in vy["journals"]] + [dict(v, kind="conference") for v in vy.get("conferences", [])]
     if os.path.exists(os.path.join(util.CONFIG, "general.yaml")):     # keyword-filtered general journals: one group of their own
         venues += [dict(j, kind="journal", group=GENERAL_GROUP, general=True) for j in util.load_yaml("general.yaml")["journals"]]
+    # within each topic group, journals then conferences, each in this site's rating order (config/ratings.yaml), so the
+    # overview table, the list filter and the chart menu all follow the ratings; groups keep their venues.yaml order
+    if os.path.exists(os.path.join(util.CONFIG, "ratings.yaml")):
+        rpos = {s: i for i, s in enumerate(util.load_yaml("ratings.yaml").get("venues") or {})}
+        gpos = {g: i for i, g in enumerate(dict.fromkeys(v["group"] for v in venues))}
+        venues.sort(key=lambda v: (gpos[v["group"]], v["kind"] != "journal", rpos.get(v["short"], len(rpos))))
     os.makedirs(os.path.join(OUT, "detail"), exist_ok=True)
     index, details = [], {}
     listed = {v["short"] for v in venues}
@@ -151,12 +157,30 @@ def build(verify=False):
                      "pending": lg.get("pending_after") if runs else sum(1 for x in index if x["ab"] == "pending"),
                      "errors": lg["errors"][:5],
                      "tier_changes": [c for c in lg["tier_changes"] if c["doi"] in shown]})
+    # this site's venue ratings (config/ratings.yaml): grade and a one-line reason per venue, shown on the overview
+    rcfg = util.load_yaml("ratings.yaml") if os.path.exists(os.path.join(util.CONFIG, "ratings.yaml")) else {}
+    grades = rcfg.get("grades") or []
+    # rorder: position in ratings.yaml, the order venues are shown within a grade
+    rated = {s: {"rating": x["grade"], "rnote": x.get("note", ""), "rnote_en": x.get("note_en", ""), "rorder": i}
+             for i, (s, x) in enumerate((rcfg.get("venues") or {}).items())}
+    unrated = [v["short"] for v in venues if v["short"] not in rated]
+    if grades and unrated:
+        print(f"build: {len(unrated)} venues have no rating yet (config/ratings.yaml): {', '.join(unrated)}")
+    # rated venues this site does not collect (TIM, IEEE Access, MDPI, ...): shown for reference, marked as not collected
+    listed_shorts = {v["short"] for v in venues}
+    rating_extra = [dict(rated[s], short=s, name=x.get("name") or s) for s, x in (rcfg.get("venues") or {}).items()
+                    if s not in listed_shorts]
+    nameless = [x["short"] for x in rating_extra if not (rcfg["venues"][x["short"]] or {}).get("name")]
+    if nameless:
+        print(f"build: ratings for venues not on this site need a name (config/ratings.yaml): {', '.join(nameless)}")
     meta = {"generated": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), "total": len(index),
             "tiers": tiers, "tagnames": tagnames,
             "years": [{"y": y, "n": len(by_year[y])} for y in sorted(by_year, reverse=True)],
             "areas": [{"name": t["name"], "desc": t.get("desc", "")} for t in rules.tags if t["dim"] == "area"],
             "dims": rules.dimensions,
-            "venues": [{k: v.get(k, "") for k in ("short", "name", "group", "publisher", "desc", "kind", "highlight", "general", "month", "note")} for v in venues],
+            "venues": [dict({k: v.get(k, "") for k in ("short", "name", "group", "publisher", "desc", "kind", "general", "month", "note")},
+                            **rated.get(v["short"], {})) for v in venues],
+            "ratings": grades, "rating_extra": rating_extra,
             "runs": runs, "backfill_from": str(util.SETTINGS["backfill_from"]), "dblp": dblp_info, "procs": procs_info,
             "en": english_names(tagnames, tiers, rules, venues)}
     with open(os.path.join(OUT, "meta.json"), "w", encoding="utf-8", newline="\n") as fh:
