@@ -96,13 +96,16 @@ def build(verify=False):
     if os.path.isdir(os.path.join(OUT, "abs")) and not os.listdir(os.path.join(OUT, "abs")):
         os.rmdir(os.path.join(OUT, "abs"))
     # conference papers per edition year (the dblp year, i.e. the year the conference was held)
-    conf_year = {}
+    conf_year, conf_crossref = {}, {}
     for r in recs:
         if (r.get("dblp") or r.get("conf")) and r.get("year"):
             d = conf_year.setdefault(r["venue"], {})
             d[str(r["year"])] = d.get(str(r["year"]), 0) + 1
+            if r.get("conf") == "crossref":          # editions dblp lacks, filled by radar.procs
+                conf_crossref.setdefault(r["venue"], set()).add(str(r["year"]))
     state_path = os.path.join(util.DATA, "state.json")
-    dblp_info = (json.load(open(state_path, encoding="utf-8")).get("dblp") if os.path.exists(state_path) else None) or {}
+    state = json.load(open(state_path, encoding="utf-8")) if os.path.exists(state_path) else {}
+    dblp_info, procs_info = state.get("dblp") or {}, state.get("procs") or {}
     runs = []
     shown = {x["id"] for x in index}          # count only papers still on the site (venues can be removed later)
     for p in sorted(glob.glob(os.path.join(util.DATA, "runs", "*.json")), reverse=True):
@@ -120,11 +123,13 @@ def build(verify=False):
             "areas": [{"name": t["name"], "desc": t.get("desc", "")} for t in rules.tags if t["dim"] == "area"],
             "dims": rules.dimensions,
             "venues": [{k: v.get(k, "") for k in ("short", "name", "group", "publisher", "desc", "kind", "highlight", "general", "month", "note")} for v in venues],
-            "runs": runs, "backfill_from": str(util.SETTINGS["backfill_from"]), "dblp": dblp_info}
+            "runs": runs, "backfill_from": str(util.SETTINGS["backfill_from"]), "dblp": dblp_info, "procs": procs_info}
     with open(os.path.join(OUT, "meta.json"), "w", encoding="utf-8", newline="\n") as fh:
         json.dump(meta, fh, ensure_ascii=False, indent=1)
     with open(os.path.join(OUT, "stats.json"), "w", encoding="utf-8", newline="\n") as fh:
-        json.dump(stats(index, venues, conf_year), fh, ensure_ascii=False)
+        st = stats(index, venues, conf_year)
+        st["conf_crossref"] = {v: sorted(ys) for v, ys in conf_crossref.items()}
+        json.dump(st, fh, ensure_ascii=False)
     print(f"build: {len(index)} papers, {sum(1 for d in details.values() for x in d.values() if x.get('ab'))} abstracts in {len(details)} month files")
 
 

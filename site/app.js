@@ -71,7 +71,7 @@ function decode(e, y) {
 }
 function loadYear(y) {
   if (LOADED[y]) return Promise.resolve(LOADED[y]);
-  if (!YEARP[y]) YEARP[y] = fetch(`data/index/${y}.json`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  if (!YEARP[y]) YEARP[y] = fetch(`data/index/${y}.json`, {cache: "no-cache"}).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(rows => { rows.forEach(e => { decode(e, y); BYID[e.id] = e; }); LOADED[y] = rows; delete YEARP[y]; return rows; })
     .catch(e => { delete YEARP[y]; throw e; });
   return YEARP[y];
@@ -242,7 +242,7 @@ function refresh() { st.shown = PAGE; renderControls(); render(); }
 
 // ---------- detail shards (full authors, abstract, volume/issue/pages) ----------
 function loadDetail(m) {
-  if (!DETAIL[m]) DETAIL[m] = fetch(`data/detail/${m}.json`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  if (!DETAIL[m]) DETAIL[m] = fetch(`data/detail/${m}.json`, {cache: "no-cache"}).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
     .catch(e => { delete DETAIL[m]; throw e; });
   return DETAIL[m];
 }
@@ -437,7 +437,7 @@ function wire() {
   wireCollections();
 }
 
-fetch("data/meta.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+fetch("data/meta.json", {cache: "no-cache"}).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
   .then(async m => {
     META = m;
     META.venues.forEach(v => VENUE[v.short] = v);

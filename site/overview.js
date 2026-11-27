@@ -179,13 +179,16 @@ function renderConfs(meta, stats) {
   const today = meta.generated.slice(0, 10), Y = +today.slice(0, 4), M = +today.slice(5, 7);
   const years = []; for (let y = 2018; y <= Y; y++) years.push(y);
   const confs = meta.venues.filter(v => v.kind === "conference");
-  const d = meta.dblp || {};
+  const d = meta.dblp || {}, cr = stats.conf_crossref || {};
+  const nCr = Object.values(cr).reduce((s, ys) => s + ys.length, 0);
   $("confNote").textContent = `会议一年一届，论文目录来自 dblp`
     + (d.imported ? `（上次导入 ${d.imported}，用的是 ${d.dump_date} 的 dblp 全库文件）` : "")
+    + (nCr ? `；dblp 没收录的 ${nCr} 届从 Crossref 补${meta.procs && meta.procs.imported ? `（上次 ${meta.procs.imported}）` : ""}，表里数字带 * 的就是` : "")
     + `。dblp 一般在会后 1–3 个月收录。表里出现"待收录"，就是该更新了：下载新的 dblp 全库文件（dblp.org/xml/dblp.xml.gz），运行 python -m radar.dblp 文件路径，再推送，GitHub Actions 会自动补摘要。dblp 迟迟不收录的届次（比如 VLSI 2025–26、ESSERC），可以从 Crossref 按论文集名称补：把这一届加进 config/proceedings.yaml，运行 python -m radar.procs，再推送。`;
   const cell = (v, y) => {
     const n = ((stats.conf_year || {})[v.short] || {})[String(y)] || 0;
-    if (n) return `<td class="mono"><a href="index.html?venue=${encodeURIComponent(v.short)}&years=${y}">${n}</a></td>`;
+    const viaCr = (cr[v.short] || []).includes(String(y));
+    if (n) return `<td class="mono"${viaCr ? ' title="dblp 没收录这一届，论文目录来自 Crossref"' : ""}><a href="index.html?venue=${encodeURIComponent(v.short)}&years=${y}">${n}</a>${viaCr ? '<span class="cr">*</span>' : ""}</td>`;
     if (y < Y || (v.month && v.month + 2 < M)) {
       if (y === Y) return `<td><span class="cst due" title="按惯例 ${v.month} 月开会，现在应该开完了，但还没有这一届的论文目录">待收录</span></td>`;
       return `<td><span class="cst gap" title="dblp 和 Crossref 都没有这一届，或者这一年没开会">缺</span></td>`;
@@ -207,6 +210,6 @@ function renderConfs(meta, stats) {
     + "</tbody>";
 }
 
-Promise.all([fetch("data/meta.json").then(r => r.json()), fetch("data/stats.json").then(r => r.json())])
+Promise.all([fetch("data/meta.json", {cache: "no-cache"}).then(r => r.json()), fetch("data/stats.json", {cache: "no-cache"}).then(r => r.json())])
   .then(([m, s]) => render(m, s))
   .catch(e => { $("sub").textContent = `数据没有载入（${e.message}）。`; });
