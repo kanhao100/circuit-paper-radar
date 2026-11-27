@@ -180,7 +180,7 @@ def _feed(f, lang, name, papers, editions, site, today, cfg, by_doi, vmap, en, d
     for when, online, x in papers:
         r = by_doi.get(x["id"], {})
         ven = vmap.get(x["v"], {})
-        doi_url = f"https://doi.org/{x['id']}"
+        doi_url = x.get("url") or f"https://doi.org/{x['id']}"     # program-site entries have no DOI yet
         authors = r.get("authors") or x.get("au") or []
         shown = ", ".join(authors[:6]) + (" " + L["more"].format(n=len(authors)) if len(authors) > 6 else "")
         tags = x["tags"]

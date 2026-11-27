@@ -1,0 +1,85 @@
+# 会议日程网址库：在 dblp 收录之前，从会议自己的网站拿论文目录。
+# 每届一条，网址每年变，每年手动补一次。核对日期 2026-11-27。
+#
+# status:  pending   = 还没公布（expect 写预计时间和预计网址）
+#          ready     = 已公布，还没抓
+#          scraped   = 已抓进库（scraped: 日期）
+#          indexed   = dblp/Crossref 已收录，不用再抓
+# format:  epapers   = epapers2.org 会议系统：session_index.php → session_view.php?session_id=N（→ paper_details.php?paper_id=ID，可能有摘要）
+#          html      = 普通静态网页      pdf = PDF      easychair = EasyChair Smart Program 按天的页面
+#          researchr = conf.researchr.org 赛道页      app = JavaScript 会议 App，要在浏览器里找数据接口
+# fields:  t 标题  a 作者  f 单位  ab 摘要  id 论文/分会编号
+# verified: true = 打开页面确认有论文列表；false = 推测
+
+editions:
+  # ---------- 固态电路 ----------
+  - {venue: ISSCC, year: 2027, status: scraped, scraped: 2026-11-27, format: isscc_pdf, fields: [id, t, a, f], verified: true,
+     url: "https://submissions.mirasmart.com/ISSCC2027/PDF/ISSCC2027AdvanceProgram.pdf",
+     note: "预告日程 Advance Program，每年 11 月中下旬发布；网址规律 ISSCC{年}/PDF/ISSCC{年}AdvanceProgram.pdf"}
+  - {venue: VLSI, year: 2027, status: pending, expect: "2027-04~05 日程 PDF", url: "https://www.vlsisymposium.org/",
+     note: "2026 年的日程 PDF 已下线（404），所以出来就要尽快抓"}
+  - {venue: CICC, year: 2027, status: pending, format: app, expect: "2027-02~03",
+     url: "https://cicc2027.exordo.com/programme", verified: false,
+     note: "Ex Ordo 平台，页面靠 JavaScript；2026 届是 cicc2026.exordo.com/programme。1 月 12 日发录用通知"}
+  - {venue: ESSCIRC, year: 2026, status: scraped, scraped: 2026-11-27, format: epapers, fields: [id, t, a], verified: true,
+     url: "https://epapers2.org/esserc2026/ESR/session_index.php", note: "ESSERC 2026，46 个分会场；dblp 还没收录合并后的 ESSERC"}
+  - {venue: A-SSCC, year: 2026, status: scraped, scraped: 2026-11-27, format: epapers, fields: [id, t, a], verified: true,
+     url: "https://epapers2.org/asscc2026/ESR/session_index.php", note: "35 个分会场、150 篇；官网 a-sscc2026.org（a-sscc.org 打不开）"}
+
+  # ---------- 电路与系统 ----------
+  - {venue: BioCAS, year: 2026, status: scraped, scraped: 2026-11-27, format: epapers, fields: [id, t, a], verified: true,
+     url: "https://epapers2.org/biocas2026/ESR/session_index.php", note: "约 17 个分会场"}
+  - {venue: ISCAS, year: 2027, status: pending, format: epapers, expect: "2027-04~05",
+     url: "https://epapers2.org/iscas2027/ESR/session_index.php", verified: false,
+     note: "官网 2027.ieee-iscas.org；2026 届在 epapers2.org/iscas2026，并有日程 PDF 和 iscas.meeting666.com"}
+  - {venue: AICAS, year: 2027, status: pending, format: html, expect: "2027-08~09",
+     url: "https://2027.ieee-aicas.org/program/", verified: false, note: "2026 届是单页 HTML，带单位"}
+  - {venue: ICONS, year: 2027, status: pending, format: html, expect: "2027-07",
+     url: "https://iconsneuromorphic.cc/", verified: false, note: "2026 届在 /Schedule-2026/，单页，带单位，无编号"}
+  - {venue: FPL, year: 2027, status: pending, format: app, expect: "2027-07~08", verified: false,
+     url: "https://2027.fpl.org/", note: "2026 届是 Vue 会议 App，数据来自 evan.ugent.be/api/v1/，接口未确认"}
+  - {venue: FCCM, year: 2027, status: pending, format: html, expect: "2027-03 中下旬（3/14 录用通知）", verified: true,
+     url: "https://www.fccm.org/accepted-list-2027/", note: "页面已建、目前为空；日程 /fccm-27-program/，海报 /poster-list-2027/"}
+
+  # ---------- EDA ----------
+  - {venue: DAC, year: 2027, status: pending, format: app, expect: "2027-03~04 录用编号，05 日程",
+     url: "https://www.dac.com/2027/program", verified: false,
+     note: "2026 届：63dac.conference-program.com（JS）、日程 PDF、accepted-paper-ids（只有编号）"}
+  - {venue: ICCAD, year: 2026, status: scraped, scraped: 2026-11-27, format: iccad_pdf, fields: [t, a], verified: false,
+     url: "https://confcats-event-sessions.s3.us-east-1.amazonaws.com/iccad26/uploads/ICCAD_2026_Program_v19.pdf", note: "落地页 iccad.com/2026/full-program；PDF 里每篇是 编号: 标题 / 作者{n} / {n}单位"}
+  - {venue: DATE, year: 2027, status: pending, format: html, expect: "2027-01~02",
+     url: "https://date27.date-conference.com/programme", verified: false,
+     note: "录用编号已发（约 340 篇）。2026 届 date26.date-conference.com/programme 是单页，带单位和摘要，最好抓"}
+  - {venue: ASP-DAC, year: 2027, status: scraped, scraped: 2026-11-27, format: easychair, fields: [id, t, a, ab], verified: true,
+     url: "https://easychair.org/smart-program/ASP-DAC2027/2027-01-25.html",
+     note: "按天的页面 2027-01-25 ~ 01-28，带摘要；单位在作者页。录用 276 篇：aspdac.com/aspdac2027/author/accepted_list/"}
+
+  # ---------- 体系结构 ----------
+  - {venue: MICRO, year: 2026, status: scraped, scraped: 2026-11-27, format: micro_html, fields: [id, t, a, f], verified: true,
+     url: "https://microarch.org/micro59/program/", note: "约 200 篇，无摘要"}
+  - {venue: HPCA, year: 2027, status: pending, format: researchr, expect: "2026-12（11/6 已发录用通知）", verified: true,
+     url: "https://conf.researchr.org/track/hpca-2027/hpca-2027-main-conference",
+     note: "页面在，录用名单还没挂上，过几天再看"}
+  - {venue: ISCA, year: 2027, status: pending, format: html, expect: "2027-04~05",
+     url: "https://iscaconf.org/isca2027/program/", verified: false, note: "2026 届 iscaconf.org/isca2026/program/ 单页，带单位"}
+  - {venue: ASPLOS, year: 2027, status: pending, format: html, expect: "2027-02~03",
+     url: "https://www.asplos-conference.org/asplos2027/program/", verified: false, note: "多轮投稿，按轮的录用名单可能更早出现"}
+  - {venue: FPGA, year: 2027, status: pending, format: html, expect: "2026-12 中旬录用编号，2027-01 日程",
+     url: "https://www.isfpga.org/", verified: false, note: "12/8 发录用通知；2026 届 isfpga.org/past/fpga2026/program/"}
+
+# 已被 dblp/Crossref 收录的届次不用抓，留作明年找网址的参考
+reference_2026:
+  ISSCC: "https://submissions.mirasmart.com/ISSCC2026/PDF/ISSCC2026AdvanceProgram.pdf"
+  CICC: "https://cicc2026.exordo.com/programme"
+  ISCAS: "https://epapers2.org/iscas2026/ESR/session_index.php"
+  AICAS: "https://2026.ieee-aicas.org/program/"
+  ICONS: "https://iconsneuromorphic.cc/Schedule-2026/"
+  FPL: "https://2026.fpl.org/"
+  FCCM: "https://www.fccm.org/fccm-26-program/"
+  DAC: "https://63dac.conference-program.com/"
+  DATE: "https://date26.date-conference.com/programme"
+  ASP-DAC: "https://www.aspdac.com/aspdac2026/program/program-abstract.html"
+  ISCA: "https://iscaconf.org/isca2026/program/"
+  HPCA: "https://conf.researchr.org/track/hpca-2026/hpca-2026-main-conference"
+  ASPLOS: "https://www.asplos-conference.org/asplos2026/program/"
+  FPGA: "https://isfpga.org/past/fpga2026/program/"

@@ -301,9 +301,13 @@ function renderControls() {
 }
 
 // ---------- list ----------
+// papers from a conference program site have no DOI yet ("prog:..." ids): link to the program page instead
+const link = r => r.url || `https://doi.org/${r.id}`;
 function item(r) {
   const code = tcode(r.tier);
   const areas = (r.tags.area || []).map(a => `<span class="area">${esc(nm(a))}</span>`).join("") + (r.node || []).map(n => `<span class="node">${esc(n)}</span>`).join("")
+    + (r.url ? `<span class="badge prog" title="${t("从会议官网的日程/录用名单抓取，还没有 DOI；dblp 或出版社收录后自动换成正式条目")}">${t("日程预告")}</span>` : "")
+    + (r.ver || []).map(([doi, v, y]) => `<a class="badge ver" href="https://doi.org/${esc(doi)}" target="_blank" rel="noopener" title="${t("同一工作的另一个版本（会议版和期刊扩展版，按标题和作者匹配）")}">${t("另有 {v} {y} 版本", { v: esc(v), y: esc(y) })}</a>`).join("")
     + (EXPORTED.has(r.id) ? `<button class="badge" data-unexp="${esc(r.id)}" title="${t("点一下取消这篇的\"已导出\"标记")}">${t("已导出")} ×</button>` : "");
   const dims = DIMS.filter(([d]) => (r.tags[d] || []).length).map(([d, l]) => `<span class="dimtag">${t(l)} <b>${esc(r.tags[d].map(nm).join(t("、")))}</b></span>`).join("");
   const au = r.na > 3 ? t("{l} 等 {n} 人", { l: r.au.join(", "), n: r.na }) : r.au.join(", ");
@@ -311,6 +315,7 @@ function item(r) {
   let abs = "";
   if (r.ab === "ok") abs = `<details data-id="${esc(r.id)}" data-m="${esc(r.m)}"><summary>${t("摘要")}</summary><p>${t("载入中…")}</p></details>`;
   else if (r.ab === "pending") abs = `<span class="pending">${t("摘要待补（已试 {n} 次，之后每次更新会自动再试）", { n: r.tries })}</span>`;
+  else if (r.ab === "program") abs = `<span class="hint">${t("会议日程里没有摘要；dblp/出版社收录后自动换成正式条目并补摘要")}</span>`;
   else if (r.ab === "gave_up") abs = `<span class="hint">${t("一年内未取到摘要，标签只按标题判断")}</span>`;
   else if (r.ab === "closed") abs = `<span class="hint">${t("出版社没有开放这篇的摘要，标签只按标题判断。")}<a href="https://doi.org/${esc(r.id)}" target="_blank" rel="noopener">${t("到出版社页面看摘要")}</a></span>`;
   const v = VENUE[r.v] || {};
@@ -319,7 +324,7 @@ function item(r) {
     <button class="star" data-id="${esc(r.id)}" aria-pressed="${inCol}" title="${esc(t(inCol ? "从收藏夹「{c}」移除" : "加入收藏夹「{c}」", { c: colLabel(COLS.active) }))}">${inCol ? "★" : "☆"}</button>
     <span class="tier ${code}" title="${esc(r.tier)}">${esc(tierShort(r.tier))}</span>
     <div class="body">
-      <div class="t"><a href="https://doi.org/${esc(r.id)}" target="_blank" rel="noopener">${esc(r.t)}</a></div>
+      <div class="t"><a href="${esc(link(r))}" target="_blank" rel="noopener">${esc(r.t)}</a></div>
       ${areas ? `<div class="tags">${areas}</div>` : ""}${dims ? `<div class="tags">${dims}</div>` : ""}
       <div class="meta"><span class="venue${v.highlight ? " hl" : ""}" title="${esc(v.name || "")}${v.highlight ? t("（重点关注）") : ""}">${esc(r.v)}</span>${r.d ? `<span class="mono">${esc(t("上线 {d}", { d: r.d }))}</span>` : ""}<span>${esc(au)}</span>${r.vi ? `<span class="mono">${esc(r.vi)}</span>` : ""}${r.kw ? `<span class="kwtag" title="${t("综合期刊里按关键词筛进来的论文，后面是命中的关键词组")}">${esc(t("筛入：{k}", { k: r.kw.map(nm).join(t("、")) }))}</span>` : ""}</div>
       ${abs}
@@ -373,8 +378,8 @@ function risRecord(r, d, o) {
     add("VL", d.vol); add("IS", d.iss);
     if (d.pg) { const [sp, ep] = String(d.pg).split(/[-–]/); add("SP", sp); add("EP", ep); }
   }
-  add("DO", r.id);
-  add("UR", `https://doi.org/${r.id}`);
+  if (!r.url) add("DO", r.id);
+  add("UR", link(r));
   if (o.abs && d && d.ab) add("AB", d.ab);
   o.dims.forEach(([dim, prefix]) => (r.tags[dim] || []).forEach(x => add("KW", `${prefix}: ${nm(x)}`)));
   if (o.src) add("KW", o.src);
