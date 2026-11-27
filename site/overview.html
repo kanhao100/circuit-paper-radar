@@ -42,9 +42,21 @@
     <p class="hint" id="chartNote"></p>
   </section>
 
+  <section class="block" aria-labelledby="h-log" id="log">
+    <h2 id="h-log">更新日志</h2>
+    <p class="hint">每次抓取新论文、导入会议或补摘要记一行，最新的在上面。点一行看各期刊、会议的数字。标"重建"的几行是日志功能上线前的记录，按 git 提交历史补出。</p>
+    <div class="logbox"><table class="logt">
+      <thead><tr><th class="l">时间</th><th class="l">类型</th><th>新论文</th><th>补到摘要</th><th>仍缺摘要</th><th>错误</th></tr></thead>
+      <tbody id="logRows"></tbody>
+    </table></div>
+  </section>
+
   <section class="block" aria-labelledby="h-venues">
-    <h2 id="h-venues">收录的期刊和会议</h2>
-    <p class="hint">按方向分组，每组先期刊后会议。"每年分布"一列的小柱从左到右是 2018 年起各年的篇数；点"看论文"进入论文列表并只显示这本刊或这个会议。</p>
+    <div class="row" style="justify-content: space-between">
+      <h2 id="h-venues">收录的期刊和会议</h2>
+      <button type="button" class="link" id="venueAll" aria-controls="venueRows">全部展开</button>
+    </div>
+    <p class="hint">按方向分组，每组先期刊后会议；点组名展开或收起。"每年分布"一列的小柱从左到右是 2018 年起各年的篇数；点"看论文"进入论文列表并只显示这本刊或这个会议。</p>
     <div class="tablebox">
       <table>
         <thead><tr><th class="l">简称</th><th class="l">全称与说明</th><th class="l">出版社</th><th>论文</th><th>有摘要</th><th class="l">每年分布</th><th></th></tr></thead>
@@ -54,7 +66,10 @@
   </section>
 
   <section class="block" aria-labelledby="h-areas" id="areas">
-    <h2 id="h-areas">领域</h2>
+    <div class="row" style="justify-content: space-between">
+      <h2 id="h-areas">领域</h2>
+      <button type="button" class="link" id="areaAll" aria-controls="areaCards">全部展开</button>
+    </div>
     <p class="hint" id="areaNote"></p>
     <div class="areas" id="areaCards"></div>
   </section>

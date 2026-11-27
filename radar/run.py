@@ -182,6 +182,8 @@ def update(run_date, only=None):
     os.makedirs(RUNS, exist_ok=True)
     with open(os.path.join(RUNS, f"{run_date.isoformat()}.json"), "w", encoding="utf-8", newline="\n") as fh:
         json.dump(log, fh, ensure_ascii=False, indent=1)
+    util.log_event("weekly", store, new=log["new"], filled=log["filled"], removed=log["purged"], errors=log["errors"],
+                   note=f"{len(venues)} journals" + (f", only {','.join(sorted(only))}" if only else ""))
     print(f"update {run_date}: new {len(log['new'])}, metadata updates {log['updated']}, abstracts filled {len(log['filled'])} "
           f"(tried {tried}), still pending {log['pending_after']}, gave up {log['gave_up']}, tier changes {len(log['tier_changes'])}, "
           f"shards written {shards}, errors {len(log['errors'])}")
@@ -265,6 +267,8 @@ def history(run_date):
     os.makedirs(RUNS, exist_ok=True)
     with open(os.path.join(RUNS, f"{run_date.isoformat()}-history.json"), "w", encoding="utf-8", newline="\n") as fh:
         json.dump(log, fh, ensure_ascii=False, indent=1)
+    util.log_event("history", store, new=log["new"], filled=log["filled"], removed=log["purged"], errors=log["errors"],
+                   note=", ".join(log["history"]))
     print(f"history {run_date}: new {len(log['new'])}, abstracts filled {len(filled)} (tried {tried}), "
           f"still pending {log['pending_after']}, errors {len(log['errors'])}")
     for e in log["errors"]:
@@ -282,6 +286,8 @@ def fill_new(run_date):
     filled, gave_up, tried = openalex.fill_abstracts(store, run_date, log)
     store.save()
     pending = sum(1 for r in store.records() if r.get("abstract_status") == "pending")
+    if tried:
+        util.log_event("push", store, filled=filled, errors=log["errors"])
     print(f"abstracts for new papers: filled {len(filled)} (tried {tried}), still pending {pending}, errors {len(log['errors'])}")
     for e in log["errors"]:
         print("  error:", e)

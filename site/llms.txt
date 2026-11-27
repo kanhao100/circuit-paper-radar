@@ -25,6 +25,7 @@ Site root: the directory that contains this file (planned public address: https:
   - `ab` abstract status: `ok`, `pending`, `gave_up`, `closed` · `fs` date the paper first appeared here · `tries` abstract fetch attempts
 - `data/detail/<m>.json` (up to 2 MB each, typically 0.6 MB): object `DOI → {ab: abstract, au: all authors, vol, iss, pg}`. Fetch only the months you need.
 - `data/stats.json`: aggregates used by the overview page (`venue_year`, `venue_month`, `venue_totals`, `area_counts`, `tier_counts`, `conf_year` per conference edition, …).
+- `data/changelog.json`: the update log, newest first. Each entry: `time` (UTC), `kind` (`weekly`, `history`, `push`, `dblp`, `procs`, `general`, `abstracts`, `programs`, `versions`, `manual`), `new`, `filled` (abstracts), `pending` (papers still without an abstract afterwards), `removed`, `per_venue` (`venue → [new, filled]`), `errors`, `note`; `reconstructed: true` marks entries rebuilt from the git history.
 
 Tag names are Chinese; use `meta.en.names` for English (names without an entry are already English, e.g. `ECG`, `FPGA`).
 

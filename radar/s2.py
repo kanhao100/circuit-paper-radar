@@ -79,6 +79,7 @@ def main():
     log = {"errors": []}
     filled = fill(todo, store, log)
     store.save()
+    util.log_event("abstracts", store, filled=filled, errors=log["errors"], note="Semantic Scholar")
     left = sum(1 for r in store.records() if r.get("abstract_status") == "pending")
     print(f"Semantic Scholar: tried {len(todo)}, filled {len(filled)}, still pending {left}, errors {log['errors']}")
 

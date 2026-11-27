@@ -1,0 +1,60 @@
+{"n": 301, "areas": ["systems", "security"], "primary": "systems", "note": "DoS attack resilience in control; security borderline"}
+{"n": 302, "areas": ["power", "powerelec"], "primary": "power", "note": "EV wireless charging"}
+{"n": 303, "areas": ["systems", "aisw", "power", "powerelec"], "primary": "systems", "note": "control theory; DC-DC only as case study"}
+{"n": 304, "areas": ["biomed", "analog"], "primary": "biomed", "note": ""}
+{"n": 305, "areas": ["arch"], "primary": "arch", "note": "GPU power gating at architecture level"}
+{"n": 306, "areas": ["sensor", "analog"], "primary": "sensor", "note": ""}
+{"n": 307, "areas": ["snn", "aihw", "arch"], "primary": "snn", "note": ""}
+{"n": 308, "areas": ["wireline", "device"], "primary": "wireline", "note": "co-packaged optics integration platform"}
+{"n": 309, "areas": ["dataconv"], "primary": "dataconv", "note": ""}
+{"n": 310, "areas": ["comm", "arith"], "primary": "comm", "note": "image denoising filter hardware"}
+{"n": 311, "areas": ["systems"], "primary": "systems", "note": ""}
+{"n": 312, "areas": ["aihw", "rf", "biomed", "aisw"], "primary": "aihw", "note": "radar fall detection for elderly care"}
+{"n": 313, "areas": ["aihw", "aisw"], "primary": "aihw", "note": ""}
+{"n": 314, "areas": ["arch", "wireline"], "primary": "arch", "note": "FPGA Ethernet network tester; wireline borderline"}
+{"n": 315, "areas": ["imager", "sensor", "analog", "dataconv"], "primary": "imager", "note": "optical encoder built on CIS"}
+{"n": 316, "areas": ["biomed", "aihw", "aisw"], "primary": "biomed", "note": ""}
+{"n": 317, "areas": ["comm", "proc"], "primary": "comm", "note": "vision feature-descriptor FPGA hardware"}
+{"n": 318, "areas": ["arch", "aihw", "eda"], "primary": "arch", "note": "dataflow-graph methodology for edge CNN"}
+{"n": 319, "areas": ["proc"], "primary": "proc", "note": ""}
+{"n": 320, "areas": ["arch", "eda", "comm"], "primary": "arch", "note": "accelerator generator compiler for image processing"}
+{"n": 321, "areas": ["rf"], "primary": "rf", "note": ""}
+{"n": 322, "areas": ["cim", "comm", "analog"], "primary": "cim", "note": ""}
+{"n": 323, "areas": ["power", "biomed", "rf"], "primary": "power", "note": "WPT plus data telemetry for cochlear implant"}
+{"n": 324, "areas": ["arch"], "primary": "arch", "note": ""}
+{"n": 325, "areas": ["quantum", "arch"], "primary": "quantum", "note": ""}
+{"n": 326, "areas": ["wireline", "clock"], "primary": "wireline", "note": ""}
+{"n": 327, "areas": ["arch", "aisw", "eda", "proc"], "primary": "arch", "note": ""}
+{"n": 328, "areas": ["dataconv"], "primary": "dataconv", "note": ""}
+{"n": 329, "areas": ["security", "eda"], "primary": "security", "note": ""}
+{"n": 330, "areas": ["security", "arch", "proc"], "primary": "security", "note": ""}
+{"n": 331, "areas": ["power"], "primary": "power", "note": ""}
+{"n": 332, "areas": ["security", "arith"], "primary": "security", "note": ""}
+{"n": 333, "areas": ["aihw", "arith", "arch"], "primary": "aihw", "note": ""}
+{"n": 334, "areas": ["cim", "aihw", "emerging", "memory", "arith"], "primary": "cim", "note": ""}
+{"n": 335, "areas": ["snn", "aihw", "aisw"], "primary": "snn", "note": ""}
+{"n": 336, "areas": ["cim", "aihw", "memory", "dataconv", "arch"], "primary": "cim", "note": ""}
+{"n": 337, "areas": ["rf"], "primary": "rf", "note": ""}
+{"n": 338, "areas": ["cim", "snn", "emerging", "sensor", "aihw"], "primary": "cim", "note": "memristive in-sensor analog NN, not spiking"}
+{"n": 339, "areas": ["power", "proc", "clock"], "primary": "power", "note": ""}
+{"n": 340, "areas": ["power"], "primary": "power", "note": ""}
+{"n": 341, "areas": ["comm", "arith"], "primary": "comm", "note": ""}
+{"n": 342, "areas": ["power"], "primary": "power", "note": ""}
+{"n": 343, "areas": ["comm"], "primary": "comm", "note": "adaptive filtering algorithm"}
+{"n": 344, "areas": ["arch"], "primary": "arch", "note": ""}
+{"n": 345, "areas": ["eda", "device"], "primary": "eda", "note": ""}
+{"n": 346, "areas": ["memory", "arith", "emerging", "arch"], "primary": "memory", "note": ""}
+{"n": 347, "areas": ["aisw", "aihw"], "primary": "aisw", "note": "aihw only via Jetson speed test"}
+{"n": 348, "areas": ["eda", "arch"], "primary": "eda", "note": ""}
+{"n": 349, "areas": ["cim", "aihw", "memory", "arch"], "primary": "cim", "note": ""}
+{"n": 350, "areas": ["security", "proc"], "primary": "security", "note": ""}
+{"n": 351, "areas": ["dataconv", "analog", "sensor"], "primary": "dataconv", "note": ""}
+{"n": 352, "areas": ["cim", "aihw", "emerging", "device", "arch"], "primary": "cim", "note": ""}
+{"n": 353, "areas": ["analog", "dataconv"], "primary": "analog", "note": ""}
+{"n": 354, "areas": ["test"], "primary": "test", "note": ""}
+{"n": 355, "areas": ["aihw", "cim"], "primary": "aihw", "note": ""}
+{"n": 356, "areas": ["arch", "comm"], "primary": "arch", "note": "wireless network scheduling; fits no category well"}
+{"n": 357, "areas": ["emerging", "device"], "primary": "emerging", "note": ""}
+{"n": 358, "areas": ["eda", "device", "proc"], "primary": "eda", "note": ""}
+{"n": 359, "areas": ["memory", "arch", "power", "proc"], "primary": "memory", "note": "intermittent computing, energy harvesting context"}
+{"n": 360, "areas": ["memory", "emerging"], "primary": "memory", "note": ""}

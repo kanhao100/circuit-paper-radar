@@ -1,0 +1,80 @@
+{"n": 201, "ai_role": "none", "hw": "design", "ai_hw": false, "areas": ["rf"], "note": ""}
+{"n": 202, "ai_role": "none", "hw": "none", "ai_hw": false, "areas": ["systems"], "note": ""}
+{"n": 203, "ai_role": "none", "hw": "deploy", "ai_hw": false, "areas": ["arch"], "note": "activity-recognition middleware; ML use not stated in abstract"}
+{"n": 204, "ai_role": "method", "hw": "none", "ai_hw": false, "areas": ["aihw", "cim", "power"], "note": "layer retiming for existing ReRAM accelerators; no own hw"}
+{"n": 205, "ai_role": "none", "hw": "none", "ai_hw": false, "areas": ["biomed", "sensor"], "note": "review"}
+{"n": 206, "ai_role": "method", "hw": "none", "ai_hw": false, "areas": ["aihw", "arch"], "note": "GNN+RL scheduler for DNN accelerators; no own hw"}
+{"n": 207, "ai_role": "none", "hw": "design", "ai_hw": false, "areas": ["comm"], "note": "underwater optical camera communication transmitter; no exact area"}
+{"n": 208, "ai_role": "method", "hw": "design", "ai_hw": true, "areas": ["aihw", "proc"], "note": ""}
+{"n": 209, "ai_role": "method", "hw": "design", "ai_hw": true, "areas": ["snn", "emerging", "aihw"], "note": "memristor SNN for graph shortest path"}
+{"n": 210, "ai_role": "method", "hw": "design", "ai_hw": true, "areas": ["aihw", "proc"], "note": "mostly MCU deployment; proposes two ISA extension instructions"}
+{"n": 211, "ai_role": "method", "hw": "none", "ai_hw": false, "areas": ["snn", "aisw"], "note": "Loihi 2 fit argued, not deployed"}
+{"n": 212, "ai_role": "method", "hw": "none", "ai_hw": false, "areas": ["biomed", "aisw"], "note": "commercial wearables for data collection"}
+{"n": 213, "ai_role": "method", "hw": "none", "ai_hw": false, "areas": ["cim", "eda", "aihw"], "note": "DSE for HD-computing PIM; no own hw"}
+{"n": 214, "ai_role": "method", "hw": "design", "ai_hw": true, "areas": ["aihw", "memory"], "note": ""}
+{"n": 215, "ai_role": "method", "hw": "design", "ai_hw": true, "areas": ["aihw"], "note": ""}
+{"n": 216, "ai_role": "method", "hw": "design", "ai_hw": true, "areas": ["aihw", "cim", "arch"], "note": ""}
+{"n": 217, "ai_role": "method", "hw": "design", "ai_hw": true, "areas": ["aihw"], "note": "NMS post-processing accelerator, not NN layers"}
+{"n": 218, "ai_role": "method", "hw": "none", "ai_hw": false, "areas": ["aihw", "arch"], "note": "DNN parallelization on multicore; no own hw"}
+{"n": 219, "ai_role": "method", "hw": "design", "ai_hw": true, "areas": ["cim", "aihw"], "note": ""}
+{"n": 220, "ai_role": "method", "hw": "design", "ai_hw": true, "areas": ["cim", "aihw"], "note": ""}
+{"n": 221, "ai_role": "method", "hw": "deploy", "ai_hw": false, "areas": ["aisw", "biomed"], "note": ""}
+{"n": 222, "ai_role": "none", "hw": "design", "ai_hw": false, "areas": ["comm"], "note": ""}
+{"n": 223, "ai_role": "method", "hw": "design", "ai_hw": true, "areas": ["cim", "aihw", "memory"], "note": ""}
+{"n": 224, "ai_role": "method", "hw": "none", "ai_hw": false, "areas": ["cim", "aihw", "eda", "arch"], "note": "simulation and search framework; no own hw"}
+{"n": 225, "ai_role": "method", "hw": "none", "ai_hw": false, "areas": ["eda", "aisw"], "note": "multi-armed bandit counted as ML"}
+{"n": 226, "ai_role": "method", "hw": "design", "ai_hw": true, "areas": ["aihw"], "note": ""}
+{"n": 227, "ai_role": "none", "hw": "design", "ai_hw": false, "areas": ["dataconv"], "note": "calibration algorithm verified on board-level prototype"}
+{"n": 228, "ai_role": "method", "hw": "design", "ai_hw": true, "areas": ["aihw"], "note": "mostly algorithmic; runtime merging implies small hw support"}
+{"n": 229, "ai_role": "motivation", "hw": "design", "ai_hw": false, "areas": ["analog", "sensor"], "note": "analog feature extractor; classifier only downstream/evaluation"}
+{"n": 230, "ai_role": "none", "hw": "design", "ai_hw": false, "areas": ["dataconv"], "note": ""}
+{"n": 231, "ai_role": "none", "hw": "design", "ai_hw": false, "areas": ["dataconv"], "note": ""}
+{"n": 232, "ai_role": "method", "hw": "none", "ai_hw": false, "areas": ["snn", "aisw"], "note": "model targets hardware but none built"}
+{"n": 233, "ai_role": "none", "hw": "design", "ai_hw": false, "areas": ["power", "sensor"], "note": ""}
+{"n": 234, "ai_role": "method", "hw": "deploy", "ai_hw": false, "areas": ["aisw"], "note": ""}
+{"n": 235, "ai_role": "method", "hw": "design", "ai_hw": true, "areas": ["aihw", "cim", "arch"], "note": "in-storage near-data GNN accelerator"}
+{"n": 236, "ai_role": "method", "hw": "none", "ai_hw": false, "areas": ["aisw"], "note": ""}
+{"n": 237, "ai_role": "method", "hw": "design", "ai_hw": true, "areas": ["cim", "aihw", "memory", "arith"], "note": "FP CIM macro for AI edge"}
+{"n": 238, "ai_role": "method", "hw": "none", "ai_hw": false, "areas": ["security", "aisw"], "note": ""}
+{"n": 239, "ai_role": "method", "hw": "design", "ai_hw": true, "areas": ["aihw"], "note": ""}
+{"n": 240, "ai_role": "method", "hw": "deploy", "ai_hw": false, "areas": ["aisw"], "note": "arc-fault detection application on Jetson"}
+{"n": 241, "ai_role": "method", "hw": "deploy", "ai_hw": false, "areas": ["security", "aisw"], "note": "undervolting existing hardware; no hw changes"}
+{"n": 242, "ai_role": "method", "hw": "none", "ai_hw": false, "areas": ["aisw"], "note": "hardware-aware BNN training; no own hw"}
+{"n": 243, "ai_role": "motivation", "hw": "design", "ai_hw": false, "areas": ["cim", "emerging", "biomed", "comm"], "note": "DFT on memristors; nnU-Net only for evaluation"}
+{"n": 244, "ai_role": "method", "hw": "design", "ai_hw": true, "areas": ["cim", "aihw"], "note": ""}
+{"n": 245, "ai_role": "method", "hw": "none", "ai_hw": false, "areas": ["cim", "aihw", "arch"], "note": "compiler for memristor accelerators; no own hw"}
+{"n": 246, "ai_role": "method", "hw": "none", "ai_hw": false, "areas": ["eda", "security", "aisw"], "note": ""}
+{"n": 247, "ai_role": "method", "hw": "design", "ai_hw": true, "areas": ["aihw", "proc", "arch"], "note": ""}
+{"n": 248, "ai_role": "none", "hw": "none", "ai_hw": false, "areas": ["systems"], "note": "circuit theory with experimental validation"}
+{"n": 249, "ai_role": "method", "hw": "design", "ai_hw": true, "areas": ["aihw"], "note": ""}
+{"n": 250, "ai_role": "method", "hw": "design", "ai_hw": false, "areas": ["arith", "eda"], "note": "ML-synthesized approximate multiplier; hardware not for NN"}
+{"n": 251, "ai_role": "method", "hw": "none", "ai_hw": false, "areas": ["aisw", "biomed"], "note": ""}
+{"n": 252, "ai_role": "method", "hw": "design", "ai_hw": true, "areas": ["aihw", "eda"], "note": "generator producing synthesized FPGA CNN IP"}
+{"n": 253, "ai_role": "none", "hw": "none", "ai_hw": false, "areas": ["arch"], "note": "thermal-aware real-time scheduling"}
+{"n": 254, "ai_role": "method", "hw": "design", "ai_hw": true, "areas": ["cim", "emerging", "test", "aihw"], "note": "\"neuromorphic\" means MLP crossbars, not spiking"}
+{"n": 255, "ai_role": "method", "hw": "design", "ai_hw": true, "areas": ["cim", "aihw", "memory"], "note": ""}
+{"n": 256, "ai_role": "motivation", "hw": "none", "ai_hw": false, "areas": ["eda"], "note": "deep learning only mentioned as future extension"}
+{"n": 257, "ai_role": "method", "hw": "deploy", "ai_hw": false, "areas": ["cim", "aihw", "arch"], "note": "compiler validated on existing CIM chips; no own hw"}
+{"n": 258, "ai_role": "motivation", "hw": "design", "ai_hw": false, "areas": ["emerging"], "note": "photonic neural networks only as motivation"}
+{"n": 259, "ai_role": "method", "hw": "design", "ai_hw": true, "areas": ["aihw", "snn"], "note": ""}
+{"n": 260, "ai_role": "none", "hw": "design", "ai_hw": false, "areas": ["sensor", "dataconv", "analog"], "note": ""}
+{"n": 261, "ai_role": "none", "hw": "design", "ai_hw": false, "areas": ["power"], "note": ""}
+{"n": 262, "ai_role": "method", "hw": "design", "ai_hw": true, "areas": ["aihw"], "note": ""}
+{"n": 263, "ai_role": "none", "hw": "design", "ai_hw": false, "areas": ["rf", "clock"], "note": ""}
+{"n": 264, "ai_role": "none", "hw": "design", "ai_hw": false, "areas": ["arch"], "note": ""}
+{"n": 265, "ai_role": "none", "hw": "design", "ai_hw": false, "areas": ["imager", "sensor"], "note": "kernel-based tracking is signal processing, not ML"}
+{"n": 266, "ai_role": "none", "hw": "design", "ai_hw": false, "areas": ["rf"], "note": ""}
+{"n": 267, "ai_role": "none", "hw": "design", "ai_hw": false, "areas": ["rf", "dataconv"], "note": ""}
+{"n": 268, "ai_role": "none", "hw": "design", "ai_hw": false, "areas": ["security"], "note": ""}
+{"n": 269, "ai_role": "method", "hw": "deploy", "ai_hw": false, "areas": ["arch", "aihw"], "note": "DL workload characterization on GPUs; no own hw"}
+{"n": 270, "ai_role": "none", "hw": "design", "ai_hw": false, "areas": ["dataconv"], "note": ""}
+{"n": 271, "ai_role": "none", "hw": "none", "ai_hw": false, "areas": ["arch", "eda"], "note": ""}
+{"n": 272, "ai_role": "none", "hw": "design", "ai_hw": false, "areas": ["wireline", "analog"], "note": ""}
+{"n": 273, "ai_role": "method", "hw": "none", "ai_hw": false, "areas": ["cim", "emerging", "aihw"], "note": "review; \"neuromorphic\" here means analog VMM, not spiking"}
+{"n": 274, "ai_role": "none", "hw": "design", "ai_hw": false, "areas": ["eda", "arch"], "note": "HLS memory-banking methodology yielding concrete architecture"}
+{"n": 275, "ai_role": "method", "hw": "none", "ai_hw": false, "areas": ["eda", "aisw"], "note": ""}
+{"n": 276, "ai_role": "motivation", "hw": "none", "ai_hw": false, "areas": ["eda", "arith"], "note": "ML only listed as application domain"}
+{"n": 277, "ai_role": "method", "hw": "none", "ai_hw": false, "areas": ["aisw", "security"], "note": ""}
+{"n": 278, "ai_role": "method", "hw": "design", "ai_hw": true, "areas": ["imager", "aihw"], "note": "system prototype on FPGA boards with own NPU"}
+{"n": 279, "ai_role": "method", "hw": "deploy", "ai_hw": false, "areas": ["security", "aisw"], "note": "standard arbiter PUF on FPGA only for data collection"}
+{"n": 280, "ai_role": "method", "hw": "none", "ai_hw": false, "areas": ["aisw"], "note": ""}

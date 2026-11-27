@@ -46,22 +46,25 @@ tags:
       - 'convolutional (?:neural|layer|network)|depthwise|pointwise conv'
       - {re: 'transformers?\b', unless: '\b(?:lna|pa|vco|dco|oscillat\w*|mm-?wave|millimeter|ghz|balun|matching|coupled|coupling|isolat\w*|dc-dc|converter|amplifier|resonan\w*|inductor|antenna|transceiver|receiver|transmitter|wireless power|gate driver|rf|harmonic|impedance|winding|flyback|planar|core loss|transformer-based (?:matching|balun|feedback|coupl|resonat|tank|load)|transformer-coupled)\b'}
       - 'self-attention|multi-head attention|attention (?:mechanism|layer|head|module|accelerat\w*|comput\w*|kernel|block|score)|softmax'
-      - 'large language|language models?|\bllms?\b|generative pre-trained|foundation models?'
+      - 'large language|language models?|\bllms?\b|generative pre-trained|foundation models?|autoregressive (?:models?|generation|decoding)|multi-?modal (?:models?|llms?|ai|transformers?)'
       - 'diffusion models?|stable diffusion|text-to-image|generative (?:ai|model|adversarial)'
       - 'mixture[- ]of[- ]experts'
       - 'recommendation (?:model|system)|\bdlrm\b|embedding tables?'
       - {re: '\binference\b', unless: 'bayesian inference|type inference|statistical inference|causal inference|logical inference'}
       - 'edge ai|tinyml|on-device ai|\bai (?:accelerat\w*|chips?|processors?|models?|workloads?|inference|training|comput\w*|socs?|engines?)'
-      - 'keyword spotting|object detection|image classification|semantic segmentation|speech recognition'
+      - {re: 'super-resolution', unless: 'microscop\w*|optical|imaging system|fluorescen\w*'}
+      - 'keyword spotting|object detection|image classification|semantic segmentation|speech recognition|object tracking|pose estimation|depth estimation|image captioning|image (?:restoration|denoising|inpainting|generation)'
       - 'hyperdimensional|vector symbolic'
-      - 'reinforcement learning|federated learning|neural architecture search|knowledge distillation'
+      - 'reinforcement learning|federated learning|neural architecture search|knowledge distillation|adversarial (?:training|attacks?|examples?|robustness|perturbations?)'
       - 'backpropagation|gradient descent|(?:dnn|neural|model|network) training|equilibrium propagation'
       - '(?:activity|gesture|speech|image|object|face|pattern|sound|keyword|emotion|character|action) recogn\w*|multi-task learning|self-supervised|contrastive learning|learning-based|mamba|state[- ]space models?'
       - '(?:representation|feature|graph|continual|incremental|metric|multi-view|multimodal|ensemble|imitation|curriculum) learning|semi-supervised|unsupervised (?:learning|domain)|few-shot|meta-learning|knowledge graphs?|graph (?:networks?|embedding)|segment anything|neural operators?|large (?:vision|multimodal) models?|vision-language|prompt (?:learning|tuning)|hyperspectral|classifiers?\b'
       - 'quantiz(?:ed|ation)[- ](?:aware|neural|network|model|dnn|cnn|llm|weights?)|(?:weight|activation|llm|model|network|post-training) quantiz'
       - 'kv[- ]cache|speculative decoding|prefill|token'
     cs: &AI_CS
-      - '\bAI\b|\bViTs?\b|\bMoE\b|\bNPUs?\b|\bTPUs?\b|\bLLMs?\b|\bYOLO\w*|\bResNet\w*|\bMobileNet\w*|\bBERT\b|\bGPT\w*|\bLLaMA\b|\bU-?Net\b|\bGANs?\b'
+      - {re: '\bAI\b', title_only: true}
+      - '\bML\b(?!-(?:DSA|KEM))|\bAIoT\b|\bNNs?\b'
+      - '\bViTs?\b|\bMoE\b|\bNPUs?\b|\bTPUs?\b|\bLLMs?\b|\bYOLO\w*|\bResNet\w*|\bMobileNet\w*|\bBERT\b|\bGPT\w*|\bLLaMA\b|\bU-?Net\b|\bGANs?\b'
       - '\b[A-Z]{2,}[A-Za-z0-9]*-?Net\b|\bSAM\b'
 
   - id: x/ai_t                      # 同一套 AI 词，只看标题：判断"这篇论文是不是做 AI 硬件"用
@@ -73,18 +76,102 @@ tags:
   - id: x/aiacc                     # 摘要里明确说"为 AI 模型做的硬件"的说法
     name: AI 硬件明确说法
     ci:
-      - '(?:dnn|cnn|neural network|transformer|llm|deep learning|ai|machine learning|inference|gnn|recommendation) (?:accelerat\w*|processors?|chips?|engines?|hardware|macros?|socs?|asics?|inference engines?)'
-      - 'accelerat\w* (?:for|of) (?:\w+ ){0,2}(?:dnns?|cnns?|neural|transformers?|llms?|deep|ai|machine learning|gnns?|vision models?|language models?)'
+      - '(?:dnn|cnn|neural network|transformer|llm|deep learning|ai|machine learning|inference|gnn|recommendation) (?:accelerators?|processors?|chips?|engines?|hardware|macros?|socs?|asics?|inference engines?)'
+      - 'accelerators? (?:for|of) (?:\w+ ){0,2}(?:dnns?|cnns?|neural|transformers?|llms?|deep|ai|machine learning|gnns?|vision models?|language models?)'
       - 'neural (?:network )?(?:accelerators?|processors?|engines?|processing units?)|\bnpus?\b|ai chips?|edge ai (?:processors?|chips?|accelerators?|socs?)'
 
   - id: x/hwword
-    name: 硬件实现用词(标题)
+    name: AI 硬件用词(标题)
     title_only: true
     ci:
-      - 'accelerat\w*|processors?\b|processing (?:unit|element)s?|engines?\b|\bchips?\b|\basics?\b|fpgas?\b|hardware|architectures?\b|macros?\b|dataflow|systolic|silicon|\bcmos\b|circuits?\b|\bcores?\b|\bgpus?\b|microcontroller|risc-?v|in-memory|\d+(?:\.\d+)? ?-?nm\b|\bsocs?\b|co-design|codesign'
-      - 'implementation|\bvlsi\b|datapath|decoders?\b|\bnpus?\b|edge devices?'
+      - 'accelerators?\b|processors?\b|processing (?:units?|elements?|engines?|cores?)|engines?\b|\bchips?\b|\basics?\b|fpgas?\b|macros?\b|dataflow|systolic|silicon|\bcmos\b|microcontroller|risc-?v|in-memory|near-memory|\d+(?:\.\d+)? ?-?nm\b|\bsocs?\b|system-on-(?:a-)?chip|\bvlsi\b|datapath|\bnpus?\b|hardware (?:accelerat\w*|architectures?|implementation|design)|neuromorphic (?:chips?|hardware)'
+      - 'memristor\w*|memristive|\brram\b|\breram\b|phase-change|ferroelectric|\bfefets?\b|\bmtjs?\b|magnetic tunnel|spintronic\w*|domain-wall|crossbar|resistive (?:memory|switching|random)|synaptic (?:devices?|transistors?|arrays?)|photonic\w*|optical (?:neural|comput\w*|accelerat\w*)|optoelectronic|analog(?:ue)? (?:in-memory|comput\w*|hardware|resistive)'
+      - '\b\d+(?:\.\d+)? ?-? ?(?:[unpm] ?w|[unpm] ?j)\b|\b[tg]ops/w\b|/classification|/inference|multiply-accumulat\w*'
+      - {re: 'hardware\b|architectures?\b|implementation|co-?design|codesign|software/hardware', unless: 'neural architecture|architecture search|(?:neural|network|model|mlp|transformer|cnn|dnn|gnn|llm|vit) architectures?|hardware[- ](?:security|trojans?|aware|agnostic|description)|security|on (?:gpus?|cpus?)|software implementation|quantum'}
     cs:
-      - '\bNPU\b|\bTPU\b|\bPU\b|\bSoC\b|\bCIM\b|\bPIM\b'
+      - '\bNPU\b|\bTPU\b|\bSoC\b|\bCIM\b|\bPIM\b|\bPCM\b'
+
+  - id: x/ai_core                   # AI 是论文的方法：具体的模型用词（"AI""machine learning"单独出现常常只是动机）
+    name: AI 模型证据(具体)
+    ci:
+      - 'neural networks?|deep learning|deep neural'
+      - '\b(?:dnn|cnn|rnn|lstm|gru|gnn|mlp|bnn)s?\b|convolutional (?:neural|layer|network)'
+      - {re: 'transformers?\b', unless: '\b(?:lna|pa|vco|dco|oscillat\w*|mm-?wave|millimeter|ghz|balun|matching|coupled|coupling|isolat\w*|dc-dc|converter|amplifier|resonan\w*|inductor|antenna|transceiver|receiver|transmitter|wireless power|gate driver|rf|harmonic|impedance|winding|flyback|planar|core loss)\b'}
+      - 'self-attention|multi-head attention|attention (?:mechanism|layers?|heads?|accelerat\w*)|softmax|large language|language models?|\bllms?\b|diffusion models?|mixture[- ]of[- ]experts|recommendation models?|\bdlrm\b'
+      - '(?:dnn|cnn|neural|model|network|ai) (?:inference|training)|on-chip (?:training|learning)|keyword spotting|image classification|object detection|speech recognition|hyperdimensional'
+    cs:
+      - '\bViTs?\b|\bMoE\b|\bNPUs?\b|\bLLMs?\b|\bYOLO\w*|\bResNet\w*|\bMobileNet\w*|\bBERT\b|\bGPT\w*|\bLLaMA\b'
+
+  - id: x/engine_t                  # 标题说的是一个计算引擎（加速器、处理器、NPU、SoC、存算宏）
+    name: 计算引擎用词(标题)
+    title_only: true
+    ci:
+      - 'accelerat\w*|processors?\b|processing (?:units?|elements?|engines?|cores?)|engines?\b|\bnpus?\b|\btpus?\b|systolic|dataflow|co-?processors?|\bsocs?\b|system-on-(?:a-)?chip|macros?\b|comput\w*-in-memory|in-memory comput\w*|inference (?:chips?|systems?|hardware)|neural (?:chips?|hardware)'
+    cs:
+      - '\bSoCs?\b|\bNPUs?\b|\bCIM\b|\bPEs?\b'
+
+  - id: x/hwimpl                    # 论文本身做了硬件设计的证据（任一）。只在 MCU/GPU 上部署模型不算；提到 RTL/HLS 也不算（EDA 论文常把它当研究对象）
+    name: 硬件设计证据
+    any_of_tags: [hw/asic, hw/fpga, hw/cim, hw/mixed, hw/nchip, hw/photonic, eval/silicon, eval/fpga]
+
+  - id: x/hwbuilt                   # 更硬的实现证据：实测、FPGA、存算、混合信号、神经形态芯片、光计算
+    name: 硬件实现证据(强)
+    any_of_tags: [eval/silicon, eval/fpga, hw/fpga, hw/cim, hw/mixed, hw/nchip, hw/photonic, hw/asic]
+
+  - id: x/archsim                   # 体系结构论文的硬件设计证据（多在仿真里评估，没有流片）
+    name: 体系结构设计证据
+    ci:
+      - 'microarchitect\w*|cycle-accurate|\brtl\b|synthesi[sz]ed (?:in|using|with|to|on)|area overhead|hardware overhead|gem5|timeloop|accelergy|scale-?sim|processing elements?|on-chip (?:buffers?|sram|memory)|systolic arrays?|post-layout|gate-level|area and power'
+      - 'accelerators?\b|\bhardware\b|(?:chip|silicon|die|core) area|area[- ](?:overhead|efficien\w*|cost|reduction|savings?)|\bmm2\b'
+
+  - id: x/nndevice_t                # 标题里的神经网络器件：忆阻器、相变、光子、交叉阵列等
+    name: 神经网络器件(标题)
+    title_only: true
+    ci:
+      - 'memristor\w*|memristive|\brram\b|\breram\b|phase-change|ferroelectric|\bfefets?\b|\bmtjs?\b|spintronic\w*|domain-wall|crossbar|resistive (?:memory|switching|random)|synaptic (?:devices?|transistors?|arrays?)|photonic\w*|optical (?:neural|comput\w*|accelerat\w*)|optoelectronic'
+
+  - id: x/aiengine
+    name: 计算引擎或神经网络器件(标题)
+    requires_any: [x/engine_t, x/nndevice_t]
+
+  - id: x/hwevid
+    name: 硬件设计证据(含体系结构仿真)
+    requires_any: [x/hwimpl, x/archsim]
+
+  - id: x/aiimpl                    # AI 是方法 + 标题是计算引擎或神经网络器件 + 有硬件设计证据：为 AI 做的硬件
+    name: AI 硬件实现
+    requires: [x/ai_core, x/aiengine, x/hwevid]
+
+  - id: x/nndyn                     # "神经网络"其实是动力系统（混沌、同步、稳定性、时滞控制），TCAS 里很常见：既不是 AI 算法也不是 AI 硬件
+    name: 神经网络动力学(标题)
+    title_only: true
+    ci:
+      - 'chao\w*|attractors?|bifurcation\w*|synchroni[sz]\w*|stabili[sz]\w*|finite-time|fixed-time|prescribed-time|pinning|impulsive|lyapunov|passivity|dissipativ\w*|time-varying delays?|with delays|mixed delays|state estimation|multistabilit\w*|exponential stability|sampled-data control'
+
+  - id: x/circarea                  # 标题是某个电路领域（不论有没有 AI 词）
+    name: 电路领域(标题,不论 AI)
+    any_of_tags: [area/dataconv, area/analog, area/rf, area/wireline, area/clock, area/power, x/ai4design_t]
+
+  - id: x/ai4design_t               # 用 AI 做设计、建模、良率估计：属于设计自动化一类，不是 AI 硬件
+    name: AI 用于设计(标题)
+    title_only: true
+    ci:
+      - 'floorplan\w*|placement|routing|design optimi[sz]\w*|(?:design|sizing|layout) automation|automat\w* (?:the )?design|yield (?:estimation|analysis|prediction|optimi[sz]\w*)|uncertainty quantification|surrogate(?! (?:gradient|function|derivative))|(?:performance|behavio(?:u)?ral|macro) model(?:ing|ling)|design space exploration|design of .{0,60} via'
+
+  - id: x/hwarea                    # 标题已经是某个电路领域：这时论文里的 AI 是工具或评测对象（EDA 论文除外：那是用 AI 做设计自动化）
+    name: 电路领域(标题)
+    any_of_tags: [area/dataconv, area/analog, area/rf, area/wireline, area/clock, area/power, area/memory, area/arith]
+    excludes: [x/ai4eda_t, x/ai_t]   # 按标题判断是不是用 AI 做 EDA；不用 EDA 领域，那里含刊会先验（TCAD、ICCAD 全部论文）
+
+  - id: x/hwimpl_ne                 # 硬件设计证据，但用 AI 做 EDA 的论文里的工艺节点、FPGA、RTL 说的是实验对象，不算
+    name: 硬件设计证据(非 EDA)
+    requires: [x/hwimpl]
+    excludes: [x/ai4eda_t, x/ai4design_t]   # 按标题判断；EDA 领域含刊会先验，TCAD、ICCAD 里的 AI 硬件论文不能因此豁免（2026-11-27）
+
+  - id: x/aititle_built             # 标题点名了神经网络，论文又有实测、FPGA 等实现：芯片里跑的就是这个网络（EDA 论文除外）
+    name: AI 标题 + 硬件实现
+    requires: [x/ai_t, x/hwbuilt]
+    excludes: [x/ai4eda_t, area/test, area/security, x/circarea]
 
 # ───────────────────────────── 领域 area ─────────────────────────────
   - id: area/snn
@@ -112,8 +199,9 @@ tags:
     name: 存算一体/近存计算
     desc: '存内计算（SRAM/RRAM/eDRAM 等 CIM 宏）、近存计算、近传感器计算'
     ci:
-      - '(?:compute|computing|computation|processing)[- ]in[- ](?:memory|sram|dram|rram|mram|flash|cache)'
-      - 'in-memory (?:comput\w*|process\w*|accelerat\w*|search|logic|matrix|mac)'
+      - '(?:compute|computing|computation|processing)[- ]in[- ](?:\w+[- ]){0,2}(?:memory|sram|dram|rram|mram|flash|cache)'
+      - 'in-memory (?:\w+ ){0,2}(?:comput\w*|process\w*|accelerat\w*|search|logic|matrix|mac|bnns?|dnns?|cnns?|neural)'
+      - '(?:rram|reram|memristor|memristive|pcm|phase-change|fefet|resistive memory)[- ](?:based )?(?:neural|dnns?|cnns?|bnns?|accelerat\w*|comput\w*)|memristive (?:neural|crossbar)|resistive (?:random-access )?memory arrays?'
       - 'processing[- ]using[- ]memory|near-(?:memory|data) (?:comput\w*|process\w*|accelerat\w*)'
       - '(?:in|near)-sensor (?:comput\w*|process\w*|intelligen\w*)'
       - '(?:memristor|memristive|rram|reram|pcm|fefet) crossbar|crossbar(?:-based)? (?:arrays? )?(?:comput\w*|accelerat\w*|vmm|mvm|matrix)'
@@ -124,20 +212,84 @@ tags:
   - id: area/aihw
     dim: area
     name: AI 加速器
-    desc: '神经网络的加速器、处理器、NPU：DNN、CNN、Transformer、大模型，也包括 SNN 加速器（同时也算 SNN/神经形态）'
-    requires_any: [x/aihw_t, x/aiacc]   # 标题里同时有 AI 词和硬件词，或标题/摘要明确说是"AI 加速器/处理器"
+    desc: '为跑神经网络做的硬件：加速器、处理器、NPU、存算宏、忆阻器/光子神经网络、FPGA 实现，SNN/神经形态硬件也算（同时也算 SNN/神经形态）。也包括研究 AI 硬件平台、自己不做硬件的工作：在加速器、NPU、GPU、PIM 上的调度、编译、映射、设计空间搜索、仿真、负载分析、推理服务'
+    requires_any: [x/aihw_t, x/aiacc, x/aiimpl, x/aititle_built, x/aiacc_hw, x/snnhw, x/aisys]   # 或 AI 模型 + 标题是计算引擎 + 有硬件实现；或标题点名神经网络 + 有实测/FPGA 等实现； 标题里同时有 AI 词和硬件词，或标题/摘要明确说是"AI 加速器/处理器"
+    excludes: [x/nndyn]   # 混沌、同步、时滞稳定性里的"神经网络"是动力系统，不是 AI 硬件
     # 2026-11-27 起不再排除 SNN：SNN 加速器两个领域都算。方向档不受影响：这个领域属于 tiers 的 hw 组，SNN 论文先落到 B 档
 
+  - id: x/accel_t
+    name: 加速用词(标题)
+    title_only: true
+    ci:
+      - 'accelerat\w*'
+
+  - id: x/aiacc_v                   # 摘要里"DNN 加速""加速 LLM"这类说法：软件加速也这么说，要有硬件设计证据才算
+    name: AI 加速说法(动词)
+    ci:
+      - '(?:dnn|cnn|neural network|transformer|llm|deep learning|ai|machine learning|inference|gnn|recommendation) accelerat\w*|accelerat\w* (?:for|of) (?:\w+ ){0,2}(?:dnns?|cnns?|neural|transformers?|llms?|deep|ai|machine learning|gnns?|vision models?|language models?)'
+
+  - id: x/accel_hw
+    name: 加速 + 硬件设计证据
+    requires_any: [x/accel_t, x/aiacc_v]
+
+  - id: x/accel_hw2
+    name: 加速 + 硬件设计证据(成立)
+    requires: [x/accel_hw, x/hwevid]
+
+  - id: x/snnhw                     # SNN/神经形态 + 真实的硬件实现（流片、FPGA、存算、混合信号、光子、实测，或 SNN 加速器架构）
+    name: 神经形态硬件
+    requires: [area/snn]
+    requires_any: [hw/asic, hw/fpga, hw/cim, hw/mixed, hw/photonic, eval/silicon, eval/fpga, hw/snnacc]
+
+  - id: x/sysword                   # 系统工作：调度、编译、映射、设计空间搜索、仿真、负载分析、推理服务
+    name: 系统工作用词
+    ci:
+      - 'schedul\w*|compil\w*|code generation|autotun\w*|operator fusion|kernel (?:fusion|optimi[sz]ation|librar\w*)|mapping|mapped (?:onto|to)|design space exploration|\bdse\b|simulators?\b|simulation framework|workload characteri[sz]\w*|characteri[sz]ation|benchmark(?:ing|s)?\b|profil\w*|serving|runtime systems?|parallelism|partition\w*|offload\w*|memory management|resource (?:allocation|management)|load balanc\w*'
+      - 'retrospective|performance (?:analysis|characteri[sz]ation|model(?:ing|s)?)|\bkernels\b'
+
+  - id: x/plat                      # AI 硬件平台：加速器、NPU、TPU、GPU、PIM、FPGA、神经形态芯片
+    name: AI 硬件平台用词
+    ci:
+      - 'accelerators?\b|\bnpus?\b|\btpus?\b|\bgpus?\b|processing[- ]in[- ]memory|\bpim\b|\bfpgas?\b|systolic arrays?|dataflow (?:accelerators?|architectures?)|spatial (?:accelerators?|architectures?)|neuromorphic (?:chips?|hardware|processors?)|tensor cores?|edge tpus?|jetson|heterogeneous (?:socs?|platforms?|processors?|hardware|systems?)'
+      # the same platform word with the word before it: one mention of the platform is enough (it scores twice)
+      - '\b\w+[ -](?:accelerators?|npus?|tpus?|gpus?|pim|fpgas?)\b'
+
+  - id: x/modelside_t               # 标题是模型侧的工作（量化、剪枝、压缩、蒸馏、NAS、训练方法）：仍算 AI 算法
+    name: 模型侧工作(标题)
+    title_only: true
+    ci:
+      - 'quantiz\w*|prun\w*|compress\w*|distill\w*|neural architecture search|binariz\w*|sparsif\w*|low-rank|\blora\b|fine-tun\w*|training (?:methods?|algorithms?|framework)|early exit\w*|speculative'
+
+  - id: x/ai4eda_t                  # 用 AI 做的 EDA 任务（标题）：这类仍算 AI 算法/应用
+    name: AI 做 EDA(标题)
+    title_only: true
+    ci:
+      - 'floorplan\w*|placement|routing|routability|sizing|\bsizers?\b|layout|yield|surrogate(?! (?:gradient|function|derivative))|uncertainty quantification|litho\w*|\bopc\b|hotspot|timing (?:prediction|analysis|closure)|ir drop|congestion|netlists?|logic synthesis|verilog|\brtl\b|verification|analog (?:circuits?|ics?|design)\b|circuit (?:design|synthesis|optimi[sz]ation)'
+
+  - id: x/aisys                     # AI 模型 + 系统工作 + AI 硬件平台：研究 AI 硬件平台、自己不做硬件
+    name: AI 硬件平台上的系统工作
+    requires: [x/ai, x/sysword, x/plat]
+    excludes: [x/ai4eda_t, x/modelside_t]
+
+  - id: x/aiacc_hw
+    name: 摘要说 AI 加速 + 硬件设计证据
+    requires: [x/aiacc_v, x/hwevid]
+
+  - id: x/hwword2
+    name: AI 硬件用词(标题,含"加速")
+    requires_any: [x/hwword, x/accel_t]   # 召回优先：AI 标题里出现"加速"就算（软件加速的论文会同时进 AI 算法，可以重叠）
+
   - id: x/aihw_t
-    name: 标题里同时有 AI 词和硬件词
-    requires: [x/ai_t, x/hwword]
+    name: 标题里同时有 AI 词和硬件词（用 AI 做设计、布局的除外）
+    requires: [x/ai_t, x/hwword2]
+    excludes: [x/ai4design_t]
 
   - id: area/aisw
     dim: area
-    name: AI 算法/应用(未见硬件)
-    desc: '用了神经网络或机器学习，但标题和摘要里看不出硬件实现'
+    name: AI 算法/应用(无硬件设计)
+    desc: 'AI 模型本身的工作：新模型、训练、压缩/量化/剪枝算法、神经架构搜索，以及 AI 在其他领域的应用（含用 AI 做 EDA、安全）。论文本身没有设计硬件；只在现成的 GPU、MCU 上部署演示的也算这一类。研究 AI 硬件平台的系统工作（调度、编译、负载分析等）算 AI 加速器；电路论文里只把 AI 当工具用的不算'
     requires: [x/ai]
-    excludes: [area/aihw, area/snn, area/cim]
+    excludes: [x/hwimpl_ne, x/hwarea, x/nndyn]   # 和 AI 加速器、SNN、存算可以重叠（2026-11-27）
 
   - id: area/biomed
     dim: area
@@ -149,6 +301,7 @@ tags:
       - 'neural (?:interfaces?|recording|probes?|implants?|stimulat\w*|signal acquisition)|neuroprosthe\w*|brain-(?:computer|machine)'
       - 'biosens\w*|bio-?signals?|biopotential|physiological|electrophysiolog\w*|point-of-care|lab-on-(?:a-)?chip'
       - 'retina|cochlea\w*|hearing aids?|pacemaker|drug delivery|optogenetic'
+      - '(?:electrical|neural|nerve|transcranial|temporal interference|deep brain|electrotactile|spinal cord|vagus) stimulat\w*|neurostimulat\w*|stimulators?\b|fall detection|genom\w*|\bdna\b|sequencing|electrotactile'
       - {re: 'image-guided surgery|surgical (?:robots?|guid\w*|navigation)|skin lesions?|lung nodules?|tumou?rs?|cancer|retinal (?:oct|images?)|\boct images?|fall[- ]risk', title_only: true}
     any_of_tags: [signal/ecg, signal/eeg, signal/ecog, signal/neural, signal/emg, signal/ppg, signal/pcg, signal/bcg,
                   signal/bioz, signal/biochem, signal/gas, signal/imaging, signal/resp,
@@ -159,204 +312,229 @@ tags:
     dim: area
     name: 传感器与读出接口
     desc: '传感器读出电路、MEMS、温度/电容/电流等传感接口'
-    title_only: true
     ci:
-      - {re: '\bsensors?\b', unless: '(?:image|vision|cmos image) sensors?'}
-      - '(?:capacitive|resistive|current|voltage|temperature|thermal|pressure|strain|magnetic|touch|humidity|gas|chemical|inductive|bio) ?-?(?:sensing|sensors?)'
-      - 'readout (?:circuits?|ics?|interfaces?|front-?ends?|integrated|arrays?)|capacitance-to-digital|\broics?\b|nanopore'
-      - 'gyroscope|accelerometer|\bmems\b|hall[- ]effect|touch (?:screen|panel|controller)|fingerprint'
+      - '(?:temperature|capacitive|pressure|strain|humidity|gas|magnetic|touch|current|chemical|inductive|thermal)[- ]sens(?:or|ors|ing)'
+      - 'sensor (?:readout|interfaces?|front-?ends?|nodes?)|readout (?:circuits?|ics?|interfaces?|front-?ends?|channels?)'
+      - '\bmems\b|gyroscopes?|accelerometers?|temperature-to-digital|capacitance-to-digital|resistance-to-digital|hall sensors?'
+      - 'tactile|particle detectors?|neurochemical|optical encoders?|photodetectors?|electrochemical (?:sensors?|sensing)|biosensors?|sensor arrays?|sensing (?:front-?ends?|interfaces?|circuits?)'
+      - {re: '\bsensors?\b', unless: '(?:image|vision|cmos image) sensors?', title_only: true}
+      - {re: '(?:capacitive|resistive|current|voltage|temperature|thermal|pressure|strain|magnetic|touch|humidity|gas|chemical|inductive|bio) ?-?(?:sensing|sensors?)', title_only: true}
+      - {re: 'readout (?:circuits?|ics?|interfaces?|front-?ends?|integrated|arrays?)|capacitance-to-digital|\broics?\b|nanopore', title_only: true}
+      - {re: 'gyroscope|accelerometer|\bmems\b|hall[- ]effect|touch (?:screen|panel|controller)|fingerprint', title_only: true}
     cs:
-      - '\bCDC\b'
+      - {re: '\bCDC\b', title_only: true}
 
   - id: area/imager
     dim: area
     name: 图像/视觉传感器
     desc: 'CMOS 图像传感器、SPAD、激光雷达、事件相机'
-    title_only: true
     ci:
-      - 'image sensors?|imagers?\b|\bspads?\b|single-photon|lidar|time-of-flight|infrared (?:sensor|imag\w*|detector)|vis-nir'
-      - {re: 'pixels?\b', unless: 'display|micro-?leds?|oled|backplane|\bppi\b|panel|source[- ]driver'}
-      - 'dynamic vision sensors?|event cameras?|event-based (?:vision|cameras?|sensors?)|retinomorphic|x-ray detector|photon-counting'
+      - 'image sensors?|cmos image|pixel arrays?|\bspads?\b|single-photon|lidar|time-of-flight|event (?:cameras?|-based vision)|dynamic vision sensors?|x-ray detectors?|infrared (?:imag\w*|detectors?|focal)'
+      - {re: 'image sensors?|imagers?\b|\bspads?\b|single-photon|lidar|time-of-flight|infrared (?:sensor|imag\w*|detector)|vis-nir', title_only: true}
+      - {re: 'pixels?\b', unless: 'display|micro-?leds?|oled|backplane|\bppi\b|panel|source[- ]driver', title_only: true}
+      - {re: 'dynamic vision sensors?|event cameras?|event-based (?:vision|cameras?|sensors?)|retinomorphic|x-ray detector|photon-counting', title_only: true}
     cs:
-      - '\bCIS\b|\bToF\b|\bEVS\b'
-      - {re: '\bDVS\b', unless: 'dvfs|voltage scaling|voltage and frequency'}
+      - {re: '\bCIS\b|\bToF\b|\bEVS\b', title_only: true}
+      - {re: '\bDVS\b', unless: 'dvfs|voltage scaling|voltage and frequency', title_only: true}
 
   - id: area/dataconv
     dim: area
     name: 数据转换器(ADC/DAC/TDC)
     desc: 'ADC、DAC、TDC 等数据转换器'
-    title_only: true
     ci:
-      - '\badcs?\b|analog-to-digital|digital-to-analog|\btdcs?\b|time-to-digital'
-      - 'successive[- ]approximation|delta-sigma|sigma-delta|noise[- ]shaping|pipelined[- ](?:adc|sar)|flash adc|time-interleaved|incremental (?:adc|converter)'
-      - 'quantizers?\b|\benob\b|\bsndr\b'
+      - '\badcs?\b|analog-to-digital|digital-to-analog|\btdcs?\b|time-to-digital|delta-sigma|sigma-delta|successive[- ]approximation|\bsar\b|noise[- ]shaping|\bsndr\b|\benob\b|quantizers?\b|sampling rate|\bdsms?\b'
+      - {re: '\badcs?\b|analog-to-digital|digital-to-analog|\btdcs?\b|time-to-digital', title_only: true}
+      - {re: 'successive[- ]approximation|delta-sigma|sigma-delta|noise[- ]shaping|pipelined[- ](?:adc|sar)|flash adc|time-interleaved|incremental (?:adc|converter)', title_only: true}
+      - {re: 'quantizers?\b|\benob\b|\bsndr\b', title_only: true}
     cs:
-      - '\bDACs?\b|\bSAR\b'
+      - {re: '\bDACs?\b|\bSAR\b', title_only: true}
 
   - id: area/analog
     dim: area
     name: 模拟电路
+    any_of_tags: [area/dataconv]       # 数据转换器也算模拟电路这一大类
     desc: '放大器、基准源、比较器、模拟滤波器'
-    title_only: true
     ci:
-      - {re: 'amplifiers?\b', unless: '(?:power|low-noise|rf|distributed|doherty|class-[a-z]+|sense) amplifiers?'}
-      - 'op-?amps?\b|operational (?:trans)?conductance|bandgap|voltage references?|current references?|comparators?\b|digota|digital ota|strong-?arm|dynamic latch'
-      - 'chopper|instrumentation amplifier|transimpedance|sample-and-hold|track-and-hold|switched-capacitor (?:amplifiers?|filters?|integrators?|circuits?)'
-      - 'analog filters?|active filters?|gm-c|biquad|anti-alias\w*|(?:low|high|band)-pass filters?|analog front-?ends?'
+      - 'operational (?:trans)?conductance amplifiers?|\bop-?amps?\b|bandgap|voltage references?|current references?|comparators?\b|transimpedance|instrumentation amplifiers?|chopp(?:er|ing)'
+      - 'analog front-?ends?|switched-capacitor (?:amplifiers?|filters?|integrators?)|\bgm-c\b|biquad|active filters?|programmable gain amplifiers?|\bpga\b|sample-and-hold|track-and-hold|offset (?:cancellation|calibration)|low-noise (?:readout|front)'
+      - {re: 'amplifiers?\b', unless: '(?:power|low-noise|rf|distributed|doherty|class-[a-z]+|sense) amplifiers?', title_only: true}
+      - {re: 'op-?amps?\b|operational (?:trans)?conductance|bandgap|voltage references?|current references?|comparators?\b|digota|digital ota|strong-?arm|dynamic latch', title_only: true}
+      - {re: 'chopper|instrumentation amplifier|transimpedance|sample-and-hold|track-and-hold|switched-capacitor (?:amplifiers?|filters?|integrators?|circuits?)', title_only: true}
+      - {re: 'analog filters?|active filters?|gm-c|biquad|anti-alias\w*|(?:low|high|band)-pass filters?|analog front-?ends?', title_only: true}
     cs:
-      - '\bOTA\b|\bTIA\b|\bAFE\b'
+      - {re: '\bOTA\b|\bTIA\b|\bAFE\b', title_only: true}
 
   - id: area/rf
     dim: area
     name: 射频/毫米波/无线
     desc: '射频、毫米波、太赫兹、无线收发与雷达'
-    title_only: true
     ci:
-      - 'radio|low-noise amplifiers?|\blnas?\b|power amplifiers?|mixers?\b|doherty|balun|n-path'
-      - {re: 'transceivers?|receivers?\b|transmitters?\b', unless: 'gb/s|serdes|wireline|optical|\bpam-?\d|\bnrz\b|ethernet|die-to-die'}
-      - 'mm-?wave|millimeter[- ]wave|\bthz\b|terahertz|phased[- ]array|beamform\w*|antennas?\b|steerable arrays?|\beirp\b|phase shifters?|switch matrix|single-sideband|time-modulat\w*'
-      - '\b[a-z]{1,2}-band\b|frequency (?:doubler|tripler|quadrupler|octupler)s?|(?:doubler|tripler|octupler)s?\b|gilbert[- ]cell'
-      - '\b5g\b|\b6g\b|wi-?fi|bluetooth|\bble\b|\buwb\b|ultra-wideband|backscatter|radar|fmcw|\bnb-iot\b|\bgnss\b|rfid|\bnfc\b'
-      - 'wireless (?:power|links?|transceivers?|communication|sensors?|telemetry|data)|wake-up receiver'
+      - 'low-noise amplifiers?|power amplifiers?|\blnas?\b|mixers?\b|mm-?wave|millimeter[- ]wave|\bthz\b|terahertz|phased[- ]arrays?|beamform\w*|radar|\b5g\b|\b6g\b|wi-?fi|bluetooth|\bble\b|ultra-wideband|\buwb\b'
+      - 'antennas?\b|rf front-?ends?|wireless (?:transceivers?|receivers?|transmitters?|links?|communication)|\bdbm\b|noise figure|\beirp\b|backscatter|baluns?\b|n-path|duplexers?|diplexers?|bandpass filters?|\bsp\d+t\b|\bspdt\b|rf switch\w*'
+      - {re: 'radio|low-noise amplifiers?|\blnas?\b|power amplifiers?|mixers?\b|doherty|balun|n-path', title_only: true}
+      - {re: 'transceivers?|receivers?\b|transmitters?\b', unless: 'gb/s|serdes|wireline|optical|\bpam-?\d|\bnrz\b|ethernet|die-to-die', title_only: true}
+      - {re: 'mm-?wave|millimeter[- ]wave|\bthz\b|terahertz|phased[- ]array|beamform\w*|antennas?\b|steerable arrays?|\beirp\b|phase shifters?|switch matrix|single-sideband|time-modulat\w*', title_only: true}
+      - {re: '\b[a-z]{1,2}-band\b|frequency (?:doubler|tripler|quadrupler|octupler)s?|(?:doubler|tripler|octupler)s?\b|gilbert[- ]cell', title_only: true}
+      - {re: '\b5g\b|\b6g\b|wi-?fi|bluetooth|\bble\b|\buwb\b|ultra-wideband|backscatter|radar|fmcw|\bnb-iot\b|\bgnss\b|rfid|\bnfc\b', title_only: true}
+      - {re: 'wireless (?:power|links?|transceivers?|communication|sensors?|telemetry|data)|wake-up receiver', title_only: true}
     cs:
-      - '\bRF\b|\bPAs?\b'
+      - {re: '\bRF\b|\bPAs?\b', title_only: true}
 
   - id: area/wireline
     dim: area
     name: 有线/光互连
     desc: 'SerDes、高速有线收发、光互连、芯粒互连'
-    title_only: true
     ci:
-      - 'serdes|wireline|\bpam-?\d\b|\bnrz\b|clock and data recovery|\bcdrs?\b|\bdfe\b|\bctle\b|\bffe\b|equaliz(?:er|ers|ation)'
-      - {re: '\b\d+(?:\.\d+)? ?-?gb/s\b', only_if: 'receivers?\b|transmitters?\b|transceivers?\b|serdes|wireline|\bpam-?\d|\bnrz\b|\bcdr\b|equaliz|\blinks?\b|i/o\b|interfaces?\b|/pin\b|/wire\b|drivers?\b|optical'}
-      - {re: 'receivers?\b|transmitters?\b|transceivers?\b|drivers?\b', only_if: 'gb/s|serdes|wireline|\bpam-?\d|\bnrz\b|\bcdr\b|equaliz|optical (?:links?|interconnect)|die-to-die|dram interface|memory interface|/pin\b|/wire\b|baud'}
-      - 'optical (?:links?|transceivers?|receivers?|transmitters?|interconnects?|i/o)|die-to-die|ucie|(?:short|long)-reach|microring modulator'
-      - 'chiplet (?:interfaces?|interconnects?|links?)|(?:lp)?ddr\d? (?:interfaces?|phy)|\bgddr\d?'
+      - 'serdes|wireline|\bpam-?\d\b|\bnrz\b|clock and data recovery|\bcdrs?\b|equaliz(?:er|ers|ation)|\bdfe\b|\bctle\b|\bffe\b|optical (?:links?|transceivers?|interconnects?|i/o)|die-to-die|chiplet (?:interfaces?|interconnects?|links?)|\bgb/s/pin\b|vcsel|laser drivers?|modulator drivers?|\bber\b'
+      - 'co-packaged|optical (?:communication|interposers?|engines?)|ethernet|photonic integrat\w*|silicon photonics? (?:transceivers?|links?)|transimpedance amplifiers? for optical'
+      - {re: 'serdes|wireline|\bpam-?\d\b|\bnrz\b|clock and data recovery|timing recovery|\bcdrs?\b|\bdfe\b|\bctle\b|\bffe\b|equaliz(?:er|ers|ation)', title_only: true}
+      - {re: '\b\d+(?:\.\d+)? ?-?gb/s\b', only_if: 'receivers?\b|transmitters?\b|transceivers?\b|serdes|wireline|\bpam-?\d|\bnrz\b|\bcdr\b|equaliz|\blinks?\b|i/o\b|interfaces?\b|/pin\b|/wire\b|drivers?\b|optical', title_only: true}
+      - {re: 'receivers?\b|transmitters?\b|transceivers?\b|drivers?\b', only_if: 'gb/s|serdes|wireline|\bpam-?\d|\bnrz\b|\bcdr\b|equaliz|optical (?:links?|interconnect)|die-to-die|dram interface|memory interface|/pin\b|/wire\b|baud', title_only: true}
+      - {re: 'optical (?:links?|transceivers?|receivers?|transmitters?|interconnects?|i/o)|die-to-die|ucie|(?:short|long)-reach|microring modulator', title_only: true}
+      - {re: 'chiplet (?:interfaces?|interconnects?|links?)|(?:lp)?ddr\d? (?:interfaces?|phy)|\bgddr\d?', title_only: true}
 
   - id: area/clock
     dim: area
     name: 时钟/频率综合
     desc: 'PLL、DLL、振荡器、时钟生成与相位插值'
-    title_only: true
     ci:
-      - '\bplls?\b|phase-locked|\bdlls?\b|delay-locked|fractional-n|frequency synthesi\w*|frequency multipliers?|frequency dividers?|injection-locked'
-      - {re: 'oscillat(?:or|ors)\b', unless: 'oscillatory neural|coupled[- ]oscillator (?:networks?|comput\w*|ising)|ising|oscillator-based comput\w*|oscillator neural'}
-      - '\bvcos?\b|\bdcos?\b|clock (?:generat\w*|distribut\w*|multipl\w*|buffers?|synthesi\w*)|jitter|phase noise|crystal oscillat\w*|digital-to-time|\bdtcs?\b|phase interpolators?|phase rotators?|duty-cycle (?:control|correct\w*)|\bfll\b'
+      - '\bplls?\b|phase-locked loops?|\bdlls?\b|delay-locked|frequency synthesi\w*|oscillators?\b|\bvcos?\b|\bdcos?\b|jitter|phase noise|clock (?:generat\w*|distribution|multipl\w*)|fractional-n|reference spur'
+      - {re: '\bplls?\b|phase-locked|\bdlls?\b|delay-locked|fractional-n|frequency synthesi\w*|frequency multipliers?|frequency dividers?|injection-locked', title_only: true}
+      - {re: 'oscillat(?:or|ors)\b', unless: 'oscillatory neural|coupled[- ]oscillator (?:networks?|comput\w*|ising)|ising|oscillator-based comput\w*|oscillator neural', title_only: true}
+      - {re: '\bvcos?\b|\bdcos?\b|clock (?:generat\w*|distribut\w*|multipl\w*|buffers?|synthesi\w*)|jitter|phase noise|crystal oscillat\w*|digital-to-time|\bdtcs?\b|phase interpolators?|phase rotators?|duty-cycle (?:control|correct\w*)|\bfll\b', title_only: true}
 
   - id: area/power
     dim: area
     name: 电源管理/能量采集
     desc: 'DC-DC、LDO、电源管理、能量采集、无线供电'
-    title_only: true
     ci:
-      - 'dc-dc|dc/dc|ac-dc|\bldos?\b|low-dropout|buck|boost (?:convert\w*|regulat\w*)|voltage regulat\w*|\bpmic\b|charge pumps?'
-      - 'power (?:management|delivery|converters?|conversion|stage|modules?|supply modulat\w*)|switched-capacitor (?:converters?|dc|power|regulat\w*)|hybrid (?:dc-dc )?converters?'
-      - {re: 'converters?\b', unless: '(?:analog-to-digital|digital-to-analog|data|time-to-digital|capacitance-to-digital|frequency-to-digital|current-to-digital|voltage-to-time|to-digital|a/d|d/a) converters?|\badcs?\b|\bdacs?\b'}
-      - 'energy harvest\w*|harvesters?|thermoelectric|photovoltaic|solar|piezoelectric (?:harvest\w*|energy)|rectifiers?|wireless power|inductive power|gate[- ]drivers?|battery (?:charg\w*|management)|step-(?:up|down)|power transfer'
+      - 'dc-dc|\bldos?\b|low-dropout|\bbuck\b|buck-boost|boost converters?|voltage regulat\w*|power management|power converters?|switched-capacitor (?:converters?|dc-dc|regulators?)|energy harvest\w*|harvest(?:er|ers|ing)\b'
+      - 'wireless power|power transfer|gate drivers?|battery (?:charg\w*|management)|charge pumps?|power efficiency|peak efficiency|load (?:range|current|transient)|inductor current|\bpmics?\b'
+      - {re: 'dc-dc|dc/dc|ac-dc|\bldos?\b|low-dropout|buck(?!et|ling)|boost (?:convert\w*|regulat\w*)|voltage regulat\w*|\bpmic\b|charge pumps?', title_only: true}
+      - {re: 'power (?:management|delivery|converters?|conversion|stage|modules?|supply modulat\w*)|switched-capacitor (?:converters?|dc|power|regulat\w*)|hybrid (?:dc-dc )?converters?', title_only: true}
+      - {re: 'converters?\b', unless: '(?:analog-to-digital|digital-to-analog|data|time-to-digital|capacitance-to-digital|frequency-to-digital|current-to-digital|voltage-to-time|to-digital|a/d|d/a) converters?|\badcs?\b|\bdacs?\b', title_only: true}
+      - {re: 'energy harvest\w*|harvesters?|thermoelectric|photovoltaic|solar|piezoelectric (?:harvest\w*|energy)|rectifiers?|wireless power|inductive power|gate[- ]drivers?|battery (?:charg\w*|management)|step-(?:up|down)|power transfer', title_only: true}
     cs:
-      - '\bGaN\b|\bSiC\b|\bTEG\b'
+      - {re: '\bGaN\b|\bSiC\b|\bTEG\b', title_only: true}
 
   - id: area/memory
     dim: area
     name: 存储器电路
     desc: 'SRAM、DRAM、Flash 与新型非易失存储器电路'
-    title_only: true
     ci:
-      - '\bsrams?\b|\bdrams?\b|\bhbm\d?\b|\bnand\b|nor flash|flash memor\w*|\bedram\b|\bmrams?\b|\bfram\b|register files?|\btcams?\b|content-addressable'
-      - 'memory (?:arrays?|macros?|cells?|controllers?|compilers?|subsystems?|interfaces?|chips?)|bit-?cells?|\b\d+t\d*c?\b sram|non-?volatile memor\w*|\bnvms?\b'
+      - '\bsrams?\b|\bdrams?\b|\bnand\b|flash memor\w*|\bedram\b|\bmrams?\b|\bhbm\d?\b|memory (?:arrays?|macros?|cells?|controllers?|banks?)|bit-?cells?|sense amplifiers?|non-?volatile memor\w*|word ?lines?|bit ?lines?|read (?:margin|disturb)|write (?:margin|assist)|retention'
+      - 'racetrack memor\w*|content[- ]addressable|\bin-ssd\b|\bssds?\b|zoned namespace|\bzns\b|memory-centric|near-data processing|\b3d nand\b|\bnor flash\b|\bfefet memor\w*'
+      - {re: '\bsrams?\b|\bdrams?\b|\bhbm\d?\b|\bnand\b|nor flash|flash memor\w*|\bedram\b|\bmrams?\b|\bfram\b|register files?|\btcams?\b|content-addressable', title_only: true}
+      - {re: 'sense amplifiers?|memory (?:arrays?|macros?|cells?|controllers?|compilers?|subsystems?|interfaces?|chips?)|bit-?cells?|\b\d+t\d*c?\b sram|non-?volatile memor\w*|\bnvms?\b', title_only: true}
     cs:
-      - '\bCAMs?\b'
+      - {re: '\bCAMs?\b', title_only: true}
 
   - id: area/proc
     dim: area
     name: 处理器/SoC/数字设计
     desc: '处理器、SoC、通用加速器、数字逻辑与标准单元'
-    title_only: true
     ci:
-      - 'processors?\b|system-on-(?:a-)?chip|\bcpus?\b|risc-?v|microcontrollers?|\bmcus?\b|digital signal processors?'
-      - 'instruction[- ]set|multi-?core|many-?core|vector (?:processors?|units?|extensions?)|coprocessors?|accelerators?\b|processing units?|digital (?:design|circuits?|logic)'
-      - 'latch\w*|flip-flops?|standard[- ]cells?|logic (?:circuits?|gates?|styles?)|ternary logic|multi-valued logic|special-function units?'
+      - 'processors?\b|\bcpus?\b|risc-?v|microcontrollers?|\bmcus?\b|system-on-(?:a-)?chip|instruction[- ]set|multi-?core|many-?core|vector (?:processors?|units?|extensions?)|coprocessors?|pipelin(?:e|ed) (?:processor|cpu|core)'
+      - 'standard cells?|flip-flops?|\blatches\b|logic gates?|digital (?:circuits?|design|logic)|clock gating|near-threshold (?:operation|computing|processors?)'
+      - 'speculative execution|transient execution|out-of-order (?:cores?|processors?|execution)|superscalar|branch predict\w*|instruction (?:fetch|issue|decode)'
+      - {re: 'processors?\b|system-on-(?:a-)?chip|\bcpus?\b|risc-?v|microcontrollers?|\bmcus?\b|digital signal processors?', title_only: true}
+      - {re: 'instruction[- ]set|multi-?core|many-?core|vector (?:processors?|units?|extensions?)|coprocessors?|processing units?|digital (?:design|circuits?|logic)', title_only: true}
+      - {re: 'latch\w*|flip-flops?|logic (?:circuits?|gates?|styles?)|ternary logic|multi-valued logic|special-function units?', title_only: true}
+      - {re: 'standard[- ]cells?', unless: 'characteri[sz]\w*|routing|placement|librar\w*|layout|synthes\w*|timing|legali[sz]\w*', title_only: true}
     cs:
-      - '\bSoCs?\b|\bDSPs?\b|\bISA\b'
-    excludes: [area/aihw, area/snn]
+      - {re: '\bSoCs?\b|\bDSPs?\b|\bISA\b', title_only: true}
 
   - id: area/arch
     dim: area
     name: 体系结构/系统
+    any_of_tags: [venue/arch]          # 体系结构刊会（ISCA、MICRO、HPCA、ASPLOS、TC、TACO、CAL、IEEE Micro、TECS）的论文默认算
     desc: '缓存与存储系统、GPU、片上网络、调度、云与分布式系统'
-    title_only: true
     ci:
-      - 'caches?\b|memory (?:hierarch\w*|systems?|management|disaggregat\w*|access\w*|bandwidth|wall|tier\w*|controllers?)|\btlbs?\b|page tables?|prefetch\w*|branch predict\w*|coherence|out-of-order'
-      - '\bgpus?\b|\bgpgpus?\b|\bcuda\b|tensor cores?|network-on-chip|interconnection networks?|chiplets?\b|\bcgras?\b|reconfigurable (?:architectures?|computing|fabric)|heterogeneous (?:comput\w*|systems?|architectures?|integration|edge)'
-      - 'datacenters?|data centers?|\bcloud\b|serverless|virtuali[sz]\w*|virtual machines?|containers?\b|microservices?|edge devices?|edge computing'
-      - 'scheduling|schedulers?|load balanc\w*|\bqos\b|resource (?:allocation|management|partition\w*)|straggler|tail latency|latency-critical|stream (?:computing|processing)'
-      - 'storage (?:systems?|architectures?|class memory|engines?|servers?|devices?|stack)|persistent memory|\bssds?\b|file systems?|key-value|\bkv stores?\b|databases?|transactions?\b|deduplicat\w*|erasure cod\w*|wide stripes?|\braid\b'
-      - 'distributed (?:systems?|comput\w*|training|storage|machine learning|deep learning|learning|inference)|(?<!bit-)parallel (?:comput\w*|systems?|algorithms?|process\w*)|parallelism|\bhpc\b|supercomput\w*|compilers?\b|operating systems?'
-      - 'graph (?:processing|analytics|comput\w*)|sparse (?:matrix|tensors?)|spmv|spgemm|preconditioning|linear solvers?|matrix computations?'
-      - 'router configuration|network (?:configuration|management|functions?)|service function chains?|\bnfv\b|\bsdn\b|software-defined network\w*|network edge|blockchains?|consensus protocols?'
+      - 'caches?\b|memory hierarch\w*|memory (?:systems?|bandwidth|access\w*|controllers?|wall|disaggregat\w*|tiering)|prefetch\w*|\bgpus?\b|network-on-chip|\bnocs?\b|interconnection networks?|datacenters?|data centers?|\bcloud\b|serverless'
+      - 'virtuali[sz]\w*|virtual machines?|containers?\b|microservices?|scheduling|schedulers?|distributed (?:systems?|training|storage|computing)|parallel (?:computing|processing|programming)|compilers?\b|operating systems?|storage systems?|\bssds?\b|file systems?|key-value'
+      - 'microarchitect\w*|out-of-order|branch predict\w*|cache coherence|coherence protocols?|simulators?\b|instruction-level|thread-level|\bsimt\b|heterogeneous (?:computing|systems?|architectures?)|chiplets?\b|\bcgras?\b|accelerator-rich|tail latency|\bhpc\b|supercomput\w*'
+      - {re: 'caches?\b|memory (?:hierarch\w*|systems?|management|disaggregat\w*|access\w*|bandwidth|wall|tier\w*|controllers?)|\btlbs?\b|page tables?|prefetch\w*|branch predict\w*|coherence|out-of-order', title_only: true}
+      - {re: '\bgpus?\b|\bgpgpus?\b|\bcuda\b|tensor cores?|network-on-chip|interconnection networks?|chiplets?\b|\bcgras?\b|reconfigurable (?:architectures?|computing|fabric)|heterogeneous (?:comput\w*|systems?|architectures?|integration|edge)', title_only: true}
+      - {re: 'datacenters?|data centers?|\bcloud\b|serverless|virtuali[sz]\w*|virtual machines?|containers?\b|microservices?|edge devices?|edge computing', title_only: true}
+      - {re: 'scheduling|schedulers?|load balanc\w*|\bqos\b|resource (?:allocation|management|partition\w*)|straggler|tail latency|latency-critical|stream (?:computing|processing)', title_only: true}
+      - {re: 'storage (?:systems?|architectures?|class memory|engines?|servers?|devices?|stack)|persistent memory|\bssds?\b|file systems?|key-value|\bkv stores?\b|databases?|transactions?\b|deduplicat\w*|erasure cod\w*|wide stripes?|\braid\b', title_only: true}
+      - {re: 'distributed (?:systems?|comput\w*|training|storage|machine learning|deep learning|learning|inference)|(?<!bit-)parallel (?:comput\w*|systems?|algorithms?|process\w*)|parallelism|\bhpc\b|supercomput\w*|compilers?\b|operating systems?', title_only: true}
+      - {re: 'graph (?:processing|analytics|comput\w*)|sparse (?:matrix|tensors?)|spmv|spgemm|preconditioning|linear solvers?|matrix computations?', title_only: true}
+      - {re: 'router configuration|network (?:configuration|management|functions?)|service function chains?|\bnfv\b|\bsdn\b|software-defined network\w*|network edge|blockchains?|consensus protocols?', title_only: true}
     cs:
-      - '\bNoCs?\b'
+      - {re: '\bNoCs?\b', title_only: true}
 
   - id: area/eda
     dim: area
     name: EDA/设计自动化
+    any_of_tags: [venue/eda]           # TCAD、ICCAD 的论文默认算 EDA
     desc: '布局布线、逻辑综合、时序分析、验证、电路尺寸优化'
-    title_only: true
     ci:
-      - {re: 'placement', unless: 'transaction|replica|virtual machine|\bvms?\b|services?|tasks?|containers?|caches?|shard\w*|workloads?|data placement|sensor placement|electrode'}
-      - 'global routing|detailed routing|(?:clock|signal|analog|pcb|chip|track|net|channel) routing|routability|place-and-route|placement and routing'
-      - 'logic synthesis|high-level synthesis|technology mapping|floorplan\w*|clock tree|gate sizing|buffer insertion|physical design|logic optimi[sz]ation|delay optimi[sz]ation'
-      - 'timing (?:analysis|closure|optimization|prediction|model\w*)|static timing|design automation|\beda\b|netlists?|lithograph\w*|mask optimi\w*|design rule|parasitic extraction|ir drop|electromigration'
-      - 'design space exploration|analog (?:sizing|layout|circuit synthesis|design automation)|(?:circuit|transistor|automated|multicorner) sizing|gm/ ?i ?d|\bspice\b|circuit simulation'
-      - 'equivalence check\w*|formal verification|model checking|boolean satisf\w*|binary decision diagrams?|\bbdds?\b|testbench|design flow|layout (?:generation|automation|synthesis|decomposition|hotspot)'
-      - '(?:functional|design|rtl|hardware|circuit|protocol|property|timing|pre-silicon) verification|verification (?:framework|methodology|coverage|of (?:rtl|hardware|circuits?|designs?))'
+      - 'placement|routing|routability|logic synthesis|high-level synthesis|technology mapping|physical design|timing (?:analysis|closure|optimi[sz]ation|prediction)|static timing|design automation|\beda\b|netlists?'
+      - 'lithograph\w*|design rules?|parasitic extraction|ir[- ]drop|electromigration|design space exploration|(?:circuit|transistor|gate|analog) sizing|circuit simulation|\bspice\b|formal verification|equivalence checking|model checking|boolean satisfiab\w*|\bsat solvers?'
+      - 'testbench|design flow|layout (?:generation|automation|synthesis|optimi[sz]ation)|floorplan\w*|clock tree|buffer insertion|legali[sz]\w*|congestion|logic optimi[sz]ation|(?:functional|hardware|rtl|design|pre-silicon) verification|verilog|hardware description|rtl (?:design|generation|code)'
+      - 'thermal (?:analysis|simulation|modeling)|power (?:analysis|estimation)|yield (?:analysis|estimation|optimi[sz]ation)|process variations?|monte carlo|behavio(?:u)?ral model\w*|macro ?models?|reduced-order model\w*|model order reduction|design (?:optimi[sz]ation|methodology|automation)'
+      - 'thermal simulat\w*|circuit simulators?|toolchains?|cad tools?|design tools?|vivado|open-source (?:eda|flows?|toolchains?)|performance model(?:ing|s)?|analytical models?'
+      - {re: 'placement', unless: 'transaction|replica|virtual machine|\bvms?\b|services?|tasks?|containers?|caches?|shard\w*|workloads?|data placement|sensor placement|electrode', title_only: true}
+      - {re: 'global routing|detailed routing|(?:clock|signal|analog|pcb|chip|track|net|channel) routing|routability|place-and-route|placement and routing', title_only: true}
+      - {re: 'logic synthesis|high-level synthesis|technology mapping|floorplan\w*|clock tree|gate sizing|buffer insertion|physical design|logic optimi[sz]ation|delay optimi[sz]ation', title_only: true}
+      - {re: 'timing (?:analysis|closure|optimization|prediction|model\w*)|static timing|design automation|\beda\b|netlists?|lithograph\w*|mask optimi\w*|design rule|parasitic extraction|ir drop|electromigration', title_only: true}
+      - {re: 'design space exploration|analog (?:sizing|layout|circuit synthesis|design automation)|(?:circuit|transistor|automated|multicorner|gate|device) sizing|\bsizers?\b|gm/ ?i ?d|\bspice\b|circuit simulation', title_only: true}
+      - {re: 'equivalence check\w*|formal verification|model checking|boolean satisf\w*|binary decision diagrams?|\bbdds?\b|testbench|design flow|layout (?:generation|automation|synthesis|decomposition|hotspot)', title_only: true}
+      - {re: '(?:functional|design|rtl|hardware|circuit|protocol|property|timing|pre-silicon) verification|verification (?:framework|methodology|coverage|of (?:rtl|hardware|circuits?|designs?))', title_only: true}
     cs:
-      - '\bHLS\b|\bSTA\b|\bOPC\b|\bDSE\b|\bSAT\b|\bDRC\b'
+      - {re: '\bHLS\b|\bSTA\b|\bOPC\b|\bDSE\b|\bSAT\b|\bDRC\b', title_only: true}
 
   - id: area/test
     dim: area
     name: 测试/可靠性/容错
     desc: '测试、可靠性、老化、容错与抗辐照'
-    title_only: true
     ci:
-      - 'fault[- ]toleran\w*|fault (?:injection|diagnos\w*|detection|models?|locali[sz]\w*|attacks?)|reliab\w*|aging|\bnbti\b|soft errors?|single[- ]event|radiation[- ](?:hard\w*|toleran\w*|effects?|induced)'
-      - '\bbist\b|built-in self-test|scan (?:chains?|test\w*|compression)|\batpg\b|test (?:patterns?|generation|compression|cost|time|access|points?)|defects?\b|yield|radiation[- ]hardened|fault prediction'
-      - 'error[- ](?:correct\w*|detect\w*|resilien\w*|toleran\w*|locali[sz]\w*)|redundancy (?:repair|analysis|allocation)|triple modular|\btmr\b|lockstep|wear-?out|silent data corruption|aging-induced'
+      - 'fault[- ]toleran\w*|fault (?:injection|detection|models?|locali[sz]\w*|diagnos\w*|coverage)|soft errors?|single[- ]event|radiation[- ](?:hard\w*|toleran\w*|effects?)|\bbist\b|built-in self-test|scan (?:chains?|test\w*|compression)|\batpg\b'
+      - 'test (?:patterns?|generation|compression|cost|time|data|access|points?)|reliability (?:analysis|enhancement|improvement|issues?|degradation|evaluation)|lifetime reliability|aging|\bnbti\b|\bhci\b|wear-?out|error[- ](?:correct\w*|detect\w*|resilien\w*|toleran\w*)|silent data corruption|stuck-at|defects?\b|yield loss'
+      - 'in-system test|process monitor\w*|variation (?:monitor\w*|measurement)|functional safety|safety (?:test|mechanisms?)|wear-aware|endurance|lifetime'
+      - {re: 'fault[- ]toleran\w*|fault (?:injection|diagnos\w*|detection|models?|locali[sz]\w*|attacks?)|reliab\w*|aging|\bnbti\b|soft errors?|single[- ]event|radiation[- ](?:hard\w*|toleran\w*|effects?|induced)', title_only: true}
+      - {re: '\bbist\b|built-in self-test|scan (?:chains?|test\w*|compression)|\batpg\b|test (?:patterns?|generation|compression|cost|time|access|points?)|defects?\b|yield|radiation[- ]hardened|fault prediction', title_only: true}
+      - {re: 'error[- ](?:correct\w*|detect\w*|resilien\w*|toleran\w*|locali[sz]\w*)|redundancy (?:repair|analysis|allocation)|triple modular|\btmr\b|lockstep|wear-?out|silent data corruption|aging-induced', title_only: true}
 
   - id: area/security
     dim: area
     name: 安全/密码/隐私
     desc: '密码加速、后量子密码、PUF、侧信道、隐私计算'
-    title_only: true
     ci:
-      - 'crypto\w*|encrypt\w*|decrypt\w*|elliptic[- ]curve|post-quantum|lattice-based|kyber|dilithium|homomorphic|zero-knowledge|zk-snark|\bzkps?\b|\bpqc\b|\bm?lwe\b|\bkem\b|ml-kem|ml-dsa|cipher\w*'
-      - 'physically unclonable|\bpufs?\b|side-channel|fault attacks?|power analysis attack|true random|\btrngs?\b|random number generat\w*|hardware trojans?|trojan'
-      - 'secur(?:e|ity)\b|attacks?\b|privacy|obfuscat\w*|watermark\w*|logic locking|authenticat\w*|tamper\w*|trusted execution|enclaves?|blockchain'
+      - 'crypto\w*|encrypt\w*|decrypt\w*|post-quantum|homomorphic|side-channel|\bpufs?\b|physically unclonable|hardware trojans?|true random|\btrngs?\b|random number generat\w*|fault attacks?|logic locking|obfuscat\w*'
+      - 'attackers?\b|adversar(?:y|ies)\b|malicious|privacy|confidential\w*|authenticat\w*|trusted execution|enclaves?|lattice-based|kyber|dilithium|elliptic[- ]curve|zero-knowledge|secure (?:boot|enclave|processor|computation)'
+      - 'adversarial (?:patch\w*|attacks?|examples?|defen[cs]es?|robustness)|vulnerabilit\w*|steganograph\w*|watermark\w*|transient execution|spectre|meltdown|capabilit(?:y|ies)-based'
+      - {re: 'crypto\w*|encrypt\w*|decrypt\w*|elliptic[- ]curve|post-quantum|lattice-based|kyber|dilithium|homomorphic|zero-knowledge|zk-snark|\bzkps?\b|\bpqc\b|\bm?lwe\b|\bkem\b|ml-kem|ml-dsa|cipher\w*', title_only: true}
+      - {re: 'physically unclonable|\bpufs?\b|side-channel|fault attacks?|power analysis attack|true random|\btrngs?\b|random number generat\w*|hardware trojans?|trojan', title_only: true}
+      - {re: 'secur(?:e|ity)\b|attacks?\b|privacy|obfuscat\w*|watermark\w*|logic locking|authenticat\w*|tamper\w*|trusted execution|enclaves?|blockchain', title_only: true}
     cs:
-      - '\bAES\b|\bRSA\b|\bNTT\b|\bFHE\b|\bTEE\b|\bDPA\b'
+      - {re: '\bAES\b|\bRSA\b|\bNTT\b|\bFHE\b|\bTEE\b|\bDPA\b', title_only: true}
 
   - id: area/arith
     dim: area
     name: 运算单元/近似计算
     desc: '乘法器、浮点与定点运算单元、近似计算与随机计算'
-    title_only: true
     ci:
-      - {re: 'multipliers?\b', unless: '(?:frequency|clock) multipliers?'}
-      - {re: 'dividers?\b', unless: '(?:frequency|voltage|clock) dividers?'}
-      - 'adders?\b|floating-point|fixed-point|\bposits?\b|arithmetic|square root|cordic|logarithmic number|number (?:systems?|formats?)|bfloat|\bfp(?:4|8|16|32)\b|modular (?:multipl\w*|reduc\w*|arithmetic)|montgomery|residue number|\bfmas?\b|fused multiply|special-function'
-      - 'approximate (?:comput\w*|multipl\w*|add\w*|arithmetic|circuits?|logic|dnn)|stochastic computing|inexact comput\w*'
+      - 'multipliers?\b|\badders?\b|floating-point|fixed-point|\bposits?\b|arithmetic units?|approximate (?:comput\w*|multipl\w*|arithmetic|circuits?|adders?)|stochastic computing|cordic|logarithmic number|number formats?|\bfmas?\b|fused multiply|modular (?:multiplication|reduction)|montgomery|carry[- ]\w+|partial products?|booth'
+      - {re: 'multipliers?\b', unless: '(?:frequency|clock) multipliers?', title_only: true}
+      - {re: 'dividers?\b', unless: '(?:frequency|voltage|clock) dividers?', title_only: true}
+      - {re: 'adders?\b|floating-point|fixed-point|\bposits?\b|arithmetic|square root|cordic|logarithmic number|number (?:systems?|formats?)|bfloat|\bfp(?:4|8|16|32)\b|modular (?:multipl\w*|reduc\w*|arithmetic)|montgomery|residue number|\bfmas?\b|fused multiply|special-function', title_only: true}
+      - {re: 'approximate (?:comput\w*|multipl\w*|add\w*|arithmetic|circuits?|logic|dnn)|stochastic computing|inexact comput\w*', title_only: true}
 
   - id: area/comm
     dim: area
     name: 通信/信号处理硬件
     desc: '信道译码（LDPC/Polar 等）、MIMO、FFT、数字滤波'
-    title_only: true
     ci:
-      - 'ldpc|polar codes?|turbo (?:codes?|decod\w*)|viterbi|channel (?:decod\w*|estimat\w*|cod\w*)|\bmimo\b|ofdm|demodulat\w*|baseband|modems?\b|error-correcting codes?|forward error|\bfec\b'
-      - '(?:bch|reed-solomon|\brs\b|product[- ]code|trellis|ordept|ordered[- ]statistics|guessing|\bgrand\b|tpc|syndrome) ?-?decod\w*|\bgrand\b'
-      - '\bffts?\b|fast fourier|digital filters?|decimation filters?|interpolation filters?|kalman|signal processing|compressed sensing|compressive sens\w*|spectrum sens\w*'
+      - 'ldpc|polar codes?|channel (?:decod\w*|estimat\w*|coding)|\bmimo\b|ofdm|demodulat\w*|baseband|modems?\b|error-correcting codes?|forward error correction|\bffts?\b|fast fourier|digital filters?|filter banks?|decimation filters?|interpolation filters?|kalman'
+      - 'signal processing|compressed sensing|compressive sens\w*|video (?:coding|codec|encod\w*|decod\w*|compression)|\bhevc\b|\bvvc\b|h\.26[45]|\bjpeg\b|entropy (?:coding|coder)|\bcabac\b|direction-of-arrival|\bdoa\b|source locali[sz]ation|sparse arrays?|nested arrays?|coprime arrays?|spectrum sensing'
+      - 'image processing|bilateral filter\w*|(?:feature|keypoint) descriptors?|fourier transforms?|adaptive filter\w*|data hiding|image (?:compression|enhancement|denoising)|stereo (?:matching|vision)|optical flow|spectral analysis'
+      - {re: 'ldpc|polar codes?|turbo (?:codes?|decod\w*)|viterbi|channel (?:decod\w*|estimat\w*|cod\w*)|\bmimo\b|ofdm|demodulat\w*|baseband|modems?\b|error-correcting codes?|forward error|\bfec\b', title_only: true}
+      - {re: '(?:bch|reed-solomon|\brs\b|product[- ]code|trellis|ordept|ordered[- ]statistics|guessing|\bgrand\b|tpc|syndrome) ?-?decod\w*|\bgrand\b', title_only: true}
+      - {re: '\bffts?\b|fast fourier|digital filters?|decimation filters?|interpolation filters?|kalman|signal processing|compressed sensing|compressive sens\w*|spectrum sens\w*', title_only: true}
     cs:
-      - '\bFIR\b|\bIIR\b'
+      - {re: '\bFIR\b|\bIIR\b', title_only: true}
 
   - id: area/emerging
     dim: area
@@ -374,27 +552,55 @@ tags:
     dim: area
     name: 量子计算
     desc: '低温 CMOS、量子比特控制与读出、量子电路编译'
-    title_only: true
     ci:
-      - 'quantum|qubits?|cryo-?cmos|cryogenic (?:cmos|control|readout|circuits?)|ion traps?'
+      - {re: 'qubits?|quantum (?:comput\w*|circuits?|processors?|computers?|error correction|gates?|annealing|algorithms?|control|readout|devices?|chips?)|cryo-?cmos|cryogenic (?:cmos|control|readout|circuits?)|ion traps?|superconducting qubits?', unless: 'post[- ]quantum|quantum[- ](?:resistant|safe|secure)'}
+      - {re: 'quantum|qubits?|cryo-?cmos|cryogenic (?:cmos|control|readout|circuits?)|ion traps?', unless: 'post[- ]quantum|quantum[- ](?:resistant|safe|secure|flux|efficiency|cascade|inspired|leap)', title_only: true}
 
   - id: area/powerelec
     dim: area
     name: 电力电子/电机/电网
     desc: '电机驱动、逆变器、电网与新能源'
-    title_only: true
     ci:
-      - 'pmsm|motor drives?|(?:dc|ac|electric|induction|synchronous|bldc|brushless|stepper|servo) motors?|wind (?:power|turbines?)|\bdfig\b|distribution feeders?|microgrids?|power grids?|electrical grids?|power electronic\w*|h-bridge|spwm|electric vehicles?|wide-bandgap|\bwbg\b|sensorless (?:control|drives?|pmsm)'
-      - {re: 'inverters?\b', unless: 'floating-inverter|inverter-based|cmos inverter|inverter chains?|ring'}
+      - 'motor drives?|three-phase|power electronic\w*|grid-(?:connected|tied|forming)|microgrids?|photovoltaic (?:systems?|inverters?|arrays?)|wind (?:turbines?|power)|electric vehicles?|\bpmsm\b|modular multilevel|dc microgrid|power factor correction|\bpfc\b|traction'
+      - 'power systems?\b|multi-?area|load frequency|frequency regulation|distributed generation|energy storage systems?|power grids?'
+      - {re: 'pmsm|motor drives?|(?:dc|ac|electric|induction|synchronous|bldc|brushless|stepper|servo) motors?|wind (?:power|turbines?)|\bdfig\b|distribution feeders?|microgrids?|power grids?|electrical grids?|power electronic\w*|h-bridge|spwm|electric vehicles?|wide-bandgap|\bwbg\b|sensorless (?:control|drives?|pmsm)', title_only: true}
+      - {re: 'inverters?\b', unless: 'floating-inverter|inverter-based|cmos inverter|inverter chains?|ring', title_only: true}
 
   - id: area/systems
     dim: area
     name: 电路理论/非线性/控制
     desc: '混沌、分岔、非线性动力学、观测器与控制、图信号处理'
-    title_only: true
     ci:
-      - 'chao(?:s|tic)|bifurcation|nonlinear dynamics|bursting|memristive (?:circuits?|systems?|neurons?|maps?)|synchroni[sz]ation of|consensus (?:control|tracking)|multi-agent systems?'
-      - 'observers?\b|sliding[- ]mode|fuzzy|lyapunov|stability analysis|complex networks?|graph signal|graph filters?|cellular (?:nonlinear|neural) networks?|\bmcnn\b|oscillatory networks?|iterative learning control|adaptive control'
+      - 'chao(?:s|tic)|bifurcation|nonlinear dynamics|synchroni[sz]ation|multi-?agent (?:systems?|consensus|formation)|consensus (?:control|tracking|protocols?)|stabili[sz]ation|stability analysis|lyapunov|observers?\b|sliding[- ]mode|fuzzy|adaptive control|h-?infinity|h ?∞'
+      - 'markov(?:ian)? jump|time-varying delays?|finite-time|fixed-time|prescribed-time|event-triggered|containment control|graph signal|complex networks?|switched (?:nonlinear )?systems|nonlinear systems|iterative learning control|memristive (?:circuits?|systems?|neurons?|maps?)|hyperchaotic'
+      - 'switched (?:affine |linear )?systems|bumpless|tracking control|value iteration|optimal control|adaptive dynamic programming|adaptive learning control|reference tracking|control (?:design|strategy|law)|controllers? design'
+      - {re: 'chao(?:s|tic)|bifurcation|nonlinear dynamics|bursting|memristive (?:circuits?|systems?|neurons?|maps?)|synchroni[sz]ation of|consensus (?:control|tracking)|multi-agent systems?', title_only: true}
+      - {re: 'observers?\b|sliding[- ]mode|fuzzy|lyapunov|stability analysis|complex networks?|graph signal|graph filters?|cellular (?:nonlinear|neural) networks?|\bmcnn\b|oscillatory networks?|iterative learning control|adaptive control', title_only: true}
+
+  - id: area/fpga
+    dim: area
+    name: FPGA/可重构计算
+    desc: 'FPGA 架构与 CAD、FPGA 上的加速器与系统、HLS、CGRA 等可重构计算'
+    any_of_tags: [venue/fpga]          # FPL、FCCM、FPGA、TRETS 的论文默认算
+    ci:
+      - {re: 'fpgas?\b|field-programmable|reconfigurable|\bcgras?\b|coarse-grained reconfigurable|high-level synthesis|overlays?\b|partial reconfiguration|\bluts?\b|lookup tables?', title_only: true}
+      - 'fpgas?\b|field-programmable gate arrays?|reconfigurable (?:computing|architectures?|fabrics?|hardware|logic)|\bcgras?\b|partial reconfiguration|\bluts?\b|soft (?:processors?|cores?)|xilinx|altera|vivado|vitis|\bhls\b|high-level synthesis|bitstreams?'
+
+  - id: area/device
+    dim: area
+    name: 器件/工艺
+    desc: '晶体管与工艺技术（FinFET、GAA、CFET、FD-SOI）、器件建模、后段互连、版图效应、3D 集成、晶圆级与异构集成'
+    ci:
+      - {re: 'transistors?\b(?! (?:amplifier|level))|finfet (?:technology|scaling|devices?|variability|reliability)|gate-all-around|nanosheets?|\bcfets?\b|forksheet|\bbeol\b|back-end-of-line|interconnects? (?:technology|scaling|resistance)|compact models?|device model\w*|threshold voltage|layout[- ]dependent|process technology|technology (?:node|scaling)|monolithic 3-?d|3-?d integration|3-?d (?:chips?|ics?|stack\w*)|heterogeneous integration|hybrid integration|wafer[- ]scale|co-packaged|hybrid bonding|through-silicon vias?|\btsvs?\b|backside power|complementary[- ]fets?|threshold[- ]switch\w*|process monitors?|in-die variation', title_only: true}
+      - 'gate-all-around (?:transistors?|devices?|nanosheets?)|nanosheets?|\bcfets?\b|forksheet|\bbeol\b|back-end-of-line|compact models?|device (?:model\w*|simulation|variability|physics)|threshold voltage (?:variation|shift)|layout[- ]dependent effects?|technology (?:node|scaling)|monolithic 3-?d|hybrid bonding|through-silicon vias?|backside power delivery|\btcad simulation|complementary[- ]fets?|threshold[- ]switching (?:devices?|selectors?)|heterogeneous integration|wafer[- ]scale integration|co-packaged optics|mobility|subthreshold swing|gate oxide|work function'
+
+  - id: area/display
+    dim: area
+    name: 显示驱动
+    desc: '显示驱动与像素电路：AMOLED、micro-LED、LCD 的驱动和补偿'
+    ci:
+      - {re: 'displays?\b|amoled|\boled|micro-?leds?|pixel circuits?|source drivers?|gate drivers? (?:on array|in panel)|\bgoa\b|\bltps\b|tft-lcd|backplanes?', title_only: true}
+      - 'amoled|\boled|micro-?leds?|pixel circuits?|display (?:drivers?|panels?|driving)|source drivers?|gate driver on array|\bgoa\b|\bltps\b|tft-lcd|luminance|threshold voltage compensation|mura'
 
 # ───────────────────────────── 信号 signal ─────────────────────────────
   - id: signal/ecg
@@ -605,14 +811,30 @@ tags:
       - 'large language|language models?|\bllms?\b|text generation|speculative decoding|kv[- ]cache|chatbot|natural language'
 
 # ───────────────────────────── 硬件 hw ─────────────────────────────
+  - id: x/plenary
+    name: ISSCC 大会报告(标题以 1.x 开头)
+    title_only: true
+    ci:
+      - '^1\.\d+ '
+
+  - id: x/silicon_venue             # 只收有流片实测论文的刊会（venues.yaml 里 flags 带 silicon：JSSC、ISSCC），综述和大会报告除外
+    name: 流片刊会
+    any_of_tags: [venue/silicon]
+    excludes: [kind/review, x/plenary]
+
   - id: hw/asic
     dim: hw
     name: ASIC/流片
+    any_of_tags: [x/silicon_venue]
     ci:
       - '\b\d+(?:\.\d+)? ?-?nm (?:cmos|finfet|soi|fd-?soi|bulk|bcd|process|technology|gaa|node)|\bin \d+(?:\.\d+)? ?-?nm\b|\ban? \d+(?:\.\d+)? ?-?nm\b'
-      - '\bcmos\b|\basics?\b|integrated circuits?|test chips?|prototype chips?|tape-?out|fabricated (?:in|using)|silicon (?:prototype|validat\w*|measure\w*|results?|proven)|measured (?:results?|performance|on)|measurement results'
+      - '\b\d+(?:\.\d+)? ?-?nm(?= ?-?(?:cmos|bicmos|sige|finfet|soi|fd-?soi|bulk|bcd|process|technology|gaa|node|gan|gaas|inp|hv))'
+      - '\b(?:0\.\d+|[1-9](?:\.\d+)?) ?-?um ?-?(?:cmos|bicmos|sige|soi|bcd|process|technology|hv|high-voltage)|\b(?:0\.\d+|[1-9](?:\.\d+)?) ?-?um(?= ?-?(?:cmos|bicmos|sige|soi|bcd|process|technology|hv|high-voltage))'
+      - '\b\d+(?:\.\d+)? ?-?nm (?:bicmos|sige|gan|gaas|inp|hv)'
+      - '\basics?\b|test chips?|prototype chips?|tape-?out|fabricated (?:in|using)|silicon (?:prototype|validat\w*|measure\w*|results?|proven)|measured (?:results?|performance|on)|measurement results|(?:standard |bulk )?cmos (?:process|technology)'
+      - {re: '\bcmos\b', title_only: true, unless: 'cmos[- ]compatible|beyond[- ]cmos|post-cmos'}
     cs:
-      - '\bICs?\b'
+      - {re: '\bICs?\b', title_only: true, unless: 'design|layout|placement|routing|aging|estimation|prediction|verification|testing|synthesis|simulation|model\w*|optimi\w*|partition\w*|automation|trojans?|security|reverse'}
   - id: hw/fpga
     dim: hw
     name: FPGA
@@ -865,6 +1087,7 @@ tags:
     dim: method
     name: AI辅助设计(AI for EDA)
     requires: [x/ai, area/eda]
+    excludes: [area/aihw]   # TCAD、ICCAD 里的 AI 硬件论文也在 EDA 领域（刊会先验），它们不是用 AI 做设计
 
 # ───────────────────────────── 学习方式 learn ─────────────────────────────
   - id: learn/onchip
@@ -921,6 +1144,7 @@ tags:
   - id: eval/silicon
     dim: eval
     name: 流片实测
+    any_of_tags: [x/silicon_venue]
     ci:
       - 'fabricated (?:in|using|with)|test chips?|prototype chips?|tape-?out|silicon (?:prototype|measure\w*|results?|validat\w*|proven)|measured (?:results?|performance|power|energy|accuracy|data)|measurement results|chip measure\w*|occupies (?:an? )?(?:active |core |die )?area'
   - id: eval/fpga

@@ -1,0 +1,60 @@
+{"n": 61, "ai_role": "none", "hw": "design", "ai_hw": false, "areas": ["sensor"], "note": "capacitive touch readout with hover gesture; no ML"}
+{"n": 62, "ai_role": "method", "hw": "design", "ai_hw": true, "areas": ["aihw"], "note": ""}
+{"n": 63, "ai_role": "method", "hw": "none", "ai_hw": false, "areas": ["aihw"], "note": "plenary overview; abstract describes no specific design"}
+{"n": 64, "ai_role": "method", "hw": "design", "ai_hw": true, "areas": ["aihw"], "note": "hyperdimensional computing counted as ML classifier hardware"}
+{"n": 65, "ai_role": "method", "hw": "deploy", "ai_hw": false, "areas": ["aihw", "arch", "aisw"], "note": "software kernels on existing AMD NPU"}
+{"n": 66, "ai_role": "none", "hw": "design", "ai_hw": false, "areas": ["cim", "arch"], "note": "ANNS not treated as AI; abstract never mentions ML"}
+{"n": 67, "ai_role": "method", "hw": "deploy", "ai_hw": false, "areas": ["arch", "aisw"], "note": "LSTM/Transformer forecasting run on real heterogeneous processor"}
+{"n": 68, "ai_role": "method", "hw": "design", "ai_hw": true, "areas": ["security", "aihw"], "note": "HE accelerator targeting NN MACs; ai_hw borderline"}
+{"n": 69, "ai_role": "motivation", "hw": "design", "ai_hw": false, "areas": ["memory", "emerging"], "note": "CNN inference only as system-level evaluation"}
+{"n": 70, "ai_role": "motivation", "hw": "none", "ai_hw": false, "areas": ["sensor"], "note": "perspective/overview paper on edge sensing"}
+{"n": 71, "ai_role": "method", "hw": "none", "ai_hw": false, "areas": ["snn", "aisw"], "note": "STDP hyperparameter study for integer neuromorphic hardware"}
+{"n": 72, "ai_role": "method", "hw": "design", "ai_hw": true, "areas": ["imager", "cim", "aihw"], "note": "in-sensor analog learned encoder; ai_hw borderline"}
+{"n": 73, "ai_role": "method", "hw": "none", "ai_hw": false, "areas": ["aisw", "powerelec"], "note": "power-grid state estimation with unrolled DNN"}
+{"n": 74, "ai_role": "method", "hw": "none", "ai_hw": false, "areas": ["eda", "aisw"], "note": "ANN surrogate for analog sizing"}
+{"n": 75, "ai_role": "method", "hw": "none", "ai_hw": false, "areas": ["aisw", "arch"], "note": "edge-cloud DNN partitioning with DRL"}
+{"n": 76, "ai_role": "none", "hw": "design", "ai_hw": false, "areas": ["proc", "arch"], "note": ""}
+{"n": 77, "ai_role": "none", "hw": "none", "ai_hw": false, "areas": ["memory", "security", "emerging"], "note": "security/disturbance study of existing device tech, no new design"}
+{"n": 78, "ai_role": "method", "hw": "design", "ai_hw": false, "areas": ["wireline"], "note": "on-chip decision-tree classifier replaces equalizers"}
+{"n": 79, "ai_role": "none", "hw": "deploy", "ai_hw": false, "areas": ["arch"], "note": "software system on RDMA cluster; none also arguable"}
+{"n": 80, "ai_role": "method", "hw": "deploy", "ai_hw": false, "areas": ["aisw"], "note": "LLM tuning framework evaluated on edge devices"}
+{"n": 81, "ai_role": "method", "hw": "design", "ai_hw": true, "areas": ["aihw", "security"], "note": ""}
+{"n": 82, "ai_role": "method", "hw": "design", "ai_hw": true, "areas": ["cim", "aihw"], "note": ""}
+{"n": 83, "ai_role": "none", "hw": "none", "ai_hw": false, "areas": ["systems", "comm"], "note": "filter structure is algorithmic, not a circuit"}
+{"n": 84, "ai_role": "motivation", "hw": "design", "ai_hw": false, "areas": ["arith"], "note": "ViT used only as evaluation benchmark"}
+{"n": 85, "ai_role": "method", "hw": "design", "ai_hw": true, "areas": ["emerging", "arith", "aihw"], "note": "simulated photonic stochastic convolution scheme"}
+{"n": 86, "ai_role": "method", "hw": "design", "ai_hw": true, "areas": ["security", "aihw"], "note": "stub abstract; hw judged from title and FPGA venue"}
+{"n": 87, "ai_role": "method", "hw": "deploy", "ai_hw": false, "areas": ["aihw", "proc"], "note": "benchmark of commercial MCUs running CNN"}
+{"n": 88, "ai_role": "method", "hw": "design", "ai_hw": true, "areas": ["snn", "emerging", "systems"], "note": "simulated memristive oscillatory NN; snn as neuromorphic"}
+{"n": 89, "ai_role": "none", "hw": "design", "ai_hw": false, "areas": ["imager", "proc"], "note": "classification engine unspecified, appears rule-based"}
+{"n": 90, "ai_role": "method", "hw": "design", "ai_hw": true, "areas": ["cim", "emerging", "snn", "aihw"], "note": "echo state network counted as reservoir computing"}
+{"n": 91, "ai_role": "motivation", "hw": "none", "ai_hw": false, "areas": ["security"], "note": "training-free template matching; IC reverse engineering"}
+{"n": 92, "ai_role": "method", "hw": "design", "ai_hw": false, "areas": ["rf", "eda"], "note": "DNN-driven PA design; two HPAs implemented"}
+{"n": 93, "ai_role": "method", "hw": "none", "ai_hw": false, "areas": ["eda", "aisw"], "note": ""}
+{"n": 94, "ai_role": "none", "hw": "none", "ai_hw": false, "areas": ["rf"], "note": "analytical model; measurement only for validation"}
+{"n": 95, "ai_role": "method", "hw": "design", "ai_hw": false, "areas": ["biomed"], "note": "sEMG armband with on-board gesture classifier"}
+{"n": 96, "ai_role": "method", "hw": "none", "ai_hw": false, "areas": ["aisw", "arch"], "note": ""}
+{"n": 97, "ai_role": "method", "hw": "none", "ai_hw": false, "areas": ["cim", "aihw", "test", "emerging"], "note": "weight mapping method, no new circuit"}
+{"n": 98, "ai_role": "method", "hw": "none", "ai_hw": false, "areas": ["aisw", "test", "security"], "note": "protects embeddings against attacks and errors"}
+{"n": 99, "ai_role": "none", "hw": "none", "ai_hw": false, "areas": ["systems", "emerging"], "note": "Hopfield NN as chaotic dynamics; MCU only for validation"}
+{"n": 100, "ai_role": "method", "hw": "deploy", "ai_hw": false, "areas": ["arch", "aisw"], "note": "ML compiler targeting GPUs"}
+{"n": 101, "ai_role": "method", "hw": "design", "ai_hw": true, "areas": ["aihw", "proc", "arch"], "note": ""}
+{"n": 102, "ai_role": "method", "hw": "design", "ai_hw": true, "areas": ["aihw"], "note": ""}
+{"n": 103, "ai_role": "motivation", "hw": "design", "ai_hw": false, "areas": ["cim", "arch"], "note": "vague abstract; FPGA prototyping assumed from title"}
+{"n": 104, "ai_role": "none", "hw": "none", "ai_hw": false, "areas": ["systems"], "note": "memristive NN as control-theory dynamical system, not ML"}
+{"n": 105, "ai_role": "method", "hw": "none", "ai_hw": false, "areas": ["aisw"], "note": ""}
+{"n": 106, "ai_role": "method", "hw": "design", "ai_hw": true, "areas": ["aihw"], "note": ""}
+{"n": 107, "ai_role": "method", "hw": "design", "ai_hw": true, "areas": ["aihw"], "note": ""}
+{"n": 108, "ai_role": "none", "hw": "design", "ai_hw": false, "areas": ["biomed"], "note": ""}
+{"n": 109, "ai_role": "method", "hw": "design", "ai_hw": true, "areas": ["emerging", "aihw", "cim"], "note": ""}
+{"n": 110, "ai_role": "method", "hw": "none", "ai_hw": false, "areas": ["aisw", "biomed"], "note": ""}
+{"n": 111, "ai_role": "method", "hw": "none", "ai_hw": false, "areas": ["eda", "aisw"], "note": ""}
+{"n": 112, "ai_role": "none", "hw": "design", "ai_hw": false, "areas": ["dataconv", "clock"], "note": ""}
+{"n": 113, "ai_role": "method", "hw": "none", "ai_hw": false, "areas": ["aisw"], "note": ""}
+{"n": 114, "ai_role": "method", "hw": "design", "ai_hw": true, "areas": ["aihw", "arith"], "note": ""}
+{"n": 115, "ai_role": "none", "hw": "design", "ai_hw": false, "areas": ["arch"], "note": ""}
+{"n": 116, "ai_role": "method", "hw": "design", "ai_hw": true, "areas": ["aihw", "biomed"], "note": ""}
+{"n": 117, "ai_role": "method", "hw": "none", "ai_hw": false, "areas": ["aisw"], "note": ""}
+{"n": 118, "ai_role": "motivation", "hw": "design", "ai_hw": false, "areas": ["security"], "note": "DL leakage assessment used only for evaluation"}
+{"n": 119, "ai_role": "method", "hw": "deploy", "ai_hw": false, "areas": ["aisw", "arch"], "note": ""}
+{"n": 120, "ai_role": "method", "hw": "none", "ai_hw": false, "areas": ["aisw"], "note": ""}

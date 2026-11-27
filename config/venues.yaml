@@ -1,12 +1,14 @@
 # 追踪的期刊：只做电路、体系结构与 EDA（2026-11-26 定，17 本）。
 # 生物医学工程、神经形态与 AI、器件类 12 本已移到 期刊追踪\待安排_生医神经器件期刊，等以后另建网站。
 # flags: hw = 硬件类期刊（方向档里视为"有硬件"）；biomed = 生物医学电路期刊（视为"医疗"）
+#        silicon = 只收有流片实测的论文（JSSC、ISSCC），论文直接算"ASIC/流片"和"流片实测"（综述、ISSCC 大会报告除外）
+#        eda / arch / fpga = 论文直接归入"EDA/设计自动化""体系结构/系统""FPGA/可重构计算"领域（2026-11-27）
 # group: 按方向分组，期刊和会议共用同一套：固态电路、电路与系统、EDA、体系结构、FPGA 与可重构、新兴计算与神经形态
 #        （2026-11-26 拆开原来的"体系结构与 EDA"，并让会议也按方向分组）
 # highlight: true = 重点关注，网页上用金色标出（2026-11-26：JSSC、ISSCC）
 # issn 已在 2026-11-26 用 Crossref 核对
 journals:
-  - {short: JSSC,     name: IEEE Journal of Solid-State Circuits,                                         issn: 0018-9200, flags: [hw], group: 固态电路, publisher: IEEE, highlight: true, desc: '固态电路期刊，芯片设计顶刊，常有 ISSCC 扩展版'}
+  - {short: JSSC,     name: IEEE Journal of Solid-State Circuits,                                         issn: 0018-9200, flags: [hw, silicon], group: 固态电路, publisher: IEEE, highlight: true, desc: '固态电路期刊，芯片设计顶刊，常有 ISSCC 扩展版'}
   - {short: SSC-L,    name: IEEE Solid-State Circuits Letters,                                             issn: 2573-9603, flags: [hw], group: 固态电路, publisher: IEEE, desc: '固态电路快报，短文'}
   - {short: OJ-SSCS,  name: IEEE Open Journal of the Solid-State Circuits Society,                         issn: 2644-1349, flags: [hw], group: 固态电路, publisher: IEEE, desc: '固态电路学会开放获取期刊'}
   - {short: TCAS-I,   name: 'IEEE Transactions on Circuits and Systems I: Regular Papers',                issn: 1549-8328, flags: [hw], group: 电路与系统, publisher: IEEE, desc: '电路与系统汇刊 I，长文'}
@@ -15,19 +17,19 @@ journals:
   - {short: JETCAS,   name: IEEE Journal on Emerging and Selected Topics in Circuits and Systems,          issn: 2156-3357, flags: [hw], group: 电路与系统, publisher: IEEE, desc: '电路与系统新兴专题期刊，以专刊形式出版'}
   - {short: TCASAI,   name: IEEE Transactions on Circuits and Systems for Artificial Intelligence,         issn: 2996-6647, flags: [hw], group: 电路与系统, publisher: IEEE, desc: '面向人工智能的电路与系统汇刊，2024 年创刊'}
   - {short: TBioCAS,  name: IEEE Transactions on Biomedical Circuits and Systems,                          issn: 1932-4545, flags: [hw, biomed], group: 电路与系统, publisher: IEEE, desc: '生物医学电路与系统汇刊，每年约 60–90 篇'}
-  - {short: TCAD,     name: IEEE Transactions on Computer-Aided Design of Integrated Circuits and Systems, issn: 0278-0070, flags: [hw], group: EDA, publisher: IEEE, desc: '集成电路与系统计算机辅助设计汇刊（EDA）'}
-  - {short: TC,       name: IEEE Transactions on Computers,                                                issn: 0018-9340, flags: [hw], group: 体系结构, publisher: IEEE, desc: '计算机汇刊：体系结构、系统、并行计算'}
-  - {short: TACO,     name: ACM Transactions on Architecture and Code Optimization,                        issn: 1544-3566, flags: [hw], group: 体系结构, publisher: ACM, desc: '体系结构与代码优化汇刊'}
-  - {short: CAL,      name: IEEE Computer Architecture Letters,                                            issn: 1556-6056, flags: [hw], group: 体系结构, publisher: IEEE, desc: '计算机体系结构快报'}
-  - {short: IEEEMicro, name: IEEE Micro,                                                                   issn: 0272-1732, flags: [hw], group: 体系结构, publisher: IEEE, desc: 'IEEE Micro，体系结构杂志'}
-  - {short: TECS,     name: ACM Transactions on Embedded Computing Systems,                                issn: 1539-9087, flags: [hw], group: 体系结构, publisher: ACM, desc: '嵌入式计算系统汇刊'}
-  - {short: TRETS,    name: ACM Transactions on Reconfigurable Technology and Systems,                     issn: 1936-7406, flags: [hw], group: FPGA 与可重构, publisher: ACM, desc: '可重构技术与系统汇刊（FPGA）'}
+  - {short: TCAD,     name: IEEE Transactions on Computer-Aided Design of Integrated Circuits and Systems, issn: 0278-0070, flags: [hw, eda], group: EDA, publisher: IEEE, desc: '集成电路与系统计算机辅助设计汇刊（EDA）'}
+  - {short: TC,       name: IEEE Transactions on Computers,                                                issn: 0018-9340, flags: [hw, arch], group: 体系结构, publisher: IEEE, desc: '计算机汇刊：体系结构、系统、并行计算'}
+  - {short: TACO,     name: ACM Transactions on Architecture and Code Optimization,                        issn: 1544-3566, flags: [hw, arch], group: 体系结构, publisher: ACM, desc: '体系结构与代码优化汇刊'}
+  - {short: CAL,      name: IEEE Computer Architecture Letters,                                            issn: 1556-6056, flags: [hw, arch], group: 体系结构, publisher: IEEE, desc: '计算机体系结构快报'}
+  - {short: IEEEMicro, name: IEEE Micro,                                                                   issn: 0272-1732, flags: [hw, arch], group: 体系结构, publisher: IEEE, desc: 'IEEE Micro，体系结构杂志'}
+  - {short: TECS,     name: ACM Transactions on Embedded Computing Systems,                                issn: 1539-9087, flags: [hw, arch], group: 体系结构, publisher: ACM, desc: '嵌入式计算系统汇刊'}
+  - {short: TRETS,    name: ACM Transactions on Reconfigurable Technology and Systems,                     issn: 1936-7406, flags: [hw, fpga], group: FPGA 与可重构, publisher: ACM, desc: '可重构技术与系统汇刊（FPGA）'}
   - {short: JETC,     name: ACM Journal on Emerging Technologies in Computing Systems,                     issn: 1550-4832, flags: [hw], group: 新兴计算与神经形态, publisher: ACM, desc: '新兴计算技术期刊'}
 
 # month: 通常召开的月份（大约），概览页的会议表据此判断哪一届该更新；note: 特殊说明
 # 会议：论文目录来自 dblp 全库文件（dblp 键名见 dblp 字段），摘要照样用 OpenAlex 按 DOI 补。2018 年起。
 conferences:
-  - {short: ISSCC,   name: IEEE International Solid-State Circuits Conference, dblp: [isscc], group: 固态电路, publisher: IEEE, highlight: true, month: 2, desc: '国际固态电路会议，芯片设计顶会', flags: [hw]}
+  - {short: ISSCC,   name: IEEE International Solid-State Circuits Conference, dblp: [isscc], group: 固态电路, publisher: IEEE, highlight: true, month: 2, desc: '国际固态电路会议，芯片设计顶会', flags: [hw, silicon]}
   - {short: VLSI,    name: Symposium on VLSI Technology and Circuits, dblp: [vlsic, vlsit], group: 固态电路, publisher: IEEE, month: 6, note: '2022 年起技术与电路合办（dblp 键 vlsit），之前只算电路分会（vlsic）；2025 年起 dblp 没有收录，从 Crossref 补', desc: 'VLSI 技术与电路研讨会（2022 起技术与电路合办）', flags: [hw]}
   - {short: CICC,    name: IEEE Custom Integrated Circuits Conference, dblp: [cicc], group: 固态电路, publisher: IEEE, month: 4, desc: '定制集成电路会议', flags: [hw]}
   - {short: ESSCIRC, name: European Solid-State Circuits Conference, dblp: [esscirc], group: 固态电路, publisher: IEEE, month: 9, note: '2024 年起和 ESSDERC 合并为 ESSERC，整届收（含器件论文）；dblp 没有收录合并后的几届，从 Crossref 补。2020 年那一届 dblp 和 Crossref 都没有', desc: '欧洲固态电路会议', flags: [hw]}
@@ -36,14 +38,14 @@ conferences:
   - {short: BioCAS,  name: IEEE Biomedical Circuits and Systems Conference, dblp: [biocas], group: 电路与系统, publisher: IEEE, month: 10, desc: '生物医学电路与系统会议', flags: [hw, biomed]}
   - {short: AICAS,   name: IEEE International Conference on Artificial Intelligence Circuits and Systems, dblp: [aicas], group: 电路与系统, publisher: IEEE, month: 5, desc: '人工智能电路与系统会议', flags: [hw]}
   - {short: DAC,     name: Design Automation Conference, dblp: [dac], group: EDA, publisher: ACM/IEEE, month: 6, desc: '设计自动化会议', flags: [hw]}
-  - {short: ICCAD,   name: IEEE/ACM International Conference on Computer-Aided Design, dblp: [iccad], group: EDA, publisher: ACM/IEEE, month: 11, desc: '计算机辅助设计国际会议', flags: [hw]}
+  - {short: ICCAD,   name: IEEE/ACM International Conference on Computer-Aided Design, dblp: [iccad], group: EDA, publisher: ACM/IEEE, month: 11, desc: '计算机辅助设计国际会议', flags: [hw, eda]}
   - {short: DATE,    name: Design, Automation and Test in Europe, dblp: [date], group: EDA, publisher: IEEE, month: 3, desc: '欧洲设计自动化与测试会议', flags: [hw]}
   - {short: ASP-DAC, name: Asia and South Pacific Design Automation Conference, dblp: [aspdac], group: EDA, publisher: ACM/IEEE, month: 1, desc: '亚太设计自动化会议', flags: [hw]}
-  - {short: ISCA,    name: International Symposium on Computer Architecture, dblp: [isca], group: 体系结构, publisher: ACM/IEEE, month: 6, desc: '计算机体系结构国际研讨会', flags: [hw]}
-  - {short: MICRO,   name: IEEE/ACM International Symposium on Microarchitecture, dblp: [micro], group: 体系结构, publisher: ACM/IEEE, month: 10, desc: '微体系结构国际研讨会', flags: [hw]}
-  - {short: HPCA,    name: IEEE International Symposium on High-Performance Computer Architecture, dblp: [hpca], group: 体系结构, publisher: IEEE, month: 3, desc: '高性能计算机体系结构研讨会', flags: [hw]}
-  - {short: ASPLOS,  name: Architectural Support for Programming Languages and Operating Systems, dblp: [asplos], group: 体系结构, publisher: ACM, month: 4, desc: '体系结构、编程语言与操作系统会议', flags: [hw]}
-  - {short: FPGA,    name: ACM/SIGDA International Symposium on Field-Programmable Gate Arrays, dblp: [fpga], group: FPGA 与可重构, publisher: ACM, month: 2, desc: 'FPGA 国际研讨会', flags: [hw]}
-  - {short: FCCM,    name: IEEE Symposium on Field-Programmable Custom Computing Machines, dblp: [fccm], group: FPGA 与可重构, publisher: IEEE, month: 5, desc: '可编程定制计算机研讨会', flags: [hw]}
-  - {short: FPL,     name: International Conference on Field-Programmable Logic and Applications, dblp: [fpl], group: FPGA 与可重构, publisher: IEEE, month: 9, desc: '可编程逻辑与应用会议', flags: [hw]}
+  - {short: ISCA,    name: International Symposium on Computer Architecture, dblp: [isca], group: 体系结构, publisher: ACM/IEEE, month: 6, desc: '计算机体系结构国际研讨会', flags: [hw, arch]}
+  - {short: MICRO,   name: IEEE/ACM International Symposium on Microarchitecture, dblp: [micro], group: 体系结构, publisher: ACM/IEEE, month: 10, desc: '微体系结构国际研讨会', flags: [hw, arch]}
+  - {short: HPCA,    name: IEEE International Symposium on High-Performance Computer Architecture, dblp: [hpca], group: 体系结构, publisher: IEEE, month: 3, desc: '高性能计算机体系结构研讨会', flags: [hw, arch]}
+  - {short: ASPLOS,  name: Architectural Support for Programming Languages and Operating Systems, dblp: [asplos], group: 体系结构, publisher: ACM, month: 4, desc: '体系结构、编程语言与操作系统会议', flags: [hw, arch]}
+  - {short: FPGA,    name: ACM/SIGDA International Symposium on Field-Programmable Gate Arrays, dblp: [fpga], group: FPGA 与可重构, publisher: ACM, month: 2, desc: 'FPGA 国际研讨会', flags: [hw, fpga]}
+  - {short: FCCM,    name: IEEE Symposium on Field-Programmable Custom Computing Machines, dblp: [fccm], group: FPGA 与可重构, publisher: IEEE, month: 5, desc: '可编程定制计算机研讨会', flags: [hw, fpga]}
+  - {short: FPL,     name: International Conference on Field-Programmable Logic and Applications, dblp: [fpl], group: FPGA 与可重构, publisher: IEEE, month: 9, desc: '可编程逻辑与应用会议', flags: [hw, fpga]}
   - {short: ICONS,   name: International Conference on Neuromorphic Systems, dblp: [icons2, icons], group: 新兴计算与神经形态, publisher: ACM/IEEE, month: 7, desc: '神经形态系统国际会议', flags: [hw]}

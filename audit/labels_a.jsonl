@@ -1,0 +1,60 @@
+{"n": 1, "ai_role": "none", "hw": "design", "ai_hw": false, "areas": ["power", "analog"], "note": ""}
+{"n": 2, "ai_role": "method", "hw": "none", "ai_hw": false, "areas": ["aisw"], "note": "hyperdimensional computing treated as ML"}
+{"n": 3, "ai_role": "method", "hw": "deploy", "ai_hw": false, "areas": ["aisw"], "note": "deployed on MAX78000 and Coral TPU"}
+{"n": 4, "ai_role": "method", "hw": "design", "ai_hw": true, "areas": ["aihw"], "note": ""}
+{"n": 5, "ai_role": "method", "hw": "design", "ai_hw": true, "areas": ["aihw", "eda"], "note": "co-design flow plus own FPGA accelerator"}
+{"n": 6, "ai_role": "method", "hw": "design", "ai_hw": true, "areas": ["cim", "aihw"], "note": ""}
+{"n": 7, "ai_role": "method", "hw": "design", "ai_hw": true, "areas": ["arith", "aihw"], "note": "probabilistic-model AI, not NN; synthesized PE"}
+{"n": 8, "ai_role": "method", "hw": "none", "ai_hw": false, "areas": ["systems"], "note": "NN only as approximator in adaptive control"}
+{"n": 9, "ai_role": "method", "hw": "none", "ai_hw": false, "areas": ["eda", "aisw"], "note": ""}
+{"n": 10, "ai_role": "method", "hw": "none", "ai_hw": false, "areas": ["aisw"], "note": "algorithm-level approximation; Xeon only testbed"}
+{"n": 11, "ai_role": "none", "hw": "design", "ai_hw": false, "areas": ["rf"], "note": ""}
+{"n": 12, "ai_role": "none", "hw": "design", "ai_hw": false, "areas": ["biomed", "dataconv"], "note": "neural means neural recording, not NN"}
+{"n": 13, "ai_role": "method", "hw": "design", "ai_hw": true, "areas": ["emerging", "snn"], "note": "likely simulated device-level learning system"}
+{"n": 14, "ai_role": "none", "hw": "design", "ai_hw": false, "areas": ["power"], "note": ""}
+{"n": 15, "ai_role": "method", "hw": "none", "ai_hw": false, "areas": ["arch", "aisw"], "note": "RL controller software; servers only testbed"}
+{"n": 16, "ai_role": "method", "hw": "design", "ai_hw": false, "areas": ["security"], "note": "HE crypto accelerator for tree-boosting training; not NN datapath"}
+{"n": 17, "ai_role": "method", "hw": "deploy", "ai_hw": false, "areas": ["security", "aisw", "arch"], "note": "GPU side-channel model extraction; GPU central to claim"}
+{"n": 18, "ai_role": "method", "hw": "none", "ai_hw": false, "areas": ["eda", "aisw"], "note": ""}
+{"n": 19, "ai_role": "method", "hw": "design", "ai_hw": true, "areas": ["aihw", "arch", "arith"], "note": ""}
+{"n": 20, "ai_role": "none", "hw": "design", "ai_hw": false, "areas": ["emerging", "security"], "note": "TRNG device; probabilistic max-cut demo, not ML"}
+{"n": 21, "ai_role": "method", "hw": "design", "ai_hw": true, "areas": ["aihw", "proc"], "note": ""}
+{"n": 22, "ai_role": "method", "hw": "none", "ai_hw": false, "areas": ["security", "aisw", "eda"], "note": ""}
+{"n": 23, "ai_role": "method", "hw": "none", "ai_hw": false, "areas": ["aisw"], "note": ""}
+{"n": 24, "ai_role": "none", "hw": "none", "ai_hw": false, "areas": ["eda", "arch"], "note": "runtime verification of robots on edge-cloud containers"}
+{"n": 25, "ai_role": "none", "hw": "design", "ai_hw": false, "areas": ["clock"], "note": "simulated only"}
+{"n": 26, "ai_role": "none", "hw": "design", "ai_hw": false, "areas": ["security", "proc"], "note": "pattern matching, not ML; abstract very short"}
+{"n": 27, "ai_role": "method", "hw": "none", "ai_hw": false, "areas": ["eda", "aisw"], "note": ""}
+{"n": 28, "ai_role": "method", "hw": "design", "ai_hw": false, "areas": ["systems", "emerging"], "note": "Hopfield NN as chaotic dynamics, no learning"}
+{"n": 29, "ai_role": "method", "hw": "deploy", "ai_hw": false, "areas": ["arch"], "note": "scheduler for ML inference on edge GPU/DSP"}
+{"n": 30, "ai_role": "method", "hw": "design", "ai_hw": true, "areas": ["snn", "analog"], "note": ""}
+{"n": 31, "ai_role": "method", "hw": "design", "ai_hw": true, "areas": ["cim", "aihw", "arch"], "note": ""}
+{"n": 32, "ai_role": "motivation", "hw": "design", "ai_hw": false, "areas": ["arch", "proc"], "note": "FPGA graph-processing template; HLS framework, eda arguable"}
+{"n": 33, "ai_role": "method", "hw": "none", "ai_hw": false, "areas": ["biomed", "aisw"], "note": "on-chip energy only estimated"}
+{"n": 34, "ai_role": "method", "hw": "none", "ai_hw": false, "areas": ["eda", "aisw"], "note": ""}
+{"n": 35, "ai_role": "method", "hw": "design", "ai_hw": true, "areas": ["aihw"], "note": ""}
+{"n": 36, "ai_role": "method", "hw": "design", "ai_hw": true, "areas": ["aihw"], "note": ""}
+{"n": 37, "ai_role": "method", "hw": "design", "ai_hw": true, "areas": ["emerging", "cim", "aihw"], "note": ""}
+{"n": 38, "ai_role": "none", "hw": "design", "ai_hw": false, "areas": ["power"], "note": ""}
+{"n": 39, "ai_role": "method", "hw": "none", "ai_hw": false, "areas": ["arch"], "note": "GNN workload characterization; no hardware platform named"}
+{"n": 40, "ai_role": "none", "hw": "design", "ai_hw": false, "areas": ["rf"], "note": "MEMS resonator for filtering, not sensing"}
+{"n": 41, "ai_role": "motivation", "hw": "design", "ai_hw": false, "areas": ["test", "power"], "note": "BNN accelerator only test vehicle for AVS timing monitor"}
+{"n": 42, "ai_role": "method", "hw": "deploy", "ai_hw": false, "areas": ["aisw"], "note": ""}
+{"n": 43, "ai_role": "method", "hw": "none", "ai_hw": false, "areas": ["systems"], "note": "memristive NN stability/control theory, no learning"}
+{"n": 44, "ai_role": "method", "hw": "none", "ai_hw": false, "areas": ["biomed", "aisw"], "note": ""}
+{"n": 45, "ai_role": "none", "hw": "none", "ai_hw": false, "areas": ["dataconv", "comm"], "note": "calibration algorithm for sub-Nyquist sampler"}
+{"n": 46, "ai_role": "none", "hw": "design", "ai_hw": false, "areas": ["rf"], "note": ""}
+{"n": 47, "ai_role": "method", "hw": "none", "ai_hw": false, "areas": ["aisw"], "note": "targets CNN accelerators; no hardware built"}
+{"n": 48, "ai_role": "method", "hw": "none", "ai_hw": false, "areas": ["eda", "aisw"], "note": ""}
+{"n": 49, "ai_role": "none", "hw": "none", "ai_hw": false, "areas": ["eda", "emerging"], "note": ""}
+{"n": 50, "ai_role": "none", "hw": "design", "ai_hw": false, "areas": ["emerging", "memory"], "note": "CIM only mentioned as application"}
+{"n": 51, "ai_role": "method", "hw": "design", "ai_hw": true, "areas": ["emerging", "snn"], "note": "device dynamics mapped to RL learning rate"}
+{"n": 52, "ai_role": "method", "hw": "none", "ai_hw": false, "areas": ["power", "eda", "arch"], "note": "design-space exploration tool for LLM chiplets; no own hardware"}
+{"n": 53, "ai_role": "method", "hw": "none", "ai_hw": false, "areas": ["security", "aisw"], "note": ""}
+{"n": 54, "ai_role": "motivation", "hw": "design", "ai_hw": false, "areas": ["wireline", "proc"], "note": ""}
+{"n": 55, "ai_role": "none", "hw": "design", "ai_hw": false, "areas": ["power"], "note": ""}
+{"n": 56, "ai_role": "method", "hw": "deploy", "ai_hw": false, "areas": ["cim", "emerging", "aisw"], "note": "training algorithm validated on existing memristor system"}
+{"n": 57, "ai_role": "none", "hw": "none", "ai_hw": false, "areas": ["arch", "eda"], "note": "compiler; synthesizable CGRA used for evaluation"}
+{"n": 58, "ai_role": "method", "hw": "design", "ai_hw": true, "areas": ["comm", "aihw"], "note": "boosted-tree classifier hardware; implementation implied by 53 mW"}
+{"n": 59, "ai_role": "motivation", "hw": "none", "ai_hw": false, "areas": ["eda", "arch"], "note": "software platform; ML one target domain"}
+{"n": 60, "ai_role": "none", "hw": "deploy", "ai_hw": false, "areas": ["eda"], "note": "FPGA used as co-emulation platform"}

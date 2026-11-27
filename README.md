@@ -39,6 +39,17 @@ Nature Communications、Science Advances、Nature、Science、Nature Electronics
 ## 怎么运行
 - **自动：** GitHub Actions 每周日 22:00 UTC 运行（`.github/workflows/update.yml`），抓新论文、补摘要、重新生成网站，并把结果提交回仓库。
 - **手动：** 在仓库的 Actions 页面选 `weekly-update` → Run workflow。`all` 是抓取加生成，`build` 是只按当前规则重新生成，`history` 是执行 `config/backfill.yaml` 里还没做完的历史回填。
+- **打标签的几条约定（2026-11-27 抽检后定下）：**
+  - 先查全，再求准：宁可多标，不要漏标。一篇论文可以属于多个领域，"AI 加速器"和"AI 算法/应用"也可以同时出现。
+  - "AI 加速器"：为跑神经网络做的硬件（加速器、NPU、存算宏、忆阻器/光子神经网络、FPGA 实现、SNN/神经形态硬件），也包括自己不做硬件、研究 AI 硬件平台的系统工作（在加速器、NPU、GPU、PIM 上的调度、编译、映射、仿真、负载分析、推理服务）。判据（任一）：标题里有 AI 词和硬件词或"加速/acceleration"；摘要明确说是 AI 加速器；摘要里有具体的模型词 + 标题是计算引擎或神经网络器件 + 有硬件设计证据（流片、FPGA、存算，或体系结构仿真里的 accelerator、hardware、面积等说法）；标题点名神经网络 + 有实现；SNN/神经形态 + 有硬件实现；AI 词 + 系统工作用词 + AI 硬件平台用词（量化、剪枝等模型侧的标题除外）。用 AI 做布局、布线、设计优化的算设计自动化，不算 AI 硬件。
+  - "AI 算法/应用(无硬件设计)"：用了 AI，但论文本身没有设计硬件（只在 GPU、MCU 上部署算这一类）。有流片、FPGA、存算、混合信号等证据的不算；标题已经是 ADC、放大器、射频这类电路领域的（AI 只是工具或评测对象）也不算；标题是用 AI 做 EDA（布局、布线、尺寸优化、时序预测等）的例外，仍算。这里按标题判断是不是 EDA，不用刊会先验：TCAD、ICCAD 里做 AI 硬件的论文不会因为刊会豁免。
+  - 混沌、同步、时滞稳定性里的"神经网络"是动力系统，不算 AI。
+  - 领域标签除了看标题，也看摘要里的明确说法（如 successive-approximation ADC、phase-locked loop、buck converter），各领域的说法列在 `rules.yaml` 里。
+  - 刊会先验（`venues.yaml` 的标志）：`eda`（TCAD、ICCAD）的论文直接算"EDA/设计自动化"；`arch`（ISCA、MICRO、HPCA、ASPLOS、TC、TACO、CAL、IEEE Micro、TECS）直接算"体系结构/系统"；`fpga`（FPL、FCCM、FPGA、TRETS）直接算"FPGA/可重构计算"。数据转换器论文同时算"模拟电路"。
+  - "器件/工艺"：器件和工艺本身的研究（晶体管、GAA、nanosheet、CFET、BEOL、阈值开关器件），以及 3D 集成、TSV、晶圆级和异构集成；摘要里只说"用 14-nm FinFET 工艺实现"不算。
+  - "ASIC/流片"要有工艺节点（如 65-nm CMOS、0.18-μm BCD）、流片、测试芯片或实测；摘要里光说 IC、CMOS 不算。JSSC、ISSCC 只收有实测的芯片（venues.yaml 的 `silicon` 标志），这两处的论文直接算"ASIC/流片"和"流片实测"，综述和 ISSCC 大会报告除外。
+  - 后量子密码不算"量子计算"。
+  - 抽检办法：`audit/` 里有三份样本，都由独立的标注者只看标题和摘要盲标（见 `audit/README.md`）。改规则前后都跑 `python audit/score.py 旧规则 新规则`（AI 两个领域）和 `python audit/score.py --areas 旧规则 新规则`（随机 120 篇，所有领域）。
 - **改规则：** 修改 `config/rules.yaml` 并推送后，会自动只重新生成网站，不抓取。只有受影响的部分会重新分类（见下面"只重新分类有变化的论文"）。
 - **本地预览：** 运行 `python -m radar.run build` 生成 `site/data/`。第一次要从头分类，4.1 万篇约 6 分钟；之后只重算变化的部分，整个生成通常 2–3 秒。
 
@@ -58,9 +69,11 @@ Nature Communications、Science Advances、Nature、Science、Nature Electronics
 | `config/proceedings.yaml` | dblp 没收录、从 Crossref 补的会议届次（论文集名称） |
 | `config/backfill.yaml` | 历史回填请求（推送后由 Actions 执行，每个只做一次） |
 | `config/rules.yaml` | 分类规则（领域、信号、任务、硬件、方法、学习方式、类型、验证、方向档） |
+| `audit/` | 打标签的抽检：三份盲标样本（`labels_*.jsonl`，见 `audit/README.md`）和打分脚本 `audit/score.py`，改规则前后都跑一遍 |
 | `config/settings.yaml` | 回填起点、重试节奏、请求间隔等 |
 | `data/papers/YYYY/YYYY-MM.jsonl` | 论文存档，按上线月份分文件，一行一篇，以 DOI 为键 |
 | `data/runs/YYYY-MM-DD.json` | 每次运行的记录：新增、补到摘要、换档、出错 |
+| `data/changelog.jsonl` | 更新日志，概览页"更新日志"读它：每次抓取、回填、导入（dblp、Crossref 补会议、综合期刊）、补摘要追加一行（时间、类型、新论文、补到摘要、仍缺摘要、各刊会数字、错误）。只追加，git 按行合并（`.gitattributes` 的 `merge=union`）。日志上线前的记录由 `python -m radar.changelog --seed` 按 git 提交历史补出，标"重建" |
 | `data/state.json` | 每本期刊上次成功抓取的日期 |
 | `config/en.yaml` | 网站英文版的名称：标签、领域、方向档、主题组、期刊说明 |
 | `site/` | 网站页面。`site/data/` 每次运行时生成，不进仓库；本地预览前先运行 `python -m radar.run build` |

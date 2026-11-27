@@ -59,6 +59,40 @@ def today():
     return dt.datetime.now(dt.timezone.utc).date()
 
 
+CHANGELOG = os.path.join(DATA, "changelog.jsonl")
+
+
+def log_event(kind, store=None, new=(), filled=(), removed=0, errors=(), note=""):
+    """Append one line to data/changelog.jsonl, the update log shown on the overview page (append-only, never rewritten).
+    kind: weekly, history, push, dblp, procs, general, abstracts, programs, versions.
+    new / filled: DOIs of papers added / abstracts filled (or plain counts). With the store they are counted per venue,
+    and `pending` (papers still waiting for an abstract) is taken from it."""
+    per = {}
+    for i, dois in enumerate((new, filled)):
+        if isinstance(dois, int):
+            continue
+        for d in dois:
+            v = ((store.get(d) if store is not None else None) or {}).get("venue") or "?"
+            per.setdefault(v, [0, 0])[i] += 1
+    count = lambda x: x if isinstance(x, int) else len(x)
+    e = {"time": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "kind": kind,
+         "new": count(new), "filled": count(filled)}
+    if store is not None:
+        e["pending"] = sum(1 for r in store.records() if r.get("abstract_status") == "pending")
+    if removed:
+        e["removed"] = removed
+    if per:
+        e["per_venue"] = {v: per[v] for v in sorted(per, key=lambda v: (-per[v][0], -per[v][1], v))}
+    if errors:
+        e["errors"] = len(errors)
+        e["error_samples"] = [str(x)[:200] for x in list(errors)[:5]]
+    if note:
+        e["note"] = note
+    with open(CHANGELOG, "a", encoding="utf-8", newline="\n") as fh:
+        fh.write(json.dumps(e, ensure_ascii=False) + "\n")
+    return e
+
+
 def parse_date(s):
     return dt.date.fromisoformat(s) if s else None
 

@@ -7,6 +7,7 @@ site/data/index/YYYY.json one light entry per paper (no abstract), newest first,
 site/data/detail/YYYY-MM.json  {doi: {ab, au, vol, iss, pg}} for papers that went online in that month
 site/data/stats.json      aggregates for the overview page
 site/data/meta.json       tiers, areas, venues, run summaries
+site/data/changelog.json  the update log (data/changelog.jsonl), newest first
 """
 import datetime as dt
 import glob
@@ -14,7 +15,7 @@ import json
 import os
 import re
 
-from . import classcache, feeds, util
+from . import changelog, classcache, feeds, util
 from .classify import Rules
 from .store import Store, shard_of
 
@@ -26,10 +27,31 @@ def compact(x, tidx, tiers):
     """Index entry as written to site/data/index/YYYY.json: empty fields left out, tags and tier as numbers."""
     e = {"id": x["id"], "t": x["t"], "v": x["v"], "m": x["m"], "tr": tiers.index(x["tier"]),
          "g": [tidx[(d, n)] for d, ns in x["tags"].items() for n in ns]}
-    for k in ("au", "na", "d", "fs", "vi", "node", "ab", "tries", "kw"):
+    for k in ("au", "na", "d", "fs", "vi", "node", "ab", "tries", "kw", "ver", "url"):
         if x.get(k):
             e[k] = x[k]
     return e
+
+
+def versions_map(store, listed):
+    """data/versions.json (made by hand with python -m radar.versions): conference paper <-> journal version.
+    Returns {doi: [[other doi, venue, year], ...]} for both sides, only when both papers are shown."""
+    p = os.path.join(util.DATA, "versions.json")
+    out = {}
+    if not os.path.exists(p):
+        return out
+    with open(p, encoding="utf-8") as fh:
+        pairs = json.load(fh)["pairs"]
+    for x in pairs:
+        a, b = store.get(x["conf"]), store.get(x["journal"])
+        if x["conf"].startswith("prog:"):
+            continue
+        if not a or not b or a.get("venue") not in listed or b.get("venue") not in listed:
+            continue
+        for me, other in ((a, b), (b, a)):
+            y = (other.get("online_date") or str(other.get("year") or ""))[:4]
+            out.setdefault(me["doi"], []).append([other["doi"], other["venue"], y])
+    return out
 
 
 def build(verify=False):
@@ -44,6 +66,7 @@ def build(verify=False):
     recs = [r for r in store.records() if r.get("venue") in listed]   # venues removed from venues.yaml are not shown
     closed = set(util.load_yaml("general.yaml").get("abstract_closed") or []) if os.path.exists(os.path.join(util.CONFIG, "general.yaml")) else set()
     results = classcache.run(rules, recs, verify=verify)
+    ver = versions_map(store, listed)
     for r in recs:
         res = results[r["doi"]]
         tags = {}
@@ -61,7 +84,9 @@ def build(verify=False):
                       # "closed": the publisher does not release this abstract (still retried quietly in the background)
                       "ab": "closed" if r.get("abstract_status") == "pending" and r["venue"] in closed else r.get("abstract_status"),
                       "tries": r.get("abstract_attempts", 0), "m": m,
-                      "kw": (r.get("kw") or {}).get("groups")})
+                      "kw": (r.get("kw") or {}).get("groups"), "ver": ver.get(r["doi"]),
+                      # entry from the conference's own program site, no DOI yet: link to the program page
+                      "url": r.get("url") if r["doi"].startswith("prog:") else None})
         det = {"au": r.get("authors", []), "vol": r.get("volume"), "iss": r.get("issue"), "pg": r.get("pages")}
         if r.get("abstract"):
             det["ab"] = r["abstract"]
@@ -97,9 +122,13 @@ def build(verify=False):
     if os.path.isdir(os.path.join(OUT, "abs")) and not os.listdir(os.path.join(OUT, "abs")):
         os.rmdir(os.path.join(OUT, "abs"))
     # conference papers per edition year (the dblp year, i.e. the year the conference was held)
-    conf_year, conf_crossref, conf_listyears = {}, {}, {}
+    conf_year, conf_crossref, conf_listyears, conf_prog = {}, {}, {}, {}
     for r in recs:
-        if (r.get("dblp") or r.get("conf")) and r.get("year"):
+        prog = r["doi"].startswith("prog:")       # from the conference's own program site, no DOI yet
+        if (r.get("dblp") or r.get("conf") or prog) and r.get("year"):
+            if prog:
+                p = conf_prog.setdefault(r["venue"], {})
+                p[str(r["year"])] = p.get(str(r["year"]), 0) + 1
             d = conf_year.setdefault(r["venue"], {})
             d[str(r["year"])] = d.get(str(r["year"]), 0) + 1
             # list-page years the edition's papers sit in (a November conference can be dated the next January)
@@ -133,9 +162,11 @@ def build(verify=False):
     with open(os.path.join(OUT, "stats.json"), "w", encoding="utf-8", newline="\n") as fh:
         st = stats(index, venues, conf_year)
         st["conf_crossref"] = {v: sorted(ys) for v, ys in conf_crossref.items()}
+        st["conf_prog"] = conf_prog
         st["conf_listyears"] = {v: {y: ",".join(sorted(s)) for y, s in d.items()} for v, d in conf_listyears.items()}
         json.dump(st, fh, ensure_ascii=False)
     print(f"build: {len(index)} papers, {sum(1 for d in details.values() for x in d.values() if x.get('ab'))} abstracts in {len(details)} month files")
+    changelog.export(OUT)
     feeds.write(index, {r["doi"]: r for r in recs}, venues, rules)
 
 
@@ -186,7 +217,7 @@ def stats(index, venues, conf_year=None):
     for a, xs in ex.items():
         # representative examples: papers that belong to this area only, newest first
         best = sorted(xs, key=lambda x: (len(x["tags"].get("area", [])) != 1, -int((x["d"] or "0000-00-00").replace("-", ""))))[:3]
-        examples[a] = [{"id": x["id"], "t": x["t"], "v": x["v"], "tier": x["tier"]} for x in best]
+        examples[a] = [{"id": x["id"], "t": x["t"], "v": x["v"], "tier": x["tier"], "url": x.get("url")} for x in best]
     return {"months": months, "venue_month": vm, "venue_year": vy, "venue_totals": vt, "group_month": gm,
             "years": sorted({y for d in vy.values() for y in d if y.isdigit()}),
             "undated": sum(1 for x in index if not x["d"]),

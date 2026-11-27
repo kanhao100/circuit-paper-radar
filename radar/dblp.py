@@ -68,6 +68,7 @@ def main(argv=None):
     front = re.compile(util.SETTINGS["front_matter_regex"])
     store, today = Store(), util.today().isoformat()
     added = skipped = nodoi = 0
+    new = []
     for f in iter_dblp(a.dump, list(short_of)):
         year = int(f.get("year") or 0)
         if year < a.from_year:
@@ -89,12 +90,16 @@ def main(argv=None):
                    "first_seen": today, "abstract": None, "abstract_source": None, "abstract_status": "pending",
                    "abstract_attempts": 0, "abstract_last_try": None, "updated": today})
         added += 1
+        new.append(doi)
+    from .programs import retire
+    retire(store)                       # program-site entries (prog:...) now listed by dblp
     shards = store.save()
     import datetime as dt, json, os
     from .run import load_state, save_state
     state = load_state()
     state["dblp"] = {"imported": today, "dump_date": dt.date.fromtimestamp(os.path.getmtime(a.dump)).isoformat()}
     save_state(state)
+    util.log_event("dblp", store, new=new, note=f"dblp dump {state['dblp']['dump_date']}")
     print(f"dblp import: added {added}, skipped {skipped} (front matter/no authors), no DOI {nodoi}, "
           f"archive now {len(store)}, shards written {shards}")
 

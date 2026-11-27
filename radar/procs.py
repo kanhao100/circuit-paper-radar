@@ -58,7 +58,7 @@ def main(argv=None):
         return
     front = re.compile(util.SETTINGS["front_matter_regex"])
     store, today = Store(), util.today().isoformat()
-    total_added = 0
+    total_added, new, editions = 0, [], []
     for ed in util.load_yaml("proceedings.yaml")["editions"]:
         venue, year = confs[ed["venue"]], int(ed["year"])
         titles = ed["container"] if isinstance(ed["container"], list) else [ed["container"]]
@@ -84,8 +84,11 @@ def main(argv=None):
                         "abstract_last_try": None, "updated": today})
             if not a.dry_run:
                 store.put(rec)
+                new.append(rec["doi"])
             added += 1
         total_added += added
+        if added:
+            editions.append(f"{venue['short']} {year}")
         print(f"{venue['short']} {year}: Crossref {len(items)}, front matter {len(dropped)}, already in archive {present}, "
               f"{'would add' if a.dry_run else 'added'} {added}" + (f"  (DOI stems: {dict(stems)})" if len(stems) > 1 else ""))
         for t in dropped[:12]:
@@ -95,10 +98,13 @@ def main(argv=None):
     if a.dry_run:
         print(f"dry run: would add {total_added}")
         return
+    from .programs import retire
+    retire(store)                       # program-site entries (prog:...) whose real record has now arrived
     shards = store.save()
     state = load_state()
     state["procs"] = {"imported": today}
     save_state(state)
+    util.log_event("procs", store, new=new, note=", ".join(editions))
     print(f"Crossref proceedings import: added {total_added}, archive now {len(store)}, shards written {shards}")
 
 

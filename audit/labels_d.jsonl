@@ -1,0 +1,70 @@
+{"n": 2, "cls": "aisw", "note": ""}
+{"n": 3, "cls": "aisw", "note": "new model; MAX78000/Coral deployment is demonstration"}
+{"n": 8, "cls": "neither", "note": "NN only as function approximator in adaptive control"}
+{"n": 9, "cls": "aisw", "note": ""}
+{"n": 10, "cls": "aisw", "note": "algorithmic LSTM approximation, evaluated on CPU"}
+{"n": 15, "cls": "aisw", "note": ""}
+{"n": 17, "cls": "aihw", "note": "DNN model leakage via GPU execution side channel"}
+{"n": 18, "cls": "aisw", "note": ""}
+{"n": 22, "cls": "aisw", "note": ""}
+{"n": 23, "cls": "aisw", "note": ""}
+{"n": 27, "cls": "aisw", "note": ""}
+{"n": 29, "cls": "aihw", "note": ""}
+{"n": 33, "cls": "aisw", "note": ""}
+{"n": 34, "cls": "aisw", "note": ""}
+{"n": 39, "cls": "aihw", "note": ""}
+{"n": 42, "cls": "aihw", "note": "benchmarks scaled CNNs on CPU/GPU/FPGA; compression angle too"}
+{"n": 43, "cls": "neither", "note": ""}
+{"n": 44, "cls": "aisw", "note": ""}
+{"n": 47, "cls": "aisw", "note": "weight transformation for accelerators; hardware-friendly quantization"}
+{"n": 48, "cls": "aisw", "note": ""}
+{"n": 52, "cls": "aihw", "note": ""}
+{"n": 53, "cls": "aisw", "note": ""}
+{"n": 56, "cls": "aisw", "note": "training algorithm for memristor CIM; aihw arguable"}
+{"n": 63, "cls": "aihw", "note": "overview of AI chips; abstract vague"}
+{"n": 65, "cls": "aihw", "note": ""}
+{"n": 67, "cls": "aisw", "note": ""}
+{"n": 71, "cls": "aisw", "note": ""}
+{"n": 73, "cls": "aisw", "note": ""}
+{"n": 74, "cls": "aisw", "note": ""}
+{"n": 75, "cls": "aihw", "note": "cloud-edge inference partitioning/serving; DRL algorithm inside"}
+{"n": 80, "cls": "aisw", "note": "compression/tuning framework with minor hardware scheduling"}
+{"n": 87, "cls": "aihw", "note": ""}
+{"n": 93, "cls": "aisw", "note": ""}
+{"n": 96, "cls": "aisw", "note": ""}
+{"n": 97, "cls": "aihw", "note": "weight mapping for RRAM fault tolerance"}
+{"n": 98, "cls": "aisw", "note": "model-level fault sensitivity; aihw reliability arguable"}
+{"n": 100, "cls": "aihw", "note": ""}
+{"n": 105, "cls": "aisw", "note": ""}
+{"n": 110, "cls": "aisw", "note": ""}
+{"n": 111, "cls": "aisw", "note": ""}
+{"n": 113, "cls": "aisw", "note": ""}
+{"n": 117, "cls": "aisw", "note": ""}
+{"n": 119, "cls": "aihw", "note": "structured pruning plus SIMD-aware GPU kernels; aisw arguable"}
+{"n": 120, "cls": "aisw", "note": ""}
+{"n": 204, "cls": "aihw", "note": ""}
+{"n": 206, "cls": "aihw", "note": ""}
+{"n": 211, "cls": "aisw", "note": ""}
+{"n": 212, "cls": "aisw", "note": ""}
+{"n": 213, "cls": "aihw", "note": ""}
+{"n": 218, "cls": "aihw", "note": ""}
+{"n": 221, "cls": "aisw", "note": ""}
+{"n": 224, "cls": "aihw", "note": ""}
+{"n": 225, "cls": "aisw", "note": ""}
+{"n": 232, "cls": "aisw", "note": ""}
+{"n": 234, "cls": "aisw", "note": "compiler-aware pruning search; phone deployment"}
+{"n": 236, "cls": "aisw", "note": ""}
+{"n": 238, "cls": "aisw", "note": ""}
+{"n": 240, "cls": "aisw", "note": ""}
+{"n": 241, "cls": "aisw", "note": "undervolting the ML detector's hardware; aihw arguable"}
+{"n": 242, "cls": "aisw", "note": "training BNNs to match accelerator overflow"}
+{"n": 245, "cls": "aihw", "note": ""}
+{"n": 246, "cls": "aisw", "note": ""}
+{"n": 251, "cls": "aisw", "note": ""}
+{"n": 257, "cls": "aihw", "note": ""}
+{"n": 269, "cls": "aihw", "note": ""}
+{"n": 273, "cls": "aihw", "note": "review of RRAM neuromorphic circuits; hardware-centric"}
+{"n": 275, "cls": "aisw", "note": ""}
+{"n": 277, "cls": "aisw", "note": ""}
+{"n": 279, "cls": "aisw", "note": ""}
+{"n": 280, "cls": "aisw", "note": ""}

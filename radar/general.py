@@ -264,8 +264,9 @@ def main(argv=None):
         from .run import load_state, save_state
         from .store import Store
         store, state = Store(), load_state()
-        update_store(store, util.today(), a.since, a.until, prune=a.prune)
+        g = update_store(store, util.today(), a.since, a.until, prune=a.prune)
         store.save()
+        util.log_event("general", store, new=g["new"], removed=g["pruned"], note=f"{a.since}..{a.until}")
         if a.until >= util.today().isoformat():
             state.setdefault("general", {})["last_ok"] = util.today().isoformat()
             save_state(state)

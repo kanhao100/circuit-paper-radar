@@ -1,0 +1,60 @@
+{"n": 361, "areas": ["dataconv", "analog"], "primary": "dataconv", "note": ""}
+{"n": 362, "areas": ["aihw", "proc", "aisw"], "primary": "aihw", "note": "gesture-recognition processor; clustering/feature ML, not strictly NN"}
+{"n": 363, "areas": ["cim", "aihw", "aisw", "dataconv"], "primary": "cim", "note": "quantization framework; ADC resolution reduction"}
+{"n": 364, "areas": ["quantum", "rf", "clock"], "primary": "quantum", "note": ""}
+{"n": 365, "areas": ["aisw", "security"], "primary": "aisw", "note": ""}
+{"n": 366, "areas": ["systems", "powerelec", "security"], "primary": "systems", "note": "control theory for power grid under DoS attacks"}
+{"n": 367, "areas": ["aihw", "aisw", "eda"], "primary": "aihw", "note": ""}
+{"n": 368, "areas": ["systems", "aisw"], "primary": "systems", "note": "ADP/value iteration optimal control"}
+{"n": 369, "areas": ["aisw"], "primary": "aisw", "note": ""}
+{"n": 370, "areas": ["aisw", "security"], "primary": "aisw", "note": "software vulnerability detection via GNN"}
+{"n": 371, "areas": ["eda", "test", "aisw"], "primary": "eda", "note": "soft-error-aware design optimization"}
+{"n": 372, "areas": ["sensor", "imager", "rf"], "primary": "sensor", "note": "talk; optical/mmWave/ultrasonic sensing for AVs"}
+{"n": 373, "areas": ["device", "eda", "proc"], "primary": "device", "note": "DTCO: BEOL routability, pin access"}
+{"n": 374, "areas": ["security", "comm"], "primary": "security", "note": "image data hiding"}
+{"n": 375, "areas": ["biomed"], "primary": "biomed", "note": ""}
+{"n": 376, "areas": ["arith"], "primary": "arith", "note": ""}
+{"n": 377, "areas": ["power"], "primary": "power", "note": "'learning' is hash-table predictor, not ML"}
+{"n": 378, "areas": ["wireline", "clock"], "primary": "wireline", "note": ""}
+{"n": 379, "areas": ["biomed", "analog"], "primary": "biomed", "note": ""}
+{"n": 380, "areas": ["arch", "arith", "proc"], "primary": "arch", "note": "FPGA robotics dynamics accelerator"}
+{"n": 381, "areas": ["wireline", "analog", "power"], "primary": "wireline", "note": "optical receiver TIA with integrated LDO"}
+{"n": 382, "areas": ["dataconv", "analog", "sensor"], "primary": "dataconv", "note": "TAC for particle-detector readout"}
+{"n": 383, "areas": ["security", "aihw"], "primary": "security", "note": ""}
+{"n": 384, "areas": ["comm"], "primary": "comm", "note": ""}
+{"n": 385, "areas": ["clock", "analog"], "primary": "clock", "note": ""}
+{"n": 386, "areas": ["eda", "aisw"], "primary": "eda", "note": ""}
+{"n": 387, "areas": ["power"], "primary": "power", "note": ""}
+{"n": 388, "areas": ["aihw", "cim", "arch", "memory"], "primary": "aihw", "note": ""}
+{"n": 389, "areas": ["biomed", "analog", "sensor"], "primary": "biomed", "note": ""}
+{"n": 390, "areas": ["aihw", "eda", "arch"], "primary": "aihw", "note": ""}
+{"n": 391, "areas": ["cim", "memory", "arch"], "primary": "cim", "note": "CAM accelerator for LiDAR point clouds"}
+{"n": 392, "areas": ["arch"], "primary": "arch", "note": ""}
+{"n": 393, "areas": ["aihw", "arith", "aisw"], "primary": "aihw", "note": ""}
+{"n": 394, "areas": ["rf"], "primary": "rf", "note": ""}
+{"n": 395, "areas": ["systems"], "primary": "systems", "note": ""}
+{"n": 396, "areas": ["biomed", "aisw", "comm"], "primary": "biomed", "note": "genomic signal processing; borderline biomed"}
+{"n": 397, "areas": ["cim", "dataconv", "emerging", "aihw"], "primary": "cim", "note": ""}
+{"n": 398, "areas": ["security", "comm"], "primary": "security", "note": ""}
+{"n": 399, "areas": ["arch"], "primary": "arch", "note": "datacenter thermal-aware job placement"}
+{"n": 400, "areas": ["aihw", "arch"], "primary": "aihw", "note": ""}
+{"n": 401, "areas": ["systems", "powerelec"], "primary": "systems", "note": "maglev levitation control"}
+{"n": 402, "areas": ["test", "device", "dataconv", "analog"], "primary": "test", "note": "on-die Vth process monitor"}
+{"n": 403, "areas": ["cim", "memory", "aihw", "security"], "primary": "cim", "note": "HDC near-memory; RNG for training security"}
+{"n": 404, "areas": ["arch", "security", "proc"], "primary": "arch", "note": ""}
+{"n": 405, "areas": ["eda"], "primary": "eda", "note": ""}
+{"n": 406, "areas": ["arch", "memory", "test"], "primary": "arch", "note": "SSD wear leveling/lifetime"}
+{"n": 407, "areas": ["eda", "aisw"], "primary": "eda", "note": ""}
+{"n": 408, "areas": ["wireline", "quantum", "dataconv"], "primary": "wireline", "note": ""}
+{"n": 409, "areas": ["security", "arch"], "primary": "security", "note": ""}
+{"n": 410, "areas": ["snn", "aihw", "imager"], "primary": "snn", "note": "DVS/AER event input"}
+{"n": 411, "areas": ["dataconv", "sensor"], "primary": "dataconv", "note": ""}
+{"n": 412, "areas": ["systems"], "primary": "systems", "note": ""}
+{"n": 413, "areas": ["arch", "aihw"], "primary": "arch", "note": "keynote talk"}
+{"n": 414, "areas": ["eda"], "primary": "eda", "note": ""}
+{"n": 415, "areas": ["arch", "eda"], "primary": "arch", "note": "CGRA mapping compiler; placement/routing"}
+{"n": 416, "areas": ["dataconv"], "primary": "dataconv", "note": ""}
+{"n": 417, "areas": ["security", "arch"], "primary": "security", "note": ""}
+{"n": 418, "areas": ["eda", "biomed"], "primary": "eda", "note": "microfluidic biochip design automation"}
+{"n": 419, "areas": ["quantum", "device", "eda"], "primary": "quantum", "note": ""}
+{"n": 420, "areas": ["biomed", "imager", "analog"], "primary": "biomed", "note": ""}

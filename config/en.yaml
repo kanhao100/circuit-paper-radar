@@ -16,7 +16,7 @@ names:
   SNN/神经形态: SNN / neuromorphic
   存算一体/近存计算: Compute-in-memory / near-memory
   AI 加速器: AI accelerators
-  AI 算法/应用(未见硬件): AI algorithms / apps (no hardware)
+  AI 算法/应用(无硬件设计): AI algorithms / apps (no hardware design)
   生物医学电路与系统: Biomedical circuits & systems
   传感器与读出接口: Sensors & readout
   图像/视觉传感器: Image / vision sensors
@@ -38,6 +38,9 @@ names:
   量子计算: Quantum computing
   电力电子/电机/电网: Power electronics / motors / grid
   电路理论/非线性/控制: Circuit theory / nonlinear / control
+  FPGA/可重构计算: FPGA / reconfigurable computing
+  器件/工艺: Devices / process technology
+  显示驱动: Display drivers
   # signal
   ECoG/颅内EEG: ECoG / intracranial EEG
   神经电生理(侵入式): Invasive neural recording
@@ -149,7 +152,7 @@ area_desc:
   SNN/神经形态: Spiking neural networks, neuromorphic chips and devices, brain-inspired and reservoir computing
   存算一体/近存计算: In-memory computing (SRAM/RRAM/eDRAM CIM macros), near-memory and near-sensor computing
   AI 加速器: Accelerators, processors and NPUs for neural networks (DNNs, CNNs, Transformers, LLMs), SNN accelerators included (they also count as SNN / neuromorphic)
-  AI 算法/应用(未见硬件): Uses neural networks or machine learning, but no hardware implementation shows in the title or abstract
+  AI 算法/应用(无硬件设计): Uses neural networks or machine learning without designing hardware of its own (no tape-out, FPGA, RTL, compute-in-memory or mixed-signal evidence; models deployed on GPUs or MCUs count here). Circuit papers that merely use AI as a tool are not included
   生物医学电路与系统: Physiological signal acquisition, neural interfaces and stimulation, implantable and wearable devices, diagnosis
   传感器与读出接口: Sensor readout circuits, MEMS, temperature/capacitance/current sensing interfaces
   图像/视觉传感器: CMOS image sensors, SPADs, LiDAR, event cameras
@@ -171,6 +174,9 @@ area_desc:
   量子计算: Cryo-CMOS, qubit control and readout, quantum circuit compilation
   电力电子/电机/电网: Motor drives, inverters, power grid and renewables
   电路理论/非线性/控制: Chaos, bifurcation, nonlinear dynamics, observers and control, graph signal processing
+  FPGA/可重构计算: FPGA architecture and CAD, accelerators and systems on FPGAs, HLS, CGRAs and other reconfigurable computing
+  器件/工艺: Transistor and process technology (FinFET, GAA, CFET, FD-SOI), device modeling, back-end interconnect, layout effects, 3D, wafer-scale and heterogeneous integration
+  显示驱动: 'Display driver and pixel circuits: AMOLED, micro-LED and LCD driving and compensation'
 
 venue_desc:
   JSSC: Top chip-design journal; often extended ISSCC papers

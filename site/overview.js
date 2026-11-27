@@ -92,6 +92,113 @@ function spark(values, months) {   // values: {year: n}; months: the years to dr
   }).join("")}</svg>`;
 }
 
+// venue table: topic groups start folded
+const openGroups = new Set();
+function setGroup(tr, open) {
+  const g = tr.dataset.g;
+  open ? openGroups.add(tr.dataset.name) : openGroups.delete(tr.dataset.name);
+  tr.setAttribute("aria-expanded", open);
+  tr.querySelector(".caret").textContent = open ? "▾" : "▸";
+  document.querySelectorAll(`#venueRows tr[data-g="${g}"]:not(.grp)`).forEach(r => { r.hidden = !open; });
+}
+function syncFoldAll() {
+  const all = [...document.querySelectorAll("#venueRows tr.grp")];
+  $("venueAll").textContent = all.length && all.every(r => r.getAttribute("aria-expanded") === "true") ? t("全部收起") : t("全部展开");
+}
+$("venueRows").addEventListener("click", e => {
+  const tr = e.target.closest("tr.grp");
+  if (!tr || e.target.closest("a")) return;
+  setGroup(tr, tr.getAttribute("aria-expanded") !== "true");
+  syncFoldAll();
+});
+$("venueRows").addEventListener("keydown", e => {
+  const tr = e.target.closest("tr.grp");
+  if (!tr || (e.key !== "Enter" && e.key !== " ")) return;
+  e.preventDefault();
+  setGroup(tr, tr.getAttribute("aria-expanded") !== "true");
+  syncFoldAll();
+});
+$("venueAll").addEventListener("click", () => {
+  const all = [...document.querySelectorAll("#venueRows tr.grp")];
+  const open = !all.every(r => r.getAttribute("aria-expanded") === "true");
+  all.forEach(r => setGroup(r, open));
+  syncFoldAll();
+});
+
+// area cards: start folded, same pattern as the venue groups
+const openAreas = new Set();
+function setArea(card, open) {
+  open ? openAreas.add(card.dataset.name) : openAreas.delete(card.dataset.name);
+  const h = card.querySelector("h3.fold");
+  h.setAttribute("aria-expanded", open);
+  h.querySelector(".caret").textContent = open ? "▾" : "▸";
+  card.querySelector(".more").hidden = !open;
+}
+function syncAreaAll() {
+  const all = [...document.querySelectorAll("#areaCards .card")];
+  $("areaAll").textContent = all.length && all.every(c => openAreas.has(c.dataset.name)) ? t("全部收起") : t("全部展开");
+}
+const areaToggle = e => {
+  const h = e.target.closest("h3.fold");
+  if (!h) return;
+  if (e.type === "keydown") { if (e.key !== "Enter" && e.key !== " ") return; e.preventDefault(); }
+  const card = h.closest(".card");
+  setArea(card, !openAreas.has(card.dataset.name));
+  syncAreaAll();
+};
+$("areaCards").addEventListener("click", areaToggle);
+$("areaCards").addEventListener("keydown", areaToggle);
+$("areaAll").addEventListener("click", () => {
+  const all = [...document.querySelectorAll("#areaCards .card")];
+  const open = !all.every(c => openAreas.has(c.dataset.name));
+  all.forEach(c => setArea(c, open));
+  syncAreaAll();
+});
+
+// update log (site/data/changelog.json): one row per run or import, newest first; a row opens its per-venue numbers
+const LOG_KIND = { weekly: "每周抓取", history: "历史回填", push: "推送后补摘要", dblp: "dblp 导入", procs: "Crossref 补会议",
+  general: "综合期刊导入", abstracts: "补摘要", programs: "会议官网日程", versions: "论文版本匹配", manual: "手动调整" };
+const logKind = k => LANG === "en" ? t("LOG_" + k) : LOG_KIND[k] || k;
+const fmtTime = s => {   // UTC "2026-11-27T14:28Z" -> reader's local "2026-11-27 22:28"
+  const d = new Date(s);
+  if (isNaN(d)) return s;
+  const p = n => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+};
+function renderLog(log) {
+  if (!log.length) { $("logRows").innerHTML = `<tr><td class="l hint" colspan="6">${t("还没有更新记录。")}</td></tr>`; return; }
+  $("logRows").innerHTML = log.map((e, i) => {
+    const per = Object.entries(e.per_venue || {});
+    const list = k => per.filter(([, c]) => c[k]).map(([v, c]) => `${esc(v)} ${c[k]}`).join(" · ");
+    const detail = [
+      list(0) && `<div>${t("新论文：")}${list(0)}</div>`,
+      list(1) && `<div>${t("补到摘要：")}${list(1)}</div>`,
+      e.removed && `<div>${esc(t("移除 {n} 篇", { n: e.removed }))}</div>`,
+      e.note && `<div>${t("说明：")}${esc(e.note)}</div>`,
+      (e.error_samples || []).length && `<div>${t("错误：")}${e.error_samples.map(esc).join("<br>")}</div>`,
+      e.commit && `<div class="hint">${esc(t("按 git 提交 {c} 重建", { c: e.commit }))}</div>`,
+    ].filter(Boolean).join("");
+    return `<tr class="ev" data-i="${i}" tabindex="0" aria-expanded="false">
+      <td class="l mono">${esc(fmtTime(e.time))}</td>
+      <td class="l"><span class="caret" aria-hidden="true">▸</span>${esc(logKind(e.kind))}${e.reconstructed ? ` <span class="kind">${t("重建")}</span>` : ""}</td>
+      <td class="mono">${e.new ? "+" + e.new : "0"}${e.removed ? ` <span class="hint">−${e.removed}</span>` : ""}</td>
+      <td class="mono">${e.filled || 0}</td><td class="mono">${e.pending ?? ""}</td>
+      <td class="mono${e.errors ? " warn" : ""}">${e.errors || 0}</td></tr>
+      <tr class="evd" data-i="${i}" hidden><td class="l" colspan="6">${detail || "—"}</td></tr>`;
+  }).join("");
+}
+function toggleLog(tr) {
+  const open = tr.getAttribute("aria-expanded") !== "true";
+  tr.setAttribute("aria-expanded", open);
+  tr.querySelector(".caret").textContent = open ? "▾" : "▸";
+  tr.nextElementSibling.hidden = !open;
+}
+$("logRows").addEventListener("click", e => { const tr = e.target.closest("tr.ev"); if (tr) toggleLog(tr); });
+$("logRows").addEventListener("keydown", e => {
+  const tr = e.target.closest("tr.ev");
+  if (tr && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); toggleLog(tr); }
+});
+
 let draw = () => {};
 function render(meta, stats) {
   setNames(meta);
@@ -130,32 +237,38 @@ function render(meta, stats) {
   $("chartNote").textContent = t("颜色按方向分，同一方向的期刊和会议同色；右边可以切换只看期刊或只看会议。期刊按论文上线日期统计（Early Access 也算上线），会议按 OpenAlex 记录的发表日期统计。{y} 年只统计到 {last}（最近一次更新）。", { y: last.slice(0, 4), last })
     + (stats.undated ? t("还有 {n} 篇会议论文暂时只有年份、没有具体日期：按年统计时计入当年，按月统计时不计入。", { n: stats.undated }) : "");
 
+  // topic groups fold: only the group rows show until one is opened (state kept across language switches)
   const rows = [];
-  groups.forEach(g => {
+  groups.forEach((g, gi) => {
     const vs = meta.venues.filter(v => v.group === g);
     const n = vs.reduce((s, v) => s + ((stats.venue_totals[v.short] || {}).n || 0), 0);
     const nj = vs.filter(v => kindOf(v) === "journal").length, nc = vs.length - nj;
-    rows.push(`<tr class="grp"><td colspan="7">${esc(nm(g))} · ${[nj ? t("{nj} 本期刊_", { nj }) : "", nc ? t("{nc} 个会议_", { nc }) : ""].filter(Boolean).join(t("、"))} · ${t("{n} 篇_", { n })}${
+    const open = openGroups.has(g);
+    rows.push(`<tr class="grp fold" data-g="${gi}" data-name="${esc(g)}" tabindex="0" aria-expanded="${open}"><td colspan="7"><span class="caret" aria-hidden="true">${open ? "▾" : "▸"}</span>${esc(nm(g))} · ${[nj ? t("{nj} 本期刊_", { nj }) : "", nc ? t("{nc} 个会议_", { nc }) : ""].filter(Boolean).join(t("、"))} · ${t("{n} 篇_", { n })}${
       g === GEN ? `<span class="hint" style="font-weight:400">${t("　不整本收录，只收标题或摘要命中电路、体系结构、SNN/神经形态等关键词的论文")}</span>` : ""}</td></tr>`);
     vs.forEach(v => {
       const tot = stats.venue_totals[v.short] || { n: 0, ok: 0 };
-      rows.push(`<tr${v.highlight ? ` class="hl" title="${t("重点关注")}"` : ""}><td class="l"><b>${esc(v.short)}</b>${kindOf(v) === "conference" ? ` <span class="kind">${t("会议_kind")}</span>` : ""}</td><td class="l">${esc(v.name)}<div class="full">${esc(vdesc(v))}</div></td><td class="l">${esc(v.publisher)}</td>
+      rows.push(`<tr data-g="${gi}"${open ? "" : " hidden"}${v.highlight ? ` class="hl" title="${t("重点关注")}"` : ""}><td class="l"><b>${esc(v.short)}</b>${kindOf(v) === "conference" ? ` <span class="kind">${t("会议_kind")}</span>` : ""}</td><td class="l">${esc(v.name)}<div class="full">${esc(vdesc(v))}</div></td><td class="l">${esc(v.publisher)}</td>
         <td class="mono">${tot.n}</td><td class="mono">${tot.n ? Math.round(tot.ok / tot.n * 100) : 0}%</td><td class="l">${spark(stats.venue_year[v.short] || {}, years)}</td>
         <td><a href="index.html?venue=${encodeURIComponent(v.short)}&${ALL}">${t("看论文")}</a></td></tr>`);
     });
   });
   $("venueRows").innerHTML = rows.join("");
+  syncFoldAll();
 
   const counts = stats.area_counts, maxA = Math.max(...Object.values(counts), 1);
-  $("areaNote").textContent = t("领域按标题判断（核心方向也看摘要），一篇论文可以属于多个领域。另有 {n} 篇没有归入任何领域，可以在论文列表的\"领域\"里选\"未归入领域\"查看。", { n: stats.no_area });
+  $("areaNote").textContent = t("领域按标题和摘要里的明确说法判断，部分刊会的论文直接归入对应领域（如 TCAD、ICCAD 归入 EDA），一篇论文可以属于多个领域。点领域名展开说明和例子。另有 {n} 篇没有归入任何领域，可以在论文列表的\"领域\"里选\"未归入领域\"查看。", { n: stats.no_area });
+  // area cards fold to name, count and share bar; the name opens the description, top venues and examples
   $("areaCards").innerHTML = meta.areas.filter(a => counts[a.name]).sort((a, b) => counts[b.name] - counts[a.name]).map(a => {
     const tops = (stats.area_venues[a.name] || []).map(([v, n]) => `${esc(v)} ${n}`).join(" · ");
-    const ex = (stats.area_examples[a.name] || []).map(x => `<li><a href="https://doi.org/${esc(x.id)}" target="_blank" rel="noopener">${esc(x.t)}</a> <span class="hint">${esc(x.v)}</span></li>`).join("");
-    return `<div class="card"><h3><span>${esc(nm(a.name))}</span><span class="mono">${counts[a.name]}</span></h3>
+    const ex = (stats.area_examples[a.name] || []).map(x => `<li><a href="${esc(x.url || "https://doi.org/" + x.id)}" target="_blank" rel="noopener">${esc(x.t)}</a> <span class="hint">${esc(x.v)}</span></li>`).join("");
+    const open = openAreas.has(a.name);
+    return `<div class="card" data-name="${esc(a.name)}"><h3 class="fold" tabindex="0" role="button" aria-expanded="${open}"><span><span class="caret" aria-hidden="true">${open ? "▾" : "▸"}</span>${esc(nm(a.name))}</span><span class="mono">${counts[a.name]}</span></h3>
       <div class="share"><span style="width:${(counts[a.name] / maxA * 100).toFixed(1)}%"></span></div>
-      <p>${esc(adesc(a))}</p><p>${t("主要来自：")}${tops}</p><ul>${ex}</ul>
-      <a href="index.html?area=${encodeURIComponent(a.name)}&${ALL}">${t("看这个领域的全部论文")}</a></div>`;
+      <div class="more"${open ? "" : " hidden"}><p>${esc(adesc(a))}</p><p>${t("主要来自：")}${tops}</p><ul>${ex}</ul>
+      <a href="index.html?area=${encodeURIComponent(a.name)}&${ALL}">${t("看这个领域的全部论文")}</a></div></div>`;
   }).join("");
+  syncAreaAll();
 
   $("tierRows").innerHTML = meta.tiers.map(tr => {
     const code = /^[SABCDE] /.test(tr) ? tr[0] : "O";
@@ -181,18 +294,24 @@ function render(meta, stats) {
 // conferences: one row per conference, one column per edition year; tells which edition is due for import
 function renderConfs(meta, stats) {
   const today = meta.generated.slice(0, 10), Y = +today.slice(0, 4), M = +today.slice(5, 7);
-  const years = []; for (let y = 2018; y <= Y; y++) years.push(y);
+  const cp = stats.conf_prog || {};
+  const ahead = Object.values(cp).some(ys => ys[String(Y + 1)]);    // next year's program already scraped (e.g. ISSCC in November)
+  const years = []; for (let y = 2018; y <= Y + (ahead ? 1 : 0); y++) years.push(y);
   const confs = meta.venues.filter(v => v.kind === "conference");
   const d = meta.dblp || {}, cr = stats.conf_crossref || {};
   const nCr = Object.values(cr).reduce((s, ys) => s + ys.length, 0);
   $("confNote").textContent = t("会议一年一届，论文目录来自 dblp")
     + (d.imported ? t("（上次导入 {i}，用的是 {d} 的 dblp 全库文件）", { i: d.imported, d: d.dump_date }) : "")
     + (nCr ? t("；dblp 没收录的 {n} 届从 Crossref 补{p}，表里数字带 * 的就是", { n: nCr, p: meta.procs && meta.procs.imported ? t("（上次 {d}）", { d: meta.procs.imported }) : "" }) : "")
+    + t("；带\"预\"的数字含会议官网日程里抓的论文（python -m radar.programs，网址在 config/programs.yaml）")
     + t("。dblp 一般在会后 1–3 个月收录。表里出现\"待收录\"，就是该更新了：下载新的 dblp 全库文件（dblp.org/xml/dblp.xml.gz），运行 python -m radar.dblp 文件路径，再推送，GitHub Actions 会自动补摘要。dblp 迟迟不收录的届次（比如 VLSI 2025–26、ESSERC），可以从 Crossref 按论文集名称补：把这一届加进 config/proceedings.yaml，运行 python -m radar.procs，再推送。");
   const cell = (v, y) => {
     const n = ((stats.conf_year || {})[v.short] || {})[String(y)] || 0;
     const viaCr = (cr[v.short] || []).includes(String(y));
-    if (n) return `<td class="mono"${viaCr ? ` title="${t("dblp 没收录这一届，论文目录来自 Crossref")}"` : ""}><a href="index.html?venue=${encodeURIComponent(v.short)}&years=${((stats.conf_listyears || {})[v.short] || {})[String(y)] || y}">${n}</a>${viaCr ? '<span class="cr">*</span>' : ""}</td>`;
+    const np = (cp[v.short] || {})[String(y)] || 0;
+    const tip = np ? t("其中 {p} 篇来自会议官网的日程（还没有 DOI，dblp/出版社收录后自动换成正式条目）", { p: np }) : viaCr ? t("dblp 没收录这一届，论文目录来自 Crossref") : "";
+    if (n) return `<td class="mono"${tip ? ` title="${esc(tip)}"` : ""}><a href="index.html?venue=${encodeURIComponent(v.short)}&years=${((stats.conf_listyears || {})[v.short] || {})[String(y)] || y}">${n}</a>${np ? `<span class="pv">${t("预")}</span>` : viaCr ? '<span class="cr">*</span>' : ""}</td>`;
+    if (y > Y) return "<td></td>";
     if (y < Y || (v.month && v.month + 2 < M)) {
       if (y === Y) return `<td><span class="cst due" title="${esc(t("按惯例 {mon}开会，现在应该开完了，但还没有这一届的论文目录", { mon: mon(v.month) }))}">${t("待收录")}</span></td>`;
       return `<td><span class="cst gap" title="${t("dblp 和 Crossref 都没有这一届，或者这一年没开会")}">${t("缺")}</span></td>`;
@@ -201,6 +320,8 @@ function renderConfs(meta, stats) {
     return `<td><span class="cst" title="${esc(t("今年通常 {mon}开", { mon: mon(v.month) }))}">${t("未开")}</span></td>`;
   };
   const next = v => {
+    if ((cp[v.short] || {})[String(Y + 1)]) return t("{y} 届论文已从官网日程抓到，等正式收录", { y: Y + 1 });
+    if ((cp[v.short] || {})[String(Y)]) return t("{y} 届论文已从官网日程抓到，等 dblp 收录", { y: Y });
     const have = ((stats.conf_year || {})[v.short] || {})[String(Y)];
     if (have) return t("下一届 {y} 年 {mon}左右", { y: Y + 1, mon: mon(v.month) });
     if (v.month && v.month <= M) return t("{y} 届开完了，等 dblp 或 Crossref 收录后导入", { y: Y });
@@ -222,3 +343,7 @@ Promise.all([fetch("data/meta.json", {cache: "no-cache"}).then(r => r.json()), f
     onLang(() => render(m, s));
   })
   .catch(e => { $("sub").textContent = t("数据没有载入（{e}）。", { e: e.message }); });
+// the log loads on its own; an old build without it simply hides the section
+fetch("data/changelog.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : Promise.reject())
+  .then(log => { renderLog(log); onLang(() => renderLog(log)); })
+  .catch(() => { $("log").hidden = true; });
