@@ -92,6 +92,7 @@ function spark(values, months) {   // values: {year: n}; months: the years to dr
   }).join("")}</svg>`;
 }
 
+let draw = () => {};
 function render(meta, stats) {
   setNames(meta);
   const total = meta.total;
@@ -113,17 +114,17 @@ function render(meta, stats) {
       Object.entries((byYear ? stats.venue_year : stats.venue_month)[v.short] || {}).forEach(([k, n]) => { if (k) vals[k] = (vals[k] || 0) + n; }));
     return { name: g, color, values: vals };
   }).filter(s => Object.keys(s.values).length);
-  const sel = $("monthView");
-  sel.innerHTML += `<optgroup label="${t("单本期刊或会议")}">${meta.venues.map(v => `<option value="${esc(v.short)}">${esc(v.short)}${kindOf(v) === "conference" ? t("（会议）") : ""}${t("：")}${esc(v.name)}</option>`).join("")}</optgroup>`;
+  const sel = $("monthView"), keep = sel.value;
+  sel.querySelector("optgroup")?.remove();
+  sel.insertAdjacentHTML("beforeend", `<optgroup label="${t("单本期刊或会议")}">${meta.venues.map(v => `<option value="${esc(v.short)}">${esc(v.short)}${kindOf(v) === "conference" ? t("（会议）") : ""}${t("：")}${esc(v.name)}</option>`).join("")}</optgroup>`);
+  sel.value = keep || "__all";
   const years = stats.years;
-  const draw = () => {
+  draw = () => {
     const v = sel.value, byYear = $("grain").value === "year";
     const ser = v.startsWith("__") ? groupSeries({ __all: null, __journal: "journal", __conference: "conference" }[v], byYear)
       : [{ name: v, color: "--s1", values: (byYear ? stats.venue_year : stats.venue_month)[v] || {} }];
     drawStack(byYear ? years : months, ser);
   };
-  sel.addEventListener("change", draw);
-  $("grain").addEventListener("change", draw);
   draw();
   const last = months[months.length - 1];
   $("chartNote").textContent = t("颜色按方向分，同一方向的期刊和会议同色；右边可以切换只看期刊或只看会议。期刊按论文上线日期统计（Early Access 也算上线），会议按 OpenAlex 记录的发表日期统计。{y} 年只统计到 {last}（最近一次更新）。", { y: last.slice(0, 4), last })
@@ -214,5 +215,10 @@ function renderConfs(meta, stats) {
 }
 
 Promise.all([fetch("data/meta.json", {cache: "no-cache"}).then(r => r.json()), fetch("data/stats.json", {cache: "no-cache"}).then(r => r.json())])
-  .then(([m, s]) => render(m, s))
+  .then(([m, s]) => {
+    $("monthView").addEventListener("change", () => draw());
+    $("grain").addEventListener("change", () => draw());
+    render(m, s);
+    onLang(() => render(m, s));
+  })
   .catch(e => { $("sub").textContent = t("数据没有载入（{e}）。", { e: e.message }); });

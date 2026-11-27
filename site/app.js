@@ -68,7 +68,7 @@ function decode(e, y) {
   e.au = e.au || []; e.na = e.na || e.au.length; e.node = e.node || []; e.vi = e.vi || ""; e.tries = e.tries || 0;
   e.ab = e.ab || null; e.d = e.d || null; e.fs = e.fs || null;
   const names = [...Object.values(e.tags).flat(), e.tier, ...(e.kw || [])];
-  e._h = (e.t + " " + names.join(" ") + " " + (LANG === "en" ? names.map(nm).join(" ") : "") + " " + e.au.join(" ") + " " + e.v + " " + ((VENUE[e.v] || {}).name || "")).toLowerCase();
+  e._h = (e.t + " " + names.join(" ") + " " + names.map(nmEn).join(" ") + " " + e.au.join(" ") + " " + e.v + " " + ((VENUE[e.v] || {}).name || "")).toLowerCase();
   return e;
 }
 function loadYear(y) {
@@ -444,6 +444,11 @@ function wire() {
   wireCollections();
 }
 
+function renderSub() {
+  const nj = META.venues.filter(v => v.kind !== "conference").length, nc = META.venues.length - nj;
+  $("sub").textContent = t("{nj} 本期刊", { nj }) + (nc ? t("、{nc} 个会议", { nc }) : "") + t(" · 共 {n} 篇 · 数据更新于 {g} · 标签由关键词规则自动判断", { n: META.total, g: META.generated });
+}
+
 fetch("data/meta.json", {cache: "no-cache"}).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
   .then(async m => {
     META = m;
@@ -452,10 +457,10 @@ fetch("data/meta.json", {cache: "no-cache"}).then(r => { if (!r.ok) throw new Er
     const g = new Date(META.generated.slice(0, 10) + "T00:00:00Z");
     g.setUTCFullYear(g.getUTCFullYear() - 1);
     CUTOFF = g.toISOString().slice(0, 10);
-    const nj = META.venues.filter(v => v.kind !== "conference").length, nc = META.venues.length - nj;
-    $("sub").textContent = t("{nj} 本期刊", { nj }) + (nc ? t("、{nc} 个会议", { nc }) : "") + t(" · 共 {n} 篇 · 数据更新于 {g} · 标签由关键词规则自动判断", { n: META.total, g: META.generated });
+    renderSub();
     readParams(); wire();
     await setView();
     renderLatest();
+    onLang(() => { renderSub(); renderControls(); render(); renderLatest(); });
   })
   .catch(e => { $("sub").textContent = t("数据没有载入（{e}）。第一次运行完成前这里是空的。", { e: e.message }); });

@@ -3,7 +3,7 @@
    app.js and overview.js wrap their own strings in t(). Names that come from the config (tags, areas, tiers,
    topic groups, venue descriptions) are translated with nm() etc. from meta.en, built from config/en.yaml. */
 "use strict";
-const LANG = (() => {
+let LANG = (() => {
   const p = new URLSearchParams(location.search).get("lang");
   if (p === "en" || p === "zh") { try { localStorage.setItem("cpr.lang", p); } catch (e) { /* private mode */ } return p; }
   let s = null; try { s = localStorage.getItem("cpr.lang"); } catch (e) { /* private mode */ }
@@ -255,38 +255,53 @@ const mon = m => !m ? "?" : LANG === "en" ? EN_MON[m - 1] : `${m} 月`;
 let NAMES = { names: {}, area_desc: {}, venue_desc: {}, venue_note: {} };
 function setNames(meta) { if (meta && meta.en) NAMES = meta.en; }
 const nm = s => LANG === "en" ? (NAMES.names[s] || s) : s;
+const nmEn = s => NAMES.names[s] || "";   // English name whatever the current language (for search)
 const vdesc = v => LANG === "en" ? (NAMES.venue_desc[v.short] || v.desc) : v.desc;
 const vnote = v => LANG === "en" ? (NAMES.venue_note[v.short] || v.note) : v.note;
 const adesc = a => LANG === "en" ? (NAMES.area_desc[a.name] || a.desc) : a.desc;
 
-// translate the static page once: text nodes and a few attributes
-(function localize() {
-  document.documentElement.lang = LANG === "en" ? "en" : "zh-CN";
-  if (LANG === "en") {
-    document.title = t(document.title);
-    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-    const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
-    nodes.forEach(n => {
-      const s = n.nodeValue.trim();
-      if (s && EN[s] !== undefined) n.nodeValue = n.nodeValue.replace(s, EN[s]);
-    });
-    document.querySelectorAll("[placeholder],[title],[aria-label]").forEach(el => {
-      ["placeholder", "title", "aria-label"].forEach(a => { const s = el.getAttribute(a); if (s && EN[s] !== undefined) el.setAttribute(a, EN[s]); });
-    });
+// Static page text: remembered once (Chinese originals), then shown in the current language. Switching language
+// rewrites only text: the pages re-render from the data already in memory, nothing is fetched again.
+const STATIC = { texts: [], attrs: [], title: document.title, btn: null };
+const LANG_LISTENERS = [];
+const onLang = f => LANG_LISTENERS.push(f);
+function applyStatic() {
+  const en = LANG === "en";
+  document.documentElement.lang = en ? "en" : "zh-CN";
+  document.title = en ? t(STATIC.title) : STATIC.title;
+  STATIC.texts.forEach(([n, orig, s]) => { n.nodeValue = en ? orig.replace(s, EN[s]) : orig; });
+  STATIC.attrs.forEach(([el, a, s]) => el.setAttribute(a, en ? EN[s] : s));
+  if (STATIC.btn) {
+    STATIC.btn.textContent = en ? "中文" : "EN";
+    STATIC.btn.title = en ? "切换到中文" : "Switch to English";
   }
+}
+function setLang(to) {
+  if (to === LANG) return;
+  LANG = to;
+  try { localStorage.setItem("cpr.lang", to); } catch (e) { /* private mode */ }
+  const u = new URL(location.href);
+  if (u.searchParams.has("lang")) { u.searchParams.set("lang", to); history.replaceState(null, "", u); }
+  applyStatic();
+  LANG_LISTENERS.forEach(f => f());
+}
+(function collectStatic() {
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) {
+    const n = walker.currentNode, s = n.nodeValue.trim();
+    if (s && EN[s] !== undefined) STATIC.texts.push([n, n.nodeValue, s]);
+  }
+  document.querySelectorAll("[placeholder],[title],[aria-label]").forEach(el => {
+    ["placeholder", "title", "aria-label"].forEach(a => { const s = el.getAttribute(a); if (s && EN[s] !== undefined) STATIC.attrs.push([el, a, s]); });
+  });
   // language button at the end of the page nav
   const nav = document.querySelector(".nav");
   if (nav) {
     const b = document.createElement("button");
     b.type = "button"; b.className = "langbtn";
-    b.textContent = LANG === "en" ? "中文" : "EN";
-    b.title = LANG === "en" ? "切换到中文" : "Switch to English";
-    b.addEventListener("click", () => {
-      const to = LANG === "en" ? "zh" : "en";
-      try { localStorage.setItem("cpr.lang", to); } catch (e) { /* private mode */ }
-      const u = new URL(location.href); u.searchParams.set("lang", to);
-      location.href = u.toString();
-    });
+    b.addEventListener("click", () => setLang(LANG === "en" ? "zh" : "en"));
     nav.appendChild(b);
+    STATIC.btn = b;
   }
+  applyStatic();
 })();
