@@ -95,6 +95,14 @@ def build(verify=False):
             os.remove(p)
     if os.path.isdir(os.path.join(OUT, "abs")) and not os.listdir(os.path.join(OUT, "abs")):
         os.rmdir(os.path.join(OUT, "abs"))
+    # conference papers per edition year (the dblp year, i.e. the year the conference was held)
+    conf_year = {}
+    for r in recs:
+        if r.get("dblp") and r.get("year"):
+            d = conf_year.setdefault(r["venue"], {})
+            d[str(r["year"])] = d.get(str(r["year"]), 0) + 1
+    state_path = os.path.join(util.DATA, "state.json")
+    dblp_info = (json.load(open(state_path, encoding="utf-8")).get("dblp") if os.path.exists(state_path) else None) or {}
     runs = []
     shown = {x["id"] for x in index}          # count only papers still on the site (venues can be removed later)
     for p in sorted(glob.glob(os.path.join(util.DATA, "runs", "*.json")), reverse=True):
@@ -111,17 +119,17 @@ def build(verify=False):
             "years": [{"y": y, "n": len(by_year[y])} for y in sorted(by_year, reverse=True)],
             "areas": [{"name": t["name"], "desc": t.get("desc", "")} for t in rules.tags if t["dim"] == "area"],
             "dims": rules.dimensions,
-            "venues": [{k: v.get(k, "") for k in ("short", "name", "group", "publisher", "desc", "kind", "highlight", "general")} for v in venues],
-            "runs": runs, "backfill_from": str(util.SETTINGS["backfill_from"])}
+            "venues": [{k: v.get(k, "") for k in ("short", "name", "group", "publisher", "desc", "kind", "highlight", "general", "month", "note")} for v in venues],
+            "runs": runs, "backfill_from": str(util.SETTINGS["backfill_from"]), "dblp": dblp_info}
     with open(os.path.join(OUT, "meta.json"), "w", encoding="utf-8", newline="\n") as fh:
         json.dump(meta, fh, ensure_ascii=False, indent=1)
     with open(os.path.join(OUT, "stats.json"), "w", encoding="utf-8", newline="\n") as fh:
-        json.dump(stats(index, venues), fh, ensure_ascii=False)
+        json.dump(stats(index, venues, conf_year), fh, ensure_ascii=False)
     print(f"build: {len(index)} papers, {sum(1 for d in details.values() for x in d.values() if x.get('ab'))} abstracts in {len(details)} month files")
 
 
 
-def stats(index, venues):
+def stats(index, venues, conf_year=None):
     """Aggregates for the overview page: per-journal monthly counts, abstract coverage, areas with examples."""
     group_of = {v["short"]: v.get("group", "") for v in venues}
     seen = sorted({(x["d"] or "")[:7] for x in index if x["d"]})
@@ -159,4 +167,5 @@ def stats(index, venues):
             "groups": list(dict.fromkeys(group_of[v["short"]] for v in venues)),
             "area_counts": ac, "area_venues": {a: sorted(d.items(), key=lambda kv: -kv[1])[:4] for a, d in av.items()},
             "area_examples": examples, "tier_counts": tc,
-            "no_area": sum(1 for x in index if not x["tags"].get("area"))}
+            "no_area": sum(1 for x in index if not x["tags"].get("area")),
+            "conf_year": conf_year or {}}

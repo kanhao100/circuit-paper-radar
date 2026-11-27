@@ -90,6 +90,11 @@ def main(argv=None):
                    "abstract_attempts": 0, "abstract_last_try": None, "updated": today})
         added += 1
     shards = store.save()
+    import datetime as dt, json, os
+    from .run import load_state, save_state
+    state = load_state()
+    state["dblp"] = {"imported": today, "dump_date": dt.date.fromtimestamp(os.path.getmtime(a.dump)).isoformat()}
+    save_state(state)
     print(f"dblp import: added {added}, skipped {skipped} (front matter/no authors), no DOI {nodoi}, "
           f"archive now {len(store)}, shards written {shards}")
 
