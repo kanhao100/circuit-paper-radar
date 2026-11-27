@@ -10,10 +10,12 @@
 #          researchr = conf.researchr.org 赛道页      app = JavaScript 会议 App，要在浏览器里找数据接口
 # fields:  t 标题  a 作者  f 单位  ab 摘要  id 论文/分会编号
 # verified: true = 打开页面确认有论文列表；false = 推测
+# published: 日程/论文列表首次放出的日期，用作这些论文的"上线"日期（网页按它排序）。
+#            查不到就用 Wayback 首次存档或估计值，published_src 写来源；没填时按抓取日期。
 
 editions:
   # ---------- 固态电路 ----------
-  - {venue: ISSCC, year: 2027, status: scraped, scraped: 2026-11-27, format: isscc_pdf, fields: [id, t, a, f], verified: true,
+  - {venue: ISSCC, year: 2027, status: scraped, scraped: 2026-11-27, published: 2026-11-24, published_src: "Wayback 首次存档", format: isscc_pdf, fields: [id, t, a, f], verified: true,
      url: "https://submissions.mirasmart.com/ISSCC2027/PDF/ISSCC2027AdvanceProgram.pdf",
      note: "预告日程 Advance Program，每年 11 月中下旬发布；网址规律 ISSCC{年}/PDF/ISSCC{年}AdvanceProgram.pdf"}
   - {venue: VLSI, year: 2027, status: pending, expect: "2027-04~05 日程 PDF", url: "https://www.vlsisymposium.org/",
@@ -21,13 +23,13 @@ editions:
   - {venue: CICC, year: 2027, status: pending, format: app, expect: "2027-02~03",
      url: "https://cicc2027.exordo.com/programme", verified: false,
      note: "Ex Ordo 平台，页面靠 JavaScript；2026 届是 cicc2026.exordo.com/programme。1 月 12 日发录用通知"}
-  - {venue: ESSCIRC, year: 2026, status: scraped, scraped: 2026-11-27, format: epapers, fields: [id, t, a], verified: true,
+  - {venue: ESSCIRC, year: 2026, status: scraped, scraped: 2026-11-27, published: 2026-07-15, published_src: "Wayback 首次存档", format: epapers, fields: [id, t, a], verified: true,
      url: "https://epapers2.org/esserc2026/ESR/session_index.php", note: "ESSERC 2026，46 个分会场；dblp 还没收录合并后的 ESSERC"}
-  - {venue: A-SSCC, year: 2026, status: scraped, scraped: 2026-11-27, format: epapers, fields: [id, t, a], verified: true,
+  - {venue: A-SSCC, year: 2026, status: scraped, scraped: 2026-11-27, published: 2026-10-01, published_src: "估计：一般会前 1 个月放出（Wayback 无存档）", format: epapers, fields: [id, t, a], verified: true,
      url: "https://epapers2.org/asscc2026/ESR/session_index.php", note: "35 个分会场、150 篇；官网 a-sscc2026.org（a-sscc.org 打不开）"}
 
   # ---------- 电路与系统 ----------
-  - {venue: BioCAS, year: 2026, status: scraped, scraped: 2026-11-27, format: epapers, fields: [id, t, a], verified: true,
+  - {venue: BioCAS, year: 2026, status: scraped, scraped: 2026-11-27, published: 2026-09-01, published_src: "估计：一般会前 1 个月放出（Wayback 无存档）", format: epapers, fields: [id, t, a], verified: true,
      url: "https://epapers2.org/biocas2026/ESR/session_index.php", note: "约 17 个分会场"}
   - {venue: ISCAS, year: 2027, status: pending, format: epapers, expect: "2027-04~05",
      url: "https://epapers2.org/iscas2027/ESR/session_index.php", verified: false,
@@ -45,17 +47,17 @@ editions:
   - {venue: DAC, year: 2027, status: pending, format: app, expect: "2027-03~04 录用编号，05 日程",
      url: "https://www.dac.com/2027/program", verified: false,
      note: "2026 届：63dac.conference-program.com（JS）、日程 PDF、accepted-paper-ids（只有编号）"}
-  - {venue: ICCAD, year: 2026, status: scraped, scraped: 2026-11-27, format: iccad_pdf, fields: [t, a], verified: false,
+  - {venue: ICCAD, year: 2026, status: scraped, scraped: 2026-11-27, published: 2026-11-01, published_src: "Wayback 首次存档（落地页），早于开会 11-08", format: iccad_pdf, fields: [t, a], verified: false,
      url: "https://confcats-event-sessions.s3.us-east-1.amazonaws.com/iccad26/uploads/ICCAD_2026_Program_v19.pdf", note: "落地页 iccad.com/2026/full-program；PDF 里每篇是 编号: 标题 / 作者{n} / {n}单位"}
   - {venue: DATE, year: 2027, status: pending, format: html, expect: "2027-01~02",
      url: "https://date27.date-conference.com/programme", verified: false,
      note: "录用编号已发（约 340 篇）。2026 届 date26.date-conference.com/programme 是单页，带单位和摘要，最好抓"}
-  - {venue: ASP-DAC, year: 2027, status: scraped, scraped: 2026-11-27, format: easychair, fields: [id, t, a, ab], verified: true,
+  - {venue: ASP-DAC, year: 2027, status: scraped, scraped: 2026-11-27, published: 2026-10-02, published_src: "估计：官网录用名单那次更新（主页 Last Updated Oct 2, 2026）；EasyChair 日程的确切发布日查不到", format: easychair, fields: [id, t, a, ab], verified: true,
      url: "https://easychair.org/smart-program/ASP-DAC2027/2027-01-25.html",
      note: "按天的页面 2027-01-25 ~ 01-28，带摘要；单位在作者页。录用 276 篇：aspdac.com/aspdac2027/author/accepted_list/"}
 
   # ---------- 体系结构 ----------
-  - {venue: MICRO, year: 2026, status: scraped, scraped: 2026-11-27, format: micro_html, fields: [id, t, a, f], verified: true,
+  - {venue: MICRO, year: 2026, status: scraped, scraped: 2026-11-27, published: 2026-10-03, published_src: "Wayback 首次存档", format: micro_html, fields: [id, t, a, f], verified: true,
      url: "https://microarch.org/micro59/program/", note: "约 200 篇，无摘要"}
   - {venue: HPCA, year: 2027, status: pending, format: researchr, expect: "2026-12（11/6 已发录用通知）", verified: true,
      url: "https://conf.researchr.org/track/hpca-2027/hpca-2027-main-conference",

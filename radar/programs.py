@@ -303,6 +303,8 @@ def merge(log=print):
     front = re.compile(util.SETTINGS["front_matter_regex"])
     today = dt.date.today().isoformat()
     added = filled = known = skipped = 0
+    published = {(e["venue"], int(e["year"])): str(e["published"]) for e in util.load_yaml("programs.yaml")["editions"]
+                 if e.get("published")}
     for path in sorted(glob.glob(os.path.join(OUT, "*.jsonl"))):
         for line in open(path, encoding="utf-8"):
             p = json.loads(line)
@@ -321,7 +323,8 @@ def merge(log=print):
                 continue
             old = store.get(p["pid"])
             rec = {"doi": p["pid"], "title": p["title"], "authors": p["authors"], "venue": p["venue"], "year": p["year"],
-                   "online_date": (old or {}).get("online_date") or p.get("scraped") or today,
+                   # "online" = when the program was first published (config/programs.yaml), else the scrape date
+                   "online_date": published.get((p["venue"], int(p["year"]))) or p.get("scraped") or today,
                    "issue_date": str(p["year"]), "volume": None, "issue": None, "pages": None,
                    "url": p.get("url"), "program": {"session": p.get("session"), "affiliations": p.get("affiliations") or [],
                                                      "keywords": p.get("keywords") or [], "scraped": p.get("scraped")},
@@ -338,8 +341,9 @@ def merge(log=print):
             store.put(rec)
     shards = store.save()
     eds = sorted({tuple(x.split(":")[1:3]) for x in new_ids})
-    util.log_event("programs", store, new=new_ids, filled=lent, removed=retired,
-                   note="会议官网日程：" + ("、".join(f"{v} {y}" for v, y in eds) or "无新增"))
+    if new_ids or lent or retired:                # re-runs that change nothing stay out of the update log
+        util.log_event("programs", store, new=new_ids, filled=lent, removed=retired,
+                       note="会议官网日程：" + ("、".join(f"{v} {y}" for v, y in eds) or "无新增"))
     log(f"programs: {added} new program entries, {known} already listed with a DOI ({filled} abstracts lent), "
         f"{skipped} skipped; archive now {len(store)}, shards written {shards}")
 
