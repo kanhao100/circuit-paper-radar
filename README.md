@@ -62,6 +62,7 @@ Nature Communications、Science Advances、Nature、Science、Nature Electronics
 | `data/papers/YYYY/YYYY-MM.jsonl` | 论文存档，按上线月份分文件，一行一篇，以 DOI 为键 |
 | `data/runs/YYYY-MM-DD.json` | 每次运行的记录：新增、补到摘要、换档、出错 |
 | `data/state.json` | 每本期刊上次成功抓取的日期 |
+| `config/en.yaml` | 网站英文版的名称：标签、领域、方向档、主题组、期刊说明 |
 | `site/` | 网站页面。`site/data/` 每次运行时生成，不进仓库；本地预览前先运行 `python -m radar.run build` |
 | `site/data/index/YYYY.json` | 按上线年份拆开的论文列表（不含摘要）。列表页默认只载入最近 12 个月，其他年份点了才载入 |
 | `site/data/detail/YYYY-MM.json` | 摘要、全部作者、卷期页码，按月拆开，展开摘要或导出时才载入 |
@@ -90,4 +91,8 @@ Nature Communications、Science Advances、Nature、Science、Nature Electronics
 - 每次运行完由 workflow 自己发布（`deploy` 这一步）。
 - 第一次需要在仓库 Settings → Pages → Build and deployment → Source 里选 **GitHub Actions**。免费账号要求仓库是公开的。
 - 网页带 `noindex`，搜索引擎不收录，但知道地址的人都能打开。
+- 中英文切换：页面右上角的 EN / 中文 按钮，选择记在浏览器里；地址里加 `?lang=en` 或 `?lang=zh` 可以直接指定。没选过的，浏览器是中文就显示中文，否则显示英文。
+  - 界面文字在 `site/i18n.js`（以中文原文为键）。标签、领域、方向档、主题组、期刊说明的英文在 `config/en.yaml`，生成时写进 `meta.json`。新加的名称没有英文时，英文版照样显示中文，生成时会列出缺哪些。
+  - 导出 RIS 时，标签名称跟随当前语言。
+- 列表页："只看有摘要"和"隐藏已导出"在搜索框旁边。"已导出"标记只存在这个浏览器里：点论文上的"已导出 ×"取消单篇，点"清除已导出标记"全部清掉。
 - 运行日志在 `data/logs/last-run.log`。运行失败时也会提交日志，方便排查。

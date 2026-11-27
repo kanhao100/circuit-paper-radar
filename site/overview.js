@@ -12,7 +12,8 @@ const TIER_DESC = {
   "D": "SNN/神经形态，但没看到硬件和医疗（算法、理论）",
   "O": "以上都不符合",
 };
-const monthLabel = (m, multiYear) => m.length === 4 ? m : multiYear ? m : `${+m.slice(5)}月`;
+const tierDesc = code => LANG === "en" ? t("TIER_" + code) : TIER_DESC[code];
+const monthLabel = (m, multiYear) => m.length === 4 ? m : multiYear ? m : LANG === "en" ? EN_MON[+m.slice(5) - 1] : `${+m.slice(5)}月`;
 const ALL = "years=all";   // overview counts cover every year, so its links open the list with all years loaded
 // {month: n} -> {year: n}
 const toYears = vals => { const o = {}; Object.entries(vals || {}).forEach(([m, n]) => { if (m) o[m.slice(0, 4)] = (o[m.slice(0, 4)] || 0) + n; }); return o; };
@@ -60,7 +61,7 @@ function drawStack(months, series) {
       const r = j === segs.length - 1 ? Math.min(4, hgt, bw / 2) : 0;
       const d = r ? `M${x},${y0} V${top + r} Q${x},${top} ${x + r},${top} H${x + bw - r} Q${x + bw},${top} ${x + bw},${top + r} V${y0} Z`
                   : `M${x},${y0} V${top} H${x + bw} V${y0} Z`;
-      svg += `<path d="${d}" fill="var(${o.s.color})" data-m="${m}" data-s="${esc(o.s.name)}" data-v="${o.v}" data-t="${totals[i]}"/>`;
+      svg += `<path d="${d}" fill="var(${o.s.color})" data-m="${m}" data-s="${esc(nm(o.s.name))}" data-v="${o.v}" data-t="${totals[i]}"/>`;
       acc += o.v;
     });
     if (!many) svg += `<text class="tot" x="${x + bw / 2}" y="${y(totals[i]) - 6}" text-anchor="middle">${totals[i]}</text>`;
@@ -75,28 +76,30 @@ function drawStack(months, series) {
   box.querySelectorAll("rect[data-month]").forEach(rc => {
     rc.addEventListener("mousemove", e => {
       const m = rc.dataset.month;
-      const rows = series.filter(s => s.values[m]).map(s => `<div><i style="display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;background:var(${s.color})"></i>${esc(s.name)}：<b>${s.values[m]}</b></div>`).reverse().join("");
-      showTip(e, `<div><b>${m.length === 4 ? m + " 年" : m}</b> 共 <b>${rc.dataset.t}</b> 篇</div>${series.length > 1 ? rows : ""}`);
+      const rows = series.filter(s => s.values[m]).map(s => `<div><i style="display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;background:var(${s.color})"></i>${esc(nm(s.name))}${t("：")}<b>${s.values[m]}</b></div>`).reverse().join("");
+      showTip(e, `<div><b>${m.length === 4 ? esc(t("{y} 年", { y: m })) : m}</b> ${t("共 <b>{n}</b> 篇", { n: rc.dataset.t })}</div>${series.length > 1 ? rows : ""}`);
     });
     rc.addEventListener("mouseleave", hideTip);
   });
-  $("legend").innerHTML = series.length > 1 ? series.map(s => `<span><i style="background:var(${s.color})"></i>${esc(s.name)}</span>`).join("") : "";
+  $("legend").innerHTML = series.length > 1 ? series.map(s => `<span><i style="background:var(${s.color})"></i>${esc(nm(s.name))}</span>`).join("") : "";
 }
 
 function spark(values, months) {   // values: {year: n}; months: the years to draw
   const w = 150, h = 26, n = months.length, bw = Math.max(0.8, w / n - (n > 40 ? 0.4 : 2)), mx = Math.max(...months.map(m => values[m] || 0), 1);
   return `<svg class="spark" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">${months.map((m, i) => {
     const v = values[m] || 0, hh = v ? Math.max(2, (v / mx) * (h - 2)) : 0;
-    return `<rect x="${i * (w / n)}" y="${h - hh}" width="${bw}" height="${hh}" rx="1" fill="var(--s1)"><title>${m} 年：${v} 篇</title></rect>`;
+    return `<rect x="${i * (w / n)}" y="${h - hh}" width="${bw}" height="${hh}" rx="1" fill="var(--s1)"><title>${esc(t("{m} 年：{v} 篇", { m, v }))}</title></rect>`;
   }).join("")}</svg>`;
 }
 
 function render(meta, stats) {
+  setNames(meta);
   const total = meta.total;
   const ok = Object.values(stats.venue_totals).reduce((s, v) => s + v.ok, 0);
   const months = stats.months;
   const nj = meta.venues.filter(v => v.kind !== "conference").length, nc = meta.venues.length - nj;
-  $("sub").textContent = `${nj} 本期刊${nc ? `、${nc} 个会议` : ""} · ${total} 篇论文 · ${Math.round(ok / Math.max(total, 1) * 100)}% 有摘要 · ${months[0]} 到 ${months[months.length - 1]} · 数据更新于 ${meta.generated}`;
+  $("sub").textContent = t("{nj} 本期刊", { nj }) + (nc ? t("、{nc} 个会议", { nc }) : "")
+    + t(" · {n} 篇论文 · {p}% 有摘要 · {a} 到 {b} · 数据更新于 {g}", { n: total, p: Math.round(ok / Math.max(total, 1) * 100), a: months[0], b: months[months.length - 1], g: meta.generated });
 
   const groups = stats.groups;
   const kindOf = v => v.kind === "conference" ? "conference" : "journal";
@@ -111,7 +114,7 @@ function render(meta, stats) {
     return { name: g, color, values: vals };
   }).filter(s => Object.keys(s.values).length);
   const sel = $("monthView");
-  sel.innerHTML += `<optgroup label="单本期刊或会议">${meta.venues.map(v => `<option value="${esc(v.short)}">${esc(v.short)}${kindOf(v) === "conference" ? "（会议）" : ""}：${esc(v.name)}</option>`).join("")}</optgroup>`;
+  sel.innerHTML += `<optgroup label="${t("单本期刊或会议")}">${meta.venues.map(v => `<option value="${esc(v.short)}">${esc(v.short)}${kindOf(v) === "conference" ? t("（会议）") : ""}${t("：")}${esc(v.name)}</option>`).join("")}</optgroup>`;
   const years = stats.years;
   const draw = () => {
     const v = sel.value, byYear = $("grain").value === "year";
@@ -123,54 +126,54 @@ function render(meta, stats) {
   $("grain").addEventListener("change", draw);
   draw();
   const last = months[months.length - 1];
-  $("chartNote").textContent = `颜色按方向分，同一方向的期刊和会议同色；右边可以切换只看期刊或只看会议。期刊按论文上线日期统计（Early Access 也算上线），会议按 OpenAlex 记录的发表日期统计。${last.slice(0, 4)} 年只统计到 ${last}（最近一次更新）。`
-    + (stats.undated ? `还有 ${stats.undated} 篇会议论文暂时只有年份、没有具体日期：按年统计时计入当年，按月统计时不计入。` : "");
+  $("chartNote").textContent = t("颜色按方向分，同一方向的期刊和会议同色；右边可以切换只看期刊或只看会议。期刊按论文上线日期统计（Early Access 也算上线），会议按 OpenAlex 记录的发表日期统计。{y} 年只统计到 {last}（最近一次更新）。", { y: last.slice(0, 4), last })
+    + (stats.undated ? t("还有 {n} 篇会议论文暂时只有年份、没有具体日期：按年统计时计入当年，按月统计时不计入。", { n: stats.undated }) : "");
 
   const rows = [];
   groups.forEach(g => {
     const vs = meta.venues.filter(v => v.group === g);
     const n = vs.reduce((s, v) => s + ((stats.venue_totals[v.short] || {}).n || 0), 0);
     const nj = vs.filter(v => kindOf(v) === "journal").length, nc = vs.length - nj;
-    rows.push(`<tr class="grp"><td colspan="7">${esc(g)} · ${[nj ? `${nj} 本期刊` : "", nc ? `${nc} 个会议` : ""].filter(Boolean).join("、")} · ${n} 篇${
-      g === GEN ? `<span class="hint" style="font-weight:400">　不整本收录，只收标题或摘要命中电路、体系结构、SNN/神经形态等关键词的论文</span>` : ""}</td></tr>`);
+    rows.push(`<tr class="grp"><td colspan="7">${esc(nm(g))} · ${[nj ? t("{nj} 本期刊_", { nj }) : "", nc ? t("{nc} 个会议_", { nc }) : ""].filter(Boolean).join(t("、"))} · ${t("{n} 篇_", { n })}${
+      g === GEN ? `<span class="hint" style="font-weight:400">${t("　不整本收录，只收标题或摘要命中电路、体系结构、SNN/神经形态等关键词的论文")}</span>` : ""}</td></tr>`);
     vs.forEach(v => {
-      const t = stats.venue_totals[v.short] || { n: 0, ok: 0 };
-      rows.push(`<tr${v.highlight ? ' class="hl" title="重点关注"' : ""}><td class="l"><b>${esc(v.short)}</b>${kindOf(v) === "conference" ? ` <span class="kind">会议</span>` : ""}</td><td class="l">${esc(v.name)}<div class="full">${esc(v.desc)}</div></td><td class="l">${esc(v.publisher)}</td>
-        <td class="mono">${t.n}</td><td class="mono">${t.n ? Math.round(t.ok / t.n * 100) : 0}%</td><td class="l">${spark(stats.venue_year[v.short] || {}, years)}</td>
-        <td><a href="index.html?venue=${encodeURIComponent(v.short)}&${ALL}">看论文</a></td></tr>`);
+      const tot = stats.venue_totals[v.short] || { n: 0, ok: 0 };
+      rows.push(`<tr${v.highlight ? ` class="hl" title="${t("重点关注")}"` : ""}><td class="l"><b>${esc(v.short)}</b>${kindOf(v) === "conference" ? ` <span class="kind">${t("会议_kind")}</span>` : ""}</td><td class="l">${esc(v.name)}<div class="full">${esc(vdesc(v))}</div></td><td class="l">${esc(v.publisher)}</td>
+        <td class="mono">${tot.n}</td><td class="mono">${tot.n ? Math.round(tot.ok / tot.n * 100) : 0}%</td><td class="l">${spark(stats.venue_year[v.short] || {}, years)}</td>
+        <td><a href="index.html?venue=${encodeURIComponent(v.short)}&${ALL}">${t("看论文")}</a></td></tr>`);
     });
   });
   $("venueRows").innerHTML = rows.join("");
 
   const counts = stats.area_counts, maxA = Math.max(...Object.values(counts), 1);
-  $("areaNote").textContent = `领域按标题判断（核心方向也看摘要），一篇论文可以属于多个领域。另有 ${stats.no_area} 篇没有归入任何领域，可以在论文列表的"领域"里选"未归入领域"查看。`;
+  $("areaNote").textContent = t("领域按标题判断（核心方向也看摘要），一篇论文可以属于多个领域。另有 {n} 篇没有归入任何领域，可以在论文列表的\"领域\"里选\"未归入领域\"查看。", { n: stats.no_area });
   $("areaCards").innerHTML = meta.areas.filter(a => counts[a.name]).sort((a, b) => counts[b.name] - counts[a.name]).map(a => {
     const tops = (stats.area_venues[a.name] || []).map(([v, n]) => `${esc(v)} ${n}`).join(" · ");
     const ex = (stats.area_examples[a.name] || []).map(x => `<li><a href="https://doi.org/${esc(x.id)}" target="_blank" rel="noopener">${esc(x.t)}</a> <span class="hint">${esc(x.v)}</span></li>`).join("");
-    return `<div class="card"><h3><span>${esc(a.name)}</span><span class="mono">${counts[a.name]}</span></h3>
+    return `<div class="card"><h3><span>${esc(nm(a.name))}</span><span class="mono">${counts[a.name]}</span></h3>
       <div class="share"><span style="width:${(counts[a.name] / maxA * 100).toFixed(1)}%"></span></div>
-      <p>${esc(a.desc)}</p><p>主要来自：${tops}</p><ul>${ex}</ul>
-      <a href="index.html?area=${encodeURIComponent(a.name)}&${ALL}">看这个领域的全部论文</a></div>`;
+      <p>${esc(adesc(a))}</p><p>${t("主要来自：")}${tops}</p><ul>${ex}</ul>
+      <a href="index.html?area=${encodeURIComponent(a.name)}&${ALL}">${t("看这个领域的全部论文")}</a></div>`;
   }).join("");
 
-  $("tierRows").innerHTML = meta.tiers.map(t => {
-    const code = /^[SABCDE] /.test(t) ? t[0] : "O";
-    const n = stats.tier_counts[t] || 0;
-    return `<div class="row"><span class="tier ${code}" style="min-width:7.5rem">${esc(code === "O" ? "其他" : t)}</span>
-      <span class="mono" style="min-width:3.5rem;text-align:right">${n}</span><span>${esc(TIER_DESC[code])}</span>
-      ${n ? `<a href="index.html?tier=${encodeURIComponent(t)}&${ALL}">看论文</a>` : ""}</div>`;
+  $("tierRows").innerHTML = meta.tiers.map(tr => {
+    const code = /^[SABCDE] /.test(tr) ? tr[0] : "O";
+    const n = stats.tier_counts[tr] || 0;
+    return `<div class="row"><span class="tier ${code}" style="min-width:7.5rem">${esc(nm(code === "O" ? "其他" : tr))}</span>
+      <span class="mono" style="min-width:3.5rem;text-align:right">${n}</span><span>${esc(tierDesc(code))}</span>
+      ${n ? `<a href="index.html?tier=${encodeURIComponent(tr)}&${ALL}">${t("看论文")}</a>` : ""}</div>`;
   }).join("");
 
   renderConfs(meta, stats);
 
   const runs = meta.runs;
   $("dataNotes").innerHTML = [
-    `期刊：新论文来自 Crossref（按期刊 ISSN 和 DOI 登记日期查询，包括 Early Access），每周日 22:00 UTC 自动更新。`,
-    `综合期刊（Nature Communications 等 8 本）：每周在 OpenAlex 上按关键词检索最近 30 天，只收命中电路、体系结构、SNN/神经形态等方向的论文。`,
-    `会议：论文目录来自 dblp，一年一届，需要每年用新的 dblp 全库文件导入一次（见上面的会议表）；dblp 没有收录的届次从 Crossref 补。`,
-    `摘要：出版社在 Crossref 里提供了就直接用；没有的去 OpenAlex 按 DOI 补拿。首次见到后 8 周内每次更新都重试，之后每月一次，满一年仍没有就只按标题打标签。Springer Nature 订阅刊的摘要出版社不开放，只按标题打标签。`,
-    `分类、领域和方向档由关键词规则自动判断。改了规则以后，只重新计算受影响的部分。`,
-    `已运行 ${runs.length} 次，最近一次 ${runs[0] ? esc(runs[0].date) : "—"}。`,
+    t("期刊：新论文来自 Crossref（按期刊 ISSN 和 DOI 登记日期查询，包括 Early Access），每周日 22:00 UTC 自动更新。"),
+    t("综合期刊（Nature Communications 等 8 本）：每周在 OpenAlex 上按关键词检索最近 30 天，只收命中电路、体系结构、SNN/神经形态等方向的论文。"),
+    t("会议：论文目录来自 dblp，一年一届，需要每年用新的 dblp 全库文件导入一次（见上面的会议表）；dblp 没有收录的届次从 Crossref 补。"),
+    t("摘要：出版社在 Crossref 里提供了就直接用；没有的去 OpenAlex 按 DOI 补拿。首次见到后 8 周内每次更新都重试，之后每月一次，满一年仍没有就只按标题打标签。Springer Nature 订阅刊的摘要出版社不开放，只按标题打标签。"),
+    t("分类、领域和方向档由关键词规则自动判断。改了规则以后，只重新计算受影响的部分。"),
+    esc(t("已运行 {n} 次，最近一次 {d}。", { n: runs.length, d: runs[0] ? runs[0].date : "—" })),
   ].map(x => `<li>${x}</li>`).join("");
 }
 
@@ -181,35 +184,35 @@ function renderConfs(meta, stats) {
   const confs = meta.venues.filter(v => v.kind === "conference");
   const d = meta.dblp || {}, cr = stats.conf_crossref || {};
   const nCr = Object.values(cr).reduce((s, ys) => s + ys.length, 0);
-  $("confNote").textContent = `会议一年一届，论文目录来自 dblp`
-    + (d.imported ? `（上次导入 ${d.imported}，用的是 ${d.dump_date} 的 dblp 全库文件）` : "")
-    + (nCr ? `；dblp 没收录的 ${nCr} 届从 Crossref 补${meta.procs && meta.procs.imported ? `（上次 ${meta.procs.imported}）` : ""}，表里数字带 * 的就是` : "")
-    + `。dblp 一般在会后 1–3 个月收录。表里出现"待收录"，就是该更新了：下载新的 dblp 全库文件（dblp.org/xml/dblp.xml.gz），运行 python -m radar.dblp 文件路径，再推送，GitHub Actions 会自动补摘要。dblp 迟迟不收录的届次（比如 VLSI 2025–26、ESSERC），可以从 Crossref 按论文集名称补：把这一届加进 config/proceedings.yaml，运行 python -m radar.procs，再推送。`;
+  $("confNote").textContent = t("会议一年一届，论文目录来自 dblp")
+    + (d.imported ? t("（上次导入 {i}，用的是 {d} 的 dblp 全库文件）", { i: d.imported, d: d.dump_date }) : "")
+    + (nCr ? t("；dblp 没收录的 {n} 届从 Crossref 补{p}，表里数字带 * 的就是", { n: nCr, p: meta.procs && meta.procs.imported ? t("（上次 {d}）", { d: meta.procs.imported }) : "" }) : "")
+    + t("。dblp 一般在会后 1–3 个月收录。表里出现\"待收录\"，就是该更新了：下载新的 dblp 全库文件（dblp.org/xml/dblp.xml.gz），运行 python -m radar.dblp 文件路径，再推送，GitHub Actions 会自动补摘要。dblp 迟迟不收录的届次（比如 VLSI 2025–26、ESSERC），可以从 Crossref 按论文集名称补：把这一届加进 config/proceedings.yaml，运行 python -m radar.procs，再推送。");
   const cell = (v, y) => {
     const n = ((stats.conf_year || {})[v.short] || {})[String(y)] || 0;
     const viaCr = (cr[v.short] || []).includes(String(y));
-    if (n) return `<td class="mono"${viaCr ? ' title="dblp 没收录这一届，论文目录来自 Crossref"' : ""}><a href="index.html?venue=${encodeURIComponent(v.short)}&years=${y}">${n}</a>${viaCr ? '<span class="cr">*</span>' : ""}</td>`;
+    if (n) return `<td class="mono"${viaCr ? ` title="${t("dblp 没收录这一届，论文目录来自 Crossref")}"` : ""}><a href="index.html?venue=${encodeURIComponent(v.short)}&years=${y}">${n}</a>${viaCr ? '<span class="cr">*</span>' : ""}</td>`;
     if (y < Y || (v.month && v.month + 2 < M)) {
-      if (y === Y) return `<td><span class="cst due" title="按惯例 ${v.month} 月开会，现在应该开完了，但还没有这一届的论文目录">待收录</span></td>`;
-      return `<td><span class="cst gap" title="dblp 和 Crossref 都没有这一届，或者这一年没开会">缺</span></td>`;
+      if (y === Y) return `<td><span class="cst due" title="${esc(t("按惯例 {mon}开会，现在应该开完了，但还没有这一届的论文目录", { mon: mon(v.month) }))}">${t("待收录")}</span></td>`;
+      return `<td><span class="cst gap" title="${t("dblp 和 Crossref 都没有这一届，或者这一年没开会")}">${t("缺")}</span></td>`;
     }
-    if (v.month && v.month <= M) return `<td><span class="cst due" title="刚开完，dblp 一般会后 1–3 个月收录">刚开完</span></td>`;
-    return `<td><span class="cst" title="今年通常 ${v.month || "?"} 月开">未开</span></td>`;
+    if (v.month && v.month <= M) return `<td><span class="cst due" title="${t("刚开完，dblp 一般会后 1–3 个月收录")}">${t("刚开完")}</span></td>`;
+    return `<td><span class="cst" title="${esc(t("今年通常 {mon}开", { mon: mon(v.month) }))}">${t("未开")}</span></td>`;
   };
   const next = v => {
     const have = ((stats.conf_year || {})[v.short] || {})[String(Y)];
-    if (have) return `下一届 ${Y + 1} 年 ${v.month || "?"} 月左右`;
-    if (v.month && v.month <= M) return `${Y} 届开完了，等 dblp 或 Crossref 收录后导入`;
-    return `${Y} 届约 ${v.month || "?"} 月召开`;
+    if (have) return t("下一届 {y} 年 {mon}左右", { y: Y + 1, mon: mon(v.month) });
+    if (v.month && v.month <= M) return t("{y} 届开完了，等 dblp 或 Crossref 收录后导入", { y: Y });
+    return t("{y} 届约 {mon}召开", { y: Y, mon: mon(v.month) });
   };
   const groups = [...new Set(confs.map(v => v.group))];
-  $("confTable").innerHTML = `<thead><tr><th class="l">会议</th><th>通常</th>${years.map(y => `<th>${y}</th>`).join("")}<th class="l">下一步</th></tr></thead><tbody>`
-    + groups.map(g => `<tr class="grp"><td colspan="${years.length + 3}">${esc(g)}</td></tr>`
-      + confs.filter(v => v.group === g).map(v => `<tr${v.highlight ? ' class="hl"' : ""}><td class="l"><b title="${esc(v.name)}">${esc(v.short)}</b>${v.note ? ` <span class="kind" title="${esc(v.note)}">说明</span>` : ""}</td>
-        <td class="mono">${v.month ? v.month + " 月" : ""}</td>${years.map(y => cell(v, y)).join("")}<td class="l">${esc(next(v))}</td></tr>`).join("")).join("")
+  $("confTable").innerHTML = `<thead><tr><th class="l">${t("会议_col")}</th><th>${t("通常")}</th>${years.map(y => `<th>${y}</th>`).join("")}<th class="l">${t("下一步")}</th></tr></thead><tbody>`
+    + groups.map(g => `<tr class="grp"><td colspan="${years.length + 3}">${esc(nm(g))}</td></tr>`
+      + confs.filter(v => v.group === g).map(v => `<tr${v.highlight ? ' class="hl"' : ""}><td class="l"><b title="${esc(v.name)}">${esc(v.short)}</b>${v.note ? ` <span class="kind" title="${esc(vnote(v))}">${t("说明")}</span>` : ""}</td>
+        <td class="mono">${v.month ? mon(v.month) : ""}</td>${years.map(y => cell(v, y)).join("")}<td class="l">${esc(next(v))}</td></tr>`).join("")).join("")
     + "</tbody>";
 }
 
 Promise.all([fetch("data/meta.json", {cache: "no-cache"}).then(r => r.json()), fetch("data/stats.json", {cache: "no-cache"}).then(r => r.json())])
   .then(([m, s]) => render(m, s))
-  .catch(e => { $("sub").textContent = `数据没有载入（${e.message}）。`; });
+  .catch(e => { $("sub").textContent = t("数据没有载入（{e}）。", { e: e.message }); });

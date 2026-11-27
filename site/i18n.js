@@ -1,0 +1,292 @@
+/* Language switch shared by both pages. Chinese is the source text; EN maps it to English.
+   Static page text is translated once at load (text nodes and placeholder/title/aria-label attributes);
+   app.js and overview.js wrap their own strings in t(). Names that come from the config (tags, areas, tiers,
+   topic groups, venue descriptions) are translated with nm() etc. from meta.en, built from config/en.yaml. */
+"use strict";
+const LANG = (() => {
+  const p = new URLSearchParams(location.search).get("lang");
+  if (p === "en" || p === "zh") { try { localStorage.setItem("cpr.lang", p); } catch (e) { /* private mode */ } return p; }
+  let s = null; try { s = localStorage.getItem("cpr.lang"); } catch (e) { /* private mode */ }
+  return s === "en" || s === "zh" ? s : /^zh/i.test(navigator.language || "") ? "zh" : "en";
+})();
+const EN_MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+const EN = {
+  // page frame and static text
+  "电路论文雷达": "Circuit Paper Radar",
+  "电路论文雷达 · 概览": "Circuit Paper Radar · Overview",
+  "正在载入…": "Loading…",
+  "页面": "Pages",
+  "论文列表": "Papers",
+  "概览": "Overview",
+  "最近一次更新": "Latest update",
+  "筛选": "Filters",
+  "期次": "Run",
+  "摘要": "Abstract",
+  "全部": "All",
+  "有摘要": "Has abstract",
+  "待补摘要": "Abstract pending",
+  "已放弃": "Gave up",
+  "出版社未开放": "Closed by publisher",
+  "隐藏已导出": "Hide exported",
+  "只看有摘要": "With abstract only",
+  "搜索只在选中的年份里进行；要查全部请点\"全部年份\"。": "Search covers the selected years only; click \"All years\" to search everything.",
+  "清除已导出标记（{n}）": "Clear exported marks ({n})",
+  "清除这个浏览器里 {n} 篇论文的\"已导出\"标记？论文和收藏夹不受影响。": "Clear the \"exported\" mark on {n} papers in this browser? Papers and favorites are not affected.",
+  "点一下取消这篇的\"已导出\"标记": "Click to remove the exported mark",
+  "年份": "Year",
+  "方向档": "Tier",
+  "期刊/会议": "Venues",
+  "只看期刊": "Journals only",
+  "只看会议": "Conferences only",
+  "按方向分组，每组分期刊和会议两行。点期刊或会议可多选；组名旁的\"全选\"一次选整组（期刊和会议一起）。鼠标停在简称上看全称。":
+    "Grouped by topic, with a journal row and a conference row. Click venues to pick several; \"Select all\" next to a topic picks the whole group. Hover over a short name for the full name.",
+  "领域": "Area",
+  "全部领域": "All areas",
+  "可多选，满足其中任一领域即显示。领域说明见": "Pick several; a paper shows if it is in any of them. Areas are explained on the ",
+  "概览页": "overview page",
+  "。": ".",
+  "收藏夹": "Favorites",
+  "当前收藏夹": "Current favorites list",
+  "只看这个收藏夹": "Only this list",
+  "新建": "New",
+  "重命名": "Rename",
+  "删除": "Delete",
+  "备份": "Back up",
+  "恢复": "Restore",
+  "搜索标题、标签、作者、期刊": "Search titles, tags, authors, venues",
+  "搜索": "Search",
+  "全选当前结果": "Select all results",
+  "清空选择": "Clear selection",
+  "加入当前收藏夹": "Add to favorites",
+  "导出到 Zotero…": "Export to Zotero…",
+  "导出到 Zotero": "Export to Zotero",
+  "导出哪些论文": "Which papers",
+  "已勾选的": "Selected:",
+  "篇": "papers",
+  "当前筛选结果": "Current results:",
+  "收藏夹「": "Favorites list “",
+  "」": "”: ",
+  "写入内容": "Contents",
+  "把方向档和领域写进笔记（不作为 tier: 标签）": "Write tier and areas into a note (not as tier: tags)",
+  "标签（沿用你库里的前缀写法）": "Tags (prefix style of your library)",
+  "来源标签": "Source tag",
+  "导出后标记为\"已导出\"（只记在这台电脑的浏览器里）": "Mark as exported afterwards (kept in this browser only)",
+  "下载 .ris 文件后：Zotero → 文件 → 导入… → 选这个文件。导入时勾选\"放入新分类\"，就会单独成为一个分类。":
+    "After downloading the .ris file: Zotero → File → Import… → choose the file. Tick \"Place imported collections and items into new collection\" to keep them in their own collection.",
+  "取消": "Cancel",
+  "下载 RIS 文件": "Download RIS file",
+  "新上线的论文": "New papers",
+  "按年或按月统计": "By year or by month",
+  "按年": "By year",
+  "按月": "By month",
+  "看": "Show",
+  "按方向或单本期刊、会议查看": "By topic, or a single journal or conference",
+  "期刊和会议（按方向分色）": "Journals and conferences (colored by topic)",
+  "只看期刊（按方向分色）": "Journals only (colored by topic)",
+  "只看会议（按方向分色）": "Conferences only (colored by topic)",
+  "每年或每月新上线论文数的堆叠柱状图": "Stacked bar chart of new papers per year or month",
+  "收录的期刊和会议": "Journals and conferences covered",
+  "按方向分组，每组先期刊后会议。\"每年分布\"一列的小柱从左到右是 2018 年起各年的篇数；点\"看论文\"进入论文列表并只显示这本刊或这个会议。":
+    "Grouped by topic, journals first. The small bars under \"Per year\" are papers per year from 2018 on; \"Papers\" opens the list with only that journal or conference.",
+  "简称": "Short",
+  "全称与说明": "Full name",
+  "出版社": "Publisher",
+  "论文": "Papers",
+  "每年分布": "Per year",
+  "由关键词规则按\"SNN/神经形态、医疗、硬件\"三个方向自动判断，自上而下取第一条符合的。只用于网站上排序和筛选。":
+    "Assigned by keyword rules along three directions (SNN/neuromorphic, medical, hardware), taking the first rule that matches from the top. Used only for sorting and filtering on this site.",
+  "会议各届收录情况": "Conference editions",
+  "带 * 的数字：dblp 没收录这一届，论文目录来自 Crossref。\"缺\"：dblp 和 Crossref 都没有这一届，或者这一年没开会。\"待收录\"：按惯例这一届应该已经开过，但还没有它的论文目录。\"未开\"：今年还没到开会的时候。数字可以点，进入论文列表只看这一届。":
+    "Numbers with *: dblp lacks the edition and its papers come from Crossref. \"Missing\": neither dblp nor Crossref has the edition, or there was no meeting that year. \"Due\": the edition should be over but its papers are not listed yet. \"Upcoming\": not held yet this year. Click a number to list that edition's papers.",
+  "数据从哪来": "Where the data comes from",
+
+  // list page (app.js)
+  "载入中…": "Loading…",
+  "正在载入 {ys} 年的论文…": "Loading papers from {ys}…",
+  "论文数据没有载入（{e}），请刷新页面再试。": "Paper data failed to load ({e}). Please reload the page.",
+  "最近 12 个月": "Last 12 months",
+  "{c} 以后上线的论文": "Papers online since {c}",
+  "{y} 年上线的论文；可多选": "Papers online in {y}; pick several",
+  "全部年份": "All years",
+  "载入全部年份，数据较大": "Loads every year (larger download)",
+  "只看收藏夹时显示收藏夹里的全部论文，不分年份。": "The favorites view shows the whole list, across all years.",
+  "期次和搜索只在选中的年份里进行；要查全部请点\"全部年份\"。": "Run and search apply to the selected years only; click \"All years\" to search everything.",
+  "最近一次更新 {d}": "Latest update {d}",
+  "（首次回填）": " (initial backfill)",
+  "新增 <b>{n}</b> 篇": "<b>{n}</b> new",
+  "补到摘要 <b>{n}</b> 篇": "<b>{n}</b> abstracts filled",
+  "仍待补摘要 <b>{n}</b> 篇": "<b>{n}</b> abstracts pending",
+  "补到摘要后换档 <b>{n}</b> 篇": "<b>{n}</b> changed tier after the abstract",
+  "本次有 {n} 处抓取出错，下次运行会自动重试：": "{n} fetch errors this run; the next run retries them: ",
+  "全部期次": "All runs",
+  "{d}（新增 {n}{b}）": "{d} ({n} new{b})",
+  "，首次回填": ", initial backfill",
+  "全选": "Select all",
+  "期刊": "Journals",
+  "会议": "Conferences",
+  "{n}（{p}）": "{n} ({p})",
+  "金色标出的是重点关注：{l}。": "Gold marks the venues to watch: {l}.",
+  "全部 {n} 个": "All {n}",
+  "只看期刊（{n} 本）": "Journals only ({n})",
+  "只看会议（{n} 个）": "Conferences only ({n})",
+  "、": ", ",
+  "规则没有归到任何领域的论文": "Papers the rules put in no area",
+  "未归入领域": "No area",
+  "已导出": "Exported",
+  "{l} 等 {n} 人": "{l} et al. ({n} authors)",
+  "摘要待补（已试 {n} 次，之后每次更新会自动再试）": "Abstract pending (tried {n} times; every update tries again)",
+  "一年内未取到摘要，标签只按标题判断": "No abstract after a year; tags use the title only",
+  "出版社没有开放这篇的摘要，标签只按标题判断。": "The publisher does not release this abstract; tags use the title only. ",
+  "到出版社页面看摘要": "Read it on the publisher's page",
+  "选择这篇": "Select this paper",
+  "从收藏夹「{c}」移除": "Remove from “{c}”",
+  "加入收藏夹「{c}」": "Add to “{c}”",
+  "（重点关注）": " (watched)",
+  "上线 {d}": "Online {d}",
+  "综合期刊里按关键词筛进来的论文，后面是命中的关键词组": "Admitted from a general journal by keywords; the matching keyword groups follow",
+  "筛入：{k}": "Matched: {k}",
+  "{n} 篇": "{n} papers",
+  "没有符合条件的论文。换个期次、期刊、方向档、领域或搜索词试试。": "No papers match. Try another run, venue, tier, area or search term.",
+  "再显示 {a} 篇（共 {n}）": "Show {a} more (of {n})",
+  "已选 {n} 篇": "{n} selected",
+  "电路论文雷达（规则自动判断）方向档：{t}；领域：{a}": "Circuit Paper Radar (rule-based) tier: {t}; areas: {a}",
+  "无": "none",
+  "信号": "Signal", "任务": "Task", "硬件": "Hardware", "方法": "Method", "学习": "Learning", "学习方式": "Learning",
+  "类型": "Type", "验证": "Validation",
+  "{l}（{p}:）": "{l} ({p}:)",
+  "src: 电路论文雷达 {d}": "src: Circuit Paper Radar {d}",
+  "论文数据没有载入（{e}），请检查网络后再试。": "Paper data failed to load ({e}). Check the network and try again.",
+  "这个范围里没有论文。": "No papers in this scope.",
+  "正在准备…": "Preparing…",
+  "circuit-paper-radar_{d}_{n}篇.ris": "circuit-paper-radar_{d}_{n}papers.ris",
+  "导出失败：详情文件没有载入（{e}）。请检查网络后再试。": "Export failed: detail files did not load ({e}). Check the network and try again.",
+  "默认收藏夹": "Default",
+  "新收藏夹的名字：": "Name of the new list:",
+  "已经有同名的收藏夹了。": "A list with that name already exists.",
+  "把「{c}」改名为：": "Rename “{c}” to:",
+  "删除收藏夹「{n}」（{k} 篇）？论文本身不受影响。": "Delete the list “{n}” ({k} papers)? The papers themselves are not affected.",
+  "circuit-paper-radar_收藏夹备份_{d}.json": "circuit-paper-radar_favorites_{d}.json",
+  "已恢复（与现有收藏合并）。": "Restored (merged with your current favorites).",
+  "这个文件不是收藏夹备份，没有恢复。": "This file is not a favorites backup; nothing was restored.",
+  "这篇的摘要没有找到。": "Abstract not found.",
+  "摘要没有载入（{e}），请再点一次。": "Abstract failed to load ({e}); click again.",
+  "{nj} 本期刊": "{nj} journals",
+  "、{nc} 个会议": ", {nc} conferences",
+  " · 共 {n} 篇 · 数据更新于 {g} · 标签由关键词规则自动判断": " · {n} papers · data updated {g} · tags assigned by keyword rules",
+  "数据没有载入（{e}）。第一次运行完成前这里是空的。": "Data failed to load ({e}). This page is empty until the first run finishes.",
+
+  // overview page (overview.js)
+  "TIER_S": "SNN/neuromorphic × medical × hardware, all three",
+  "TIER_A": "SNN/neuromorphic × medical, no hardware implementation seen",
+  "TIER_B": "SNN/neuromorphic × hardware or edge/low power, not medical",
+  "TIER_C": "Medical × hardware or edge, not SNN",
+  "TIER_E": "General AI hardware: AI accelerators, compute-in-memory, hyperdimensional computing",
+  "TIER_D": "SNN/neuromorphic without hardware or medical (algorithms, theory)",
+  "TIER_O": "None of the above",
+  "{y} 年": "{y}",
+  "共 <b>{n}</b> 篇": "<b>{n}</b> papers",
+  "：": ": ",
+  "{m} 年：{v} 篇": "{m}: {v} papers",
+  " · {n} 篇论文 · {p}% 有摘要 · {a} 到 {b} · 数据更新于 {g}": " · {n} papers · {p}% with abstracts · {a} to {b} · data updated {g}",
+  "单本期刊或会议": "Single journal or conference",
+  "（会议）": " (conference)",
+  "颜色按方向分，同一方向的期刊和会议同色；右边可以切换只看期刊或只看会议。期刊按论文上线日期统计（Early Access 也算上线），会议按 OpenAlex 记录的发表日期统计。{y} 年只统计到 {last}（最近一次更新）。":
+    "Colors follow topics; journals and conferences of a topic share a color. Switch to journals or conferences only on the right. Journals count by online date (Early Access included), conferences by the publication date OpenAlex records. {y} counts up to {last} (the latest update).",
+  "还有 {n} 篇会议论文暂时只有年份、没有具体日期：按年统计时计入当年，按月统计时不计入。":
+    " {n} conference papers have only a year so far: they count in their year in the yearly view and are left out of the monthly view.",
+  "{nj} 本期刊_": "{nj} journals",
+  "{nc} 个会议_": "{nc} conferences",
+  "{n} 篇_": "{n} papers",
+  "　不整本收录，只收标题或摘要命中电路、体系结构、SNN/神经形态等关键词的论文":
+    "  Not covered in full: only papers whose title or abstract matches circuit, architecture, SNN/neuromorphic and related keywords",
+  "重点关注": "Watched",
+  "会议_kind": "Conference",
+  "看论文": "Papers",
+  "领域按标题判断（核心方向也看摘要），一篇论文可以属于多个领域。另有 {n} 篇没有归入任何领域，可以在论文列表的\"领域\"里选\"未归入领域\"查看。":
+    "Areas are judged from titles (core topics also from abstracts); a paper can be in several. {n} papers are in no area; pick \"No area\" under Area in the paper list to see them.",
+  "主要来自：": "Mostly from: ",
+  "看这个领域的全部论文": "All papers in this area",
+  "期刊：新论文来自 Crossref（按期刊 ISSN 和 DOI 登记日期查询，包括 Early Access），每周日 22:00 UTC 自动更新。":
+    "Journals: new papers come from Crossref (queried by ISSN and DOI registration date, Early Access included), updated automatically every Sunday 22:00 UTC.",
+  "综合期刊（Nature Communications 等 8 本）：每周在 OpenAlex 上按关键词检索最近 30 天，只收命中电路、体系结构、SNN/神经形态等方向的论文。":
+    "General journals (Nature Communications and 7 others): each week OpenAlex is searched by keyword over the last 30 days, keeping only papers on circuits, architecture, SNN/neuromorphic and related topics.",
+  "会议：论文目录来自 dblp，一年一届，需要每年用新的 dblp 全库文件导入一次（见上面的会议表）；dblp 没有收录的届次从 Crossref 补。":
+    "Conferences: paper lists come from dblp, one edition a year, imported yearly from a fresh dblp dump (see the conference table above); editions dblp lacks are filled from Crossref.",
+  "摘要：出版社在 Crossref 里提供了就直接用；没有的去 OpenAlex 按 DOI 补拿。首次见到后 8 周内每次更新都重试，之后每月一次，满一年仍没有就只按标题打标签。Springer Nature 订阅刊的摘要出版社不开放，只按标题打标签。":
+    "Abstracts: taken from Crossref when the publisher deposits them, otherwise fetched by DOI from OpenAlex. Retried at every update for 8 weeks after a paper first appears, then monthly; after a year without one, tags use the title only. Springer Nature subscription journals do not release abstracts, so those are tagged from titles only.",
+  "分类、领域和方向档由关键词规则自动判断。改了规则以后，只重新计算受影响的部分。":
+    "Tags, areas and tiers come from keyword rules. When the rules change, only the affected parts are recomputed.",
+  "已运行 {n} 次，最近一次 {d}。": "{n} runs so far, latest {d}.",
+  "会议一年一届，论文目录来自 dblp": "Conferences meet once a year; paper lists come from dblp",
+  "（上次导入 {i}，用的是 {d} 的 dblp 全库文件）": " (last import {i}, from the dblp dump of {d})",
+  "；dblp 没收录的 {n} 届从 Crossref 补{p}，表里数字带 * 的就是": "; {n} editions dblp lacks are filled from Crossref{p}, marked * in the table",
+  "（上次 {d}）": " (last {d})",
+  "。dblp 一般在会后 1–3 个月收录。表里出现\"待收录\"，就是该更新了：下载新的 dblp 全库文件（dblp.org/xml/dblp.xml.gz），运行 python -m radar.dblp 文件路径，再推送，GitHub Actions 会自动补摘要。dblp 迟迟不收录的届次（比如 VLSI 2025–26、ESSERC），可以从 Crossref 按论文集名称补：把这一届加进 config/proceedings.yaml，运行 python -m radar.procs，再推送。":
+    ". dblp usually lists an edition 1–3 months after the meeting. \"Due\" in the table means it is time to update: download a fresh dblp dump (dblp.org/xml/dblp.xml.gz), run python -m radar.dblp <path>, and push; GitHub Actions fills in the abstracts. Editions dblp is slow to list (such as VLSI 2025–26 or ESSERC) can be filled from Crossref by proceedings title: add the edition to config/proceedings.yaml, run python -m radar.procs, and push.",
+  "dblp 没收录这一届，论文目录来自 Crossref": "dblp lacks this edition; its papers come from Crossref",
+  "按惯例 {mon}开会，现在应该开完了，但还没有这一届的论文目录": "Usually held in {mon}; it should be over, but its paper list is not out yet",
+  "待收录": "Due",
+  "dblp 和 Crossref 都没有这一届，或者这一年没开会": "Neither dblp nor Crossref has this edition, or there was no meeting that year",
+  "缺": "Missing",
+  "刚开完，dblp 一般会后 1–3 个月收录": "Just held; dblp usually lists it 1–3 months later",
+  "刚开完": "Just held",
+  "今年通常 {mon}开": "Usually held in {mon}",
+  "未开": "Upcoming",
+  "下一届 {y} 年 {mon}左右": "Next: around {mon} {y}",
+  "{y} 届开完了，等 dblp 或 Crossref 收录后导入": "{y} edition held; import it once dblp or Crossref lists it",
+  "{y} 届约 {mon}召开": "{y} edition around {mon}",
+  "会议_col": "Conference",
+  "通常": "Usual",
+  "下一步": "Next",
+  "说明": "Note",
+  "数据没有载入（{e}）。": "Data failed to load ({e}).",
+};
+
+// t("中文 {x}", {x}) -> the English text in English mode; keys ending in _xxx disambiguate the same Chinese word
+function t(s, v) {
+  let r = LANG === "en" && EN[s] !== undefined ? EN[s] : s.replace(/_(?:kind|col)$|_$/, "");
+  if (v) r = r.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? "");
+  return r;
+}
+// month number -> "6 月" or "Jun"
+const mon = m => !m ? "?" : LANG === "en" ? EN_MON[m - 1] : `${m} 月`;
+// names that come from the config (meta.en, from config/en.yaml)
+let NAMES = { names: {}, area_desc: {}, venue_desc: {}, venue_note: {} };
+function setNames(meta) { if (meta && meta.en) NAMES = meta.en; }
+const nm = s => LANG === "en" ? (NAMES.names[s] || s) : s;
+const vdesc = v => LANG === "en" ? (NAMES.venue_desc[v.short] || v.desc) : v.desc;
+const vnote = v => LANG === "en" ? (NAMES.venue_note[v.short] || v.note) : v.note;
+const adesc = a => LANG === "en" ? (NAMES.area_desc[a.name] || a.desc) : a.desc;
+
+// translate the static page once: text nodes and a few attributes
+(function localize() {
+  document.documentElement.lang = LANG === "en" ? "en" : "zh-CN";
+  if (LANG === "en") {
+    document.title = t(document.title);
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(n => {
+      const s = n.nodeValue.trim();
+      if (s && EN[s] !== undefined) n.nodeValue = n.nodeValue.replace(s, EN[s]);
+    });
+    document.querySelectorAll("[placeholder],[title],[aria-label]").forEach(el => {
+      ["placeholder", "title", "aria-label"].forEach(a => { const s = el.getAttribute(a); if (s && EN[s] !== undefined) el.setAttribute(a, EN[s]); });
+    });
+  }
+  // language button at the end of the page nav
+  const nav = document.querySelector(".nav");
+  if (nav) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "langbtn";
+    b.textContent = LANG === "en" ? "中文" : "EN";
+    b.title = LANG === "en" ? "切换到中文" : "Switch to English";
+    b.addEventListener("click", () => {
+      const to = LANG === "en" ? "zh" : "en";
+      try { localStorage.setItem("cpr.lang", to); } catch (e) { /* private mode */ }
+      const u = new URL(location.href); u.searchParams.set("lang", to);
+      location.href = u.toString();
+    });
+    nav.appendChild(b);
+  }
+})();

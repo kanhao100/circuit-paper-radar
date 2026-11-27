@@ -12,6 +12,7 @@ import datetime as dt
 import glob
 import json
 import os
+import re
 
 from . import classcache, util
 from .classify import Rules
@@ -123,7 +124,8 @@ def build(verify=False):
             "areas": [{"name": t["name"], "desc": t.get("desc", "")} for t in rules.tags if t["dim"] == "area"],
             "dims": rules.dimensions,
             "venues": [{k: v.get(k, "") for k in ("short", "name", "group", "publisher", "desc", "kind", "highlight", "general", "month", "note")} for v in venues],
-            "runs": runs, "backfill_from": str(util.SETTINGS["backfill_from"]), "dblp": dblp_info, "procs": procs_info}
+            "runs": runs, "backfill_from": str(util.SETTINGS["backfill_from"]), "dblp": dblp_info, "procs": procs_info,
+            "en": english_names(tagnames, tiers, rules, venues)}
     with open(os.path.join(OUT, "meta.json"), "w", encoding="utf-8", newline="\n") as fh:
         json.dump(meta, fh, ensure_ascii=False, indent=1)
     with open(os.path.join(OUT, "stats.json"), "w", encoding="utf-8", newline="\n") as fh:
@@ -132,6 +134,21 @@ def build(verify=False):
         json.dump(st, fh, ensure_ascii=False)
     print(f"build: {len(index)} papers, {sum(1 for d in details.values() for x in d.values() if x.get('ab'))} abstracts in {len(details)} month files")
 
+
+
+def english_names(tagnames, tiers, rules, venues):
+    """English labels for the site's language switch (config/en.yaml); lists Chinese names that still lack one."""
+    path = os.path.join(util.CONFIG, "en.yaml")
+    en = util.load_yaml("en.yaml") if os.path.exists(path) else {}
+    names = en.get("names") or {}
+    shown = {n for _, n in tagnames} | set(tiers) | set(rules.dimensions.values()) | {v.get("group", "") for v in venues}
+    shown |= {g["name"] for g in (util.load_yaml("general.yaml").get("groups") or [])} if os.path.exists(os.path.join(util.CONFIG, "general.yaml")) else set()
+    cjk = re.compile(r"[一-鿿]")
+    missing = sorted(n for n in shown if n and cjk.search(n) and n not in names)
+    missing += [f"desc of {v['short']}" for v in venues if v.get("desc") and v["short"] not in (en.get("venue_desc") or {})]
+    if missing:
+        print(f"build: {len(missing)} names have no English yet (config/en.yaml): {', '.join(missing[:12])}")
+    return {k: en.get(k) or {} for k in ("names", "area_desc", "venue_desc", "venue_note")}
 
 
 def stats(index, venues, conf_year=None):

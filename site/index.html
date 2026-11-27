@@ -20,14 +20,6 @@
   <section class="card" id="latest" aria-label="最近一次更新" hidden></section>
 
   <section class="filters" aria-label="筛选">
-    <div class="row">
-      <span class="lab">期次</span><select id="runSel" aria-label="期次"></select>
-      <span class="lab">摘要</span>
-      <select id="absSel" aria-label="摘要">
-        <option value="all">全部</option><option value="ok">有摘要</option><option value="pending">待补摘要</option><option value="gave_up">已放弃</option><option value="closed">出版社未开放</option>
-      </select>
-      <label class="check"><input type="checkbox" id="hideExported"> 隐藏已导出</label>
-    </div>
     <div class="row" role="group" aria-label="年份"><span class="lab">年份</span><span id="yearChips" class="row"></span><span class="hint" id="yearHint"></span></div>
     <div class="row" role="group" aria-label="方向档"><span class="lab">方向档</span><span id="tierChips" class="row"></span></div>
 
@@ -63,6 +55,8 @@
     <div class="row">
       <input type="search" id="q" placeholder="搜索标题、标签、作者、期刊" aria-label="搜索">
       <span class="count mono" id="count"></span>
+      <label class="check"><input type="checkbox" id="onlyAbs"> 只看有摘要</label>
+      <label class="check"><input type="checkbox" id="hideExported"> 隐藏已导出</label>
     </div>
     <div class="row selbar">
       <span class="mono" id="selInfo">已选 0 篇</span>
@@ -70,6 +64,7 @@
       <button class="btn" id="selClear">清空选择</button>
       <button class="btn" id="selToCol">加入当前收藏夹</button>
       <button class="btn primary" id="openExport">导出到 Zotero…</button>
+      <button class="link" id="clearExported" hidden></button>
     </div>
   </div>
 
@@ -106,6 +101,7 @@
   </form>
 </dialog>
 
+<script src="i18n.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

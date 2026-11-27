@@ -1,0 +1,224 @@
+# 网站英文版用的名称。中文是源文本（规则、期刊配置里写的那个），这里给英文。
+# 新加标签、领域、方向档、主题组或期刊时，在这里补上英文；没补的英文版照样显示中文，构建时会列出缺哪些。
+# names：标签、领域、维度、方向档、主题组、综合期刊关键词组的名称；area_desc：领域说明；venue_desc / venue_note：期刊会议的说明和备注。
+
+names:
+  # dimensions
+  领域: Area
+  信号: Signal
+  任务: Task
+  硬件: Hardware
+  方法: Method
+  学习方式: Learning
+  类型: Type
+  验证: Validation
+  # areas
+  SNN/神经形态: SNN / neuromorphic
+  存算一体/近存计算: Compute-in-memory / near-memory
+  AI 加速(非脉冲): AI acceleration (non-spiking)
+  AI 算法/应用(未见硬件): AI algorithms / apps (no hardware)
+  生物医学电路与系统: Biomedical circuits & systems
+  传感器与读出接口: Sensors & readout
+  图像/视觉传感器: Image / vision sensors
+  数据转换器(ADC/DAC/TDC): Data converters (ADC/DAC/TDC)
+  模拟电路: Analog circuits
+  射频/毫米波/无线: RF / mm-wave / wireless
+  有线/光互连: Wireline / optical links
+  时钟/频率综合: Clocking / frequency synthesis
+  电源管理/能量采集: Power management / harvesting
+  存储器电路: Memory circuits
+  处理器/SoC/数字设计: Processors / SoC / digital
+  体系结构/系统: Architecture / systems
+  EDA/设计自动化: EDA / design automation
+  测试/可靠性/容错: Test / reliability / fault tolerance
+  安全/密码/隐私: Security / crypto / privacy
+  运算单元/近似计算: Arithmetic / approximate computing
+  通信/信号处理硬件: Communication / DSP hardware
+  新兴器件/新原理计算: Emerging devices / new computing
+  量子计算: Quantum computing
+  电力电子/电机/电网: Power electronics / motors / grid
+  电路理论/非线性/控制: Circuit theory / nonlinear / control
+  # signal
+  ECoG/颅内EEG: ECoG / intracranial EEG
+  神经电生理(侵入式): Invasive neural recording
+  PCG/心音: PCG / heart sounds
+  生物阻抗: Bioimpedance
+  生化/分子传感: Biochemical / molecular sensing
+  气体/嗅觉: Gas / olfaction
+  超声/医学影像: Ultrasound / medical imaging
+  呼吸/其他生理: Respiration / other physiological
+  惯性/运动传感器: Inertial / motion sensors
+  # task
+  心律失常/心拍分类: Arrhythmia / beat classification
+  房颤检测: AF detection
+  QRS/R峰检测: QRS / R-peak detection
+  癫痫检测: Seizure detection
+  BCI/神经解码: BCI / neural decoding
+  运动想象: Motor imagery
+  疾病诊断: Disease diagnosis
+  假肢/康复: Prosthetics / rehabilitation
+  手势/运动识别: Gesture / activity recognition
+  情绪/压力/抑郁: Emotion / stress / depression
+  睡眠/呼吸暂停: Sleep / apnea
+  血压估计: Blood pressure estimation
+  神经刺激/调控: Neural stimulation / modulation
+  去噪/信号质量: Denoising / signal quality
+  异常检测: Anomaly detection
+  语音/音频: Speech / audio
+  视觉/图像识别: Vision / image recognition
+  机器人/控制: Robotics / control
+  时序预测: Time-series forecasting
+  语言/大模型: Language / LLMs
+  # hardware
+  ASIC/流片: ASIC / tape-out
+  忆阻器/存算: Memristor / CIM
+  MCU/RISC-V/嵌入式: MCU / RISC-V / embedded
+  可穿戴: Wearable
+  植入式: Implantable
+  神经形态芯片/平台(Loihi/DYNAP/SpiNNaker/TrueNorth等): Neuromorphic chip / platform (Loihi, DYNAP, SpiNNaker, TrueNorth…)
+  异步/事件驱动电路: Asynchronous / event-driven circuits
+  混合信号/模拟: Mixed-signal / analog
+  边缘/低功耗: Edge / low power
+  SNN加速器架构: SNN accelerator architecture
+  软硬件协同设计: HW/SW co-design
+  能量采集: Energy harvesting
+  光子/光计算: Photonic / optical computing
+  # method
+  脉冲编码(delta/rate/时序/LC等): Spike coding (delta, rate, temporal, LC…)
+  事件驱动: Event-driven
+  剪枝/稀疏/轻量化: Pruning / sparsity / lightweight
+  量化/二值化: Quantization / binarization
+  代理梯度/BPTT: Surrogate gradient / BPTT
+  ANN-SNN转换: ANN-to-SNN conversion
+  储备池/LSM: Reservoir / LSM
+  树突/神经元模型: Dendrite / neuron models
+  脉冲Transformer/注意力: Spiking Transformer / attention
+  Transformer/注意力: Transformer / attention
+  LLM/大模型: LLMs
+  CNN/卷积: CNN
+  GNN/图网络: GNN
+  超维计算(HDC): Hyperdimensional computing (HDC)
+  混合专家(MoE): Mixture of experts (MoE)
+  扩散/生成模型: Diffusion / generative models
+  强化学习: Reinforcement learning
+  贝叶斯/不确定性: Bayesian / uncertainty
+  近似计算: Approximate computing
+  神经架构搜索/自动设计: NAS / automated design
+  无乘法器设计: Multiplier-free design
+  小波变换: Wavelet transform
+  SVM/传统ML: SVM / classical ML
+  压缩感知: Compressed sensing
+  AI辅助设计(AI for EDA): AI for EDA
+  # learning
+  持续学习: Continual learning
+  联邦学习: Federated learning
+  迁移/域适应/小样本: Transfer / domain adaptation / few-shot
+  跨患者泛化: Cross-patient generalization
+  个性化/患者特异: Personalized / patient-specific
+  # type
+  综述/观点: Review / perspective
+  数据集/基准: Dataset / benchmark
+  # validation
+  流片实测: Silicon measured
+  FPGA板级实测: FPGA board measured
+  体内/临床验证: In vivo / clinical validation
+  # tiers (方向档)
+  S 三者交集: S SNN×Med×HW
+  A SNN×医疗: A SNN×Medical
+  B SNN×硬件/边缘: B SNN×HW/Edge
+  C 硬件×医疗: C HW×Medical
+  E 通用AI硬件(非SNN): E AI hardware (non-SNN)
+  D SNN基础方法: D SNN methods
+  其他: Other
+  # topic groups
+  固态电路: Solid-state circuits
+  电路与系统: Circuits & systems
+  体系结构: Architecture
+  FPGA 与可重构: FPGA & reconfigurable
+  新兴计算与神经形态: Emerging & neuromorphic computing
+  综合期刊（关键词筛入）: General journals (keyword-filtered)
+  # keyword groups of the general journals
+  SNN 与神经形态计算: SNN & neuromorphic computing
+  存内计算与忆阻器件: In-memory computing & memristive devices
+  芯片、处理器与体系结构: Chips, processors & architecture
+  光计算与光电 AI: Optical computing & optoelectronic AI
+  模拟、射频电路与读出接口: Analog/RF circuits & readout
+  生物电子、神经接口与可穿戴系统: Bioelectronics, neural interfaces & wearables
+
+area_desc:
+  SNN/神经形态: Spiking neural networks, neuromorphic chips and devices, brain-inspired and reservoir computing
+  存算一体/近存计算: In-memory computing (SRAM/RRAM/eDRAM CIM macros), near-memory and near-sensor computing
+  AI 加速(非脉冲): Accelerators, processors and NPUs for DNNs, CNNs, Transformers and LLMs
+  AI 算法/应用(未见硬件): Uses neural networks or machine learning, but no hardware implementation shows in the title or abstract
+  生物医学电路与系统: Physiological signal acquisition, neural interfaces and stimulation, implantable and wearable devices, diagnosis
+  传感器与读出接口: Sensor readout circuits, MEMS, temperature/capacitance/current sensing interfaces
+  图像/视觉传感器: CMOS image sensors, SPADs, LiDAR, event cameras
+  数据转换器(ADC/DAC/TDC): ADCs, DACs, TDCs and other data converters
+  模拟电路: Amplifiers, references, comparators, analog filters
+  射频/毫米波/无线: RF, mm-wave, THz, wireless transceivers and radar
+  有线/光互连: SerDes, high-speed wireline transceivers, optical and chiplet interconnects
+  时钟/频率综合: PLLs, DLLs, oscillators, clock generation and phase interpolation
+  电源管理/能量采集: DC-DC converters, LDOs, power management, energy harvesting, wireless power
+  存储器电路: SRAM, DRAM, flash and emerging non-volatile memory circuits
+  处理器/SoC/数字设计: Processors, SoCs, general accelerators, digital logic and standard cells
+  体系结构/系统: Caches and memory systems, GPUs, networks-on-chip, scheduling, cloud and distributed systems
+  EDA/设计自动化: Placement and routing, logic synthesis, timing analysis, verification, circuit sizing
+  测试/可靠性/容错: Testing, reliability, aging, fault tolerance and radiation hardening
+  安全/密码/隐私: Crypto acceleration, post-quantum cryptography, PUFs, side channels, privacy-preserving computing
+  运算单元/近似计算: Multipliers, floating- and fixed-point units, approximate and stochastic computing
+  通信/信号处理硬件: Channel decoding (LDPC, Polar…), MIMO, FFT, digital filters
+  新兴器件/新原理计算: Memristors, ferroelectrics, spintronics, 2D materials, flexible electronics, optical computing, Ising machines
+  量子计算: Cryo-CMOS, qubit control and readout, quantum circuit compilation
+  电力电子/电机/电网: Motor drives, inverters, power grid and renewables
+  电路理论/非线性/控制: Chaos, bifurcation, nonlinear dynamics, observers and control, graph signal processing
+
+venue_desc:
+  JSSC: Top chip-design journal; often extended ISSCC papers
+  SSC-L: Solid-State Circuits Letters, short papers
+  OJ-SSCS: Open-access journal of the Solid-State Circuits Society
+  TCAS-I: Circuits and Systems I, regular papers
+  TCAS-II: Circuits and Systems II, express briefs
+  TVLSI: VLSI systems
+  JETCAS: Emerging topics in circuits and systems, special issues
+  TCASAI: Circuits and systems for AI, launched 2024
+  TBioCAS: Biomedical circuits and systems, about 60–90 papers a year
+  TCAD: Computer-aided design of ICs and systems (EDA)
+  TC: Computers – architecture, systems, parallel computing
+  TACO: Architecture and code optimization
+  CAL: Computer architecture letters
+  IEEEMicro: IEEE Micro, architecture magazine
+  TECS: Embedded computing systems
+  TRETS: Reconfigurable technology and systems (FPGA)
+  JETC: Emerging technologies in computing
+  ISSCC: International Solid-State Circuits Conference, the top chip-design conference
+  VLSI: VLSI Technology and Circuits Symposium (joint since 2022)
+  CICC: Custom Integrated Circuits Conference
+  ESSCIRC: European Solid-State Circuits Conference
+  A-SSCC: Asian Solid-State Circuits Conference
+  ISCAS: Circuits and systems symposium, large and broad
+  BioCAS: Biomedical Circuits and Systems Conference
+  AICAS: AI Circuits and Systems conference
+  DAC: Design Automation Conference
+  ICCAD: International Conference on Computer-Aided Design
+  DATE: Design, Automation and Test in Europe
+  ASP-DAC: Asia and South Pacific Design Automation Conference
+  ISCA: International Symposium on Computer Architecture
+  MICRO: International Symposium on Microarchitecture
+  HPCA: High-Performance Computer Architecture symposium
+  ASPLOS: Architecture, programming languages and operating systems
+  FPGA: International Symposium on FPGAs
+  FCCM: Field-Programmable Custom Computing Machines
+  FPL: Field-Programmable Logic and Applications
+  ICONS: International Conference on Neuromorphic Systems
+  NatCommun: Broad open-access journal
+  SciAdv: Broad open-access journal
+  Nature: Multidisciplinary flagship
+  Science: Multidisciplinary flagship
+  NatElectron: Electronics
+  NatMachIntell: Machine intelligence
+  NatBME: Biomedical engineering
+  NatSensors: Sensors (launched 2025)
+
+venue_note:
+  VLSI: Technology and circuits are held jointly since 2022 (dblp key vlsit); before that only the circuits symposium (vlsic) counts. dblp lacks 2025 on, filled from Crossref.
+  ESSCIRC: Merged with ESSDERC as ESSERC from 2024; the whole conference is included (device papers too). dblp lacks the merged editions, filled from Crossref. The 2020 edition is in neither dblp nor Crossref.
