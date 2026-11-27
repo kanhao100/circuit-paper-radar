@@ -1,5 +1,4 @@
-history: no pending backfill requests
-classify: 0 reused, 0 new, 0 with changed title/abstract, combine step redone for 60134; results changed for 426 papers (tier 6) [10.2s]
+classify: 0 reused, 0 new, 0 with changed title/abstract, combine step redone for 60134; results changed for 426 papers (tier 6) [10.4s]
   D SNN基础方法 -> B SNN×硬件/边缘  NatCommun  Programmable ferroelectric bionic vision hardware with selective attention for high-precis
   A SNN×医疗 -> S 三者交集  NatCommun  Robust compression and detection of epileptiform patterns in ECoG using a real-time spikin
   D SNN基础方法 -> B SNN×硬件/边缘  SciAdv  Contrastive signal–dependent plasticity: Self-supervised learning in spiking neural circui
