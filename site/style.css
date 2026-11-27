@@ -70,20 +70,18 @@ input[type="search"] { flex: 1 1 300px; }
 .panel { border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
 .panel > summary { cursor: pointer; padding: 5px 12px; font-size: 0.88rem; list-style: revert; }
 .panel-body { padding: 2px 12px 10px; display: grid; gap: 8px; }
-.vgroup { display: grid; gap: 3px; }
-.vgroup h3 { margin: 0; font-size: 0.82rem; font-weight: 600; display: flex; gap: 10px; align-items: baseline; }
-.vchips { display: flex; flex-wrap: wrap; gap: 6px; }
-.vrow { display: grid; grid-template-columns: 2.4em minmax(0, 1fr); gap: 6px; align-items: start; margin-bottom: 3px; }
-.vkind { font-size: 0.72rem; color: var(--muted); padding-top: 7px; }
+/* venue filter: one line per topic group, small pills like the other filters */
+#venueGroups { display: grid; gap: 5px; }
+.vgroup { display: grid; grid-template-columns: 10.5em minmax(0, 1fr); gap: 4px 8px; align-items: baseline; }
+.vhead { font-size: 0.82rem; font-weight: 600; white-space: nowrap; }
+.vchips { display: flex; flex-wrap: wrap; gap: 4px 5px; align-items: center; }
+.vkind { font-size: 0.72rem; color: var(--muted); margin-left: 6px; }
+.vkind:first-child { margin-left: 0; }
+button.chip.hl { border-color: var(--hl); background: var(--hl-bg); color: var(--hl-ink); font-weight: 600; }
+button.chip.hl[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+@media (max-width: 640px) { .vgroup { grid-template-columns: 1fr; } }
 .kind { font-size: 0.68rem; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; font-weight: 400; white-space: nowrap; }
 td.l:first-child { white-space: nowrap; }
-.vchip { font: inherit; text-align: left; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--fg); padding: 3px 9px; cursor: pointer; display: grid; line-height: 1.25; max-width: 15.5rem; }
-.vchip b { font-size: 0.82rem; }
-.vchip span { font-size: 0.72rem; color: var(--muted); }
-.vchip .n { font-family: var(--font-mono); }
-.vchip.hl { border-color: var(--hl); background: var(--hl-bg); }
-.vchip.hl b { color: var(--hl-ink); }
-.vchip[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
 .bar { position: sticky; top: 0; z-index: 5; background: var(--bg); padding-block: 6px; border-bottom: 1px solid var(--line); display: grid; gap: 4px; }
 .selbar { font-size: 0.84rem; }
 .count { color: var(--muted); font-size: 0.82rem; }
@@ -113,6 +111,7 @@ button.badge:hover { border-color: var(--accent); color: var(--accent); }
 .venue { font-weight: 600; color: var(--fg); }
 .kwtag { font-size: 0.72rem; color: var(--muted); border: 1px dashed var(--line); border-radius: 4px; padding: 0 5px; }
 .venue.hl { background: var(--hl-tag); color: var(--hl-ink); border-radius: 4px; padding: 0 6px; }
+.venue .ed { font-weight: 500; }   /* conference edition: ISSCC'27 */
 /* a highlighted paper: gold bar on the left and a light gold background; content stays aligned with the others */
 .item.hl { background: var(--hl-bg); box-shadow: inset 3px 0 0 var(--hl); margin-inline: -11px -8px; padding-inline: 11px 8px; }
 .pending { color: var(--warn); font-size: 0.79rem; }

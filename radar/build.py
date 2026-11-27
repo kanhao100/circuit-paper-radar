@@ -27,7 +27,7 @@ def compact(x, tidx, tiers):
     """Index entry as written to site/data/index/YYYY.json: empty fields left out, tags and tier as numbers."""
     e = {"id": x["id"], "t": x["t"], "v": x["v"], "m": x["m"], "tr": tiers.index(x["tier"]),
          "g": [tidx[(d, n)] for d, ns in x["tags"].items() for n in ns]}
-    for k in ("au", "na", "d", "fs", "vi", "node", "ab", "tries", "kw", "ver", "url"):
+    for k in ("au", "na", "d", "fs", "vi", "node", "ab", "tries", "kw", "ver", "url", "cy"):
         if x.get(k):
             e[k] = x[k]
     return e
@@ -86,7 +86,9 @@ def build(verify=False):
                       "tries": r.get("abstract_attempts", 0), "m": m,
                       "kw": (r.get("kw") or {}).get("groups"), "ver": ver.get(r["doi"]),
                       # entry from the conference's own program site, no DOI yet: link to the program page
-                      "url": r.get("url") if r["doi"].startswith("prog:") else None})
+                      "url": r.get("url") if r["doi"].startswith("prog:") else None,
+                      # conference edition year (dblp year), shown as ISSCC'27; the online date can fall in another year
+                      "cy": r.get("year") if r.get("dblp") or r.get("conf") or r["doi"].startswith("prog:") else None})
         det = {"au": r.get("authors", []), "vol": r.get("volume"), "iss": r.get("issue"), "pg": r.get("pages")}
         if r.get("abstract"):
             det["ab"] = r["abstract"]

@@ -342,7 +342,8 @@ tags:
     name: 数据转换器(ADC/DAC/TDC)
     desc: 'ADC、DAC、TDC 等数据转换器'
     ci:
-      - '\badcs?\b|analog-to-digital|digital-to-analog|\btdcs?\b|time-to-digital|delta-sigma|sigma-delta|successive[- ]approximation|\bsar\b|noise[- ]shaping|\bsndr\b|\benob\b|quantizers?\b|sampling rate|\bdsms?\b'
+      - '\badcs?\b|analog-to-digital|digital-to-analog|\btdcs?\b|time-to-digital|delta-sigma|sigma-delta|successive[- ]approximation|\bsar\b|noise[- ]shaping|\bsndr\b|\benob\b|quantizers?\b|sampling rate'
+      - {re: '\bdsms?\b', unless: 'shared memory|memory|\bcxl\b|coheren\w*|distributed|dynamic spectrum'}   # DSM 也是 distributed shared memory
       - {re: '\badcs?\b|analog-to-digital|digital-to-analog|\btdcs?\b|time-to-digital', title_only: true}
       - {re: 'successive[- ]approximation|delta-sigma|sigma-delta|noise[- ]shaping|pipelined[- ](?:adc|sar)|flash adc|time-interleaved|incremental (?:adc|converter)', title_only: true}
       - {re: 'quantizers?\b|\benob\b|\bsndr\b', title_only: true}
@@ -372,6 +373,7 @@ tags:
       - 'low-noise amplifiers?|power amplifiers?|\blnas?\b|mixers?\b|mm-?wave|millimeter[- ]wave|\bthz\b|terahertz|phased[- ]arrays?|beamform\w*|radar|\b5g\b|\b6g\b|wi-?fi|bluetooth|\bble\b|ultra-wideband|\buwb\b'
       - 'antennas?\b|rf front-?ends?|wireless (?:transceivers?|receivers?|transmitters?|links?|communication)|\bdbm\b|noise figure|\beirp\b|backscatter|baluns?\b|n-path|duplexers?|diplexers?|bandpass filters?|\bsp\d+t\b|\bspdt\b|rf switch\w*'
       - {re: 'radio|low-noise amplifiers?|\blnas?\b|power amplifiers?|mixers?\b|doherty|balun|n-path', title_only: true}
+      - {re: 'load-modulated|balanced amplifiers?|\blmbas?\b|back-?off efficiency|\d+(?:\.\d+)?[- ]?ghz (?:[\w-]+ ){0,5}amplifiers?', title_only: true}   # 写了 GHz 的放大器、PA 用语
       - {re: 'transceivers?|receivers?\b|transmitters?\b', unless: 'gb/s|serdes|wireline|optical|\bpam-?\d|\bnrz\b|ethernet|die-to-die', title_only: true}
       - {re: 'mm-?wave|millimeter[- ]wave|\bthz\b|terahertz|phased[- ]array|beamform\w*|antennas?\b|steerable arrays?|\beirp\b|phase shifters?|switch matrix|single-sideband|time-modulat\w*', title_only: true}
       - {re: '\b[a-z]{1,2}-band\b|frequency (?:doubler|tripler|quadrupler|octupler)s?|(?:doubler|tripler|octupler)s?\b|gilbert[- ]cell', title_only: true}

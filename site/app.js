@@ -272,17 +272,16 @@ function renderControls() {
   const vc = {}; forVenue.forEach(r => vc[r.v] = (vc[r.v] || 0) + 1);
   const groups = [];
   META.venues.forEach(v => { let g = groups.find(x => x.name === v.group); if (!g) groups.push(g = { name: v.group, vs: [] }); g.vs.push(v); });
-  const vrow = (label, vs) => vs.length ? `<div class="vrow"><span class="vkind">${label}</span><div class="vchips">${vchips(vs)}</div></div>` : "";
+  // one line per topic group: name + "select all", then small pills (journals, then conferences); full name on hover
   const isConf = v => v.kind === "conference";
-  $("venueGroups").innerHTML = groups.map(g => `<div class="vgroup"><h3>${esc(nm(g.name))} <button class="link" data-group="${esc(g.name)}">${t("全选")}</button></h3>${
-    vrow(t("期刊"), g.vs.filter(v => !isConf(v)))}${vrow(t("会议"), g.vs.filter(isConf))}</div>`).join("");
+  const vpart = (label, vs) => vs.length ? `<span class="vkind">${label}</span>${vchips(vs)}` : "";
+  $("venueGroups").innerHTML = groups.map(g => `<div class="vgroup"><div class="vhead">${esc(nm(g.name))} <button class="link" data-group="${esc(g.name)}">${t("全选")}</button></div><div class="vchips">${
+    vpart(t("期刊"), g.vs.filter(v => !isConf(v)))}${vpart(t("会议"), g.vs.filter(isConf))}</div></div>`).join("");
   const allJ = META.venues.filter(v => !isConf(v)).map(v => v.short), allC = META.venues.filter(isConf).map(v => v.short);
   const same = a => a.length === st.venues.size && a.every(x => st.venues.has(x));
   function vchips(vs) {
-    return vs.map(v => `<button class="vchip${v.highlight ? " hl" : ""}" data-venue="${esc(v.short)}" aria-pressed="${st.venues.has(v.short)}" title="${esc(t("{n}（{p}）", { n: v.name, p: v.publisher }))}"><b>${esc(v.short)} <span class="n">${vc[v.short] || 0}</span></b><span>${esc(vdesc(v))}</span></button>`).join("");
+    return vs.map(v => `<button class="chip${v.highlight ? " hl" : ""}" data-venue="${esc(v.short)}" aria-pressed="${st.venues.has(v.short)}" title="${esc(t("{n}（{p}）", { n: v.name, p: v.publisher }) + "\n" + vdesc(v))}">${esc(v.short)}<span class="n">${vc[v.short] || 0}</span></button>`).join("");
   }
-  const hl = META.venues.filter(v => v.highlight).map(v => v.short);
-  $("hlHint").textContent = hl.length ? t("金色标出的是重点关注：{l}。", { l: hl.join(t("、")) }) : "";
   $("venueSummary").textContent = !st.venues.size ? t("全部 {n} 个", { n: META.venues.length }) : same(allJ) ? t("只看期刊（{n} 本）", { n: allJ.length })
     : same(allC) ? t("只看会议（{n} 个）", { n: allC.length }) : [...st.venues].join(t("、"));
 
@@ -326,7 +325,7 @@ function item(r) {
     <div class="body">
       <div class="t"><a href="${esc(link(r))}" target="_blank" rel="noopener">${esc(r.t)}</a></div>
       ${areas ? `<div class="tags">${areas}</div>` : ""}${dims ? `<div class="tags">${dims}</div>` : ""}
-      <div class="meta"><span class="venue${v.highlight ? " hl" : ""}" title="${esc(v.name || "")}${v.highlight ? t("（重点关注）") : ""}">${esc(r.v)}</span>${r.d ? `<span class="mono">${esc(t("上线 {d}", { d: r.d }))}</span>` : ""}<span>${esc(au)}</span>${r.vi ? `<span class="mono">${esc(r.vi)}</span>` : ""}${r.kw ? `<span class="kwtag" title="${t("综合期刊里按关键词筛进来的论文，后面是命中的关键词组")}">${esc(t("筛入：{k}", { k: r.kw.map(nm).join(t("、")) }))}</span>` : ""}</div>
+      <div class="meta"><span class="venue${v.highlight ? " hl" : ""}" title="${esc(v.name || "")}${r.cy ? " " + r.cy : ""}${v.highlight ? t("（重点关注）") : ""}">${esc(r.v)}${r.cy ? `<span class="ed">'${String(r.cy).slice(2)}</span>` : ""}</span>${r.d ? `<span class="mono">${esc(t("上线 {d}", { d: r.d }))}</span>` : ""}<span>${esc(au)}</span>${r.vi ? `<span class="mono">${esc(r.vi)}</span>` : ""}${r.kw ? `<span class="kwtag" title="${t("综合期刊里按关键词筛进来的论文，后面是命中的关键词组")}">${esc(t("筛入：{k}", { k: r.kw.map(nm).join(t("、")) }))}</span>` : ""}</div>
       ${abs}
     </div></div>`;
 }

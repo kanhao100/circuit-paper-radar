@@ -73,8 +73,6 @@ const EN = {
   "期刊/会议": "Venues",
   "只看期刊": "Journals only",
   "只看会议": "Conferences only",
-  "按方向分组，每组分期刊和会议两行。点期刊或会议可多选；组名旁的\"全选\"一次选整组（期刊和会议一起）。鼠标停在简称上看全称。":
-    "Grouped by topic, with a journal row and a conference row. Click venues to pick several; \"Select all\" next to a topic picks the whole group. Hover over a short name for the full name.",
   "领域": "Area",
   "全部领域": "All areas",
   "可多选，满足其中任一领域即显示。领域说明见": "Pick several; a paper shows if it is in any of them. Areas are explained on the ",
@@ -190,7 +188,6 @@ const EN = {
   "期刊": "Journals",
   "会议": "Conferences",
   "{n}（{p}）": "{n} ({p})",
-  "金色标出的是重点关注：{l}。": "Gold marks the venues to watch: {l}.",
   "全部 {n} 个": "All {n}",
   "只看期刊（{n} 本）": "Journals only ({n})",
   "只看会议（{n} 个）": "Conferences only ({n})",
