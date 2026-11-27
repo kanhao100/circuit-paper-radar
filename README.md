@@ -94,5 +94,14 @@ Nature Communications、Science Advances、Nature、Science、Nature Electronics
 - 中英文切换：页面右上角的 EN / 中文 按钮，就地换文字、用已载入的数据重画，不重新载入页面和数据（6 万篇全载入时约 30 毫秒）；选择记在浏览器里；地址里加 `?lang=en` 或 `?lang=zh` 可以直接指定。没选过的，浏览器是中文就显示中文，否则显示英文。
   - 界面文字在 `site/i18n.js`（以中文原文为键）。标签、领域、方向档、主题组、期刊说明的英文在 `config/en.yaml`，生成时写进 `meta.json`。新加的名称没有英文时，英文版照样显示中文，生成时会列出缺哪些。
   - 导出 RIS 时，标签名称跟随当前语言。
+- 搜索框支持检索式（`site/query.js`）：Web of Science 字段 `TS= TI= AB= AU= SO= PY= DO=`，Scopus 写法 `TITLE-ABS-KEY() TITLE() ABS() AUTHOR() SRCTITLE() PUBYEAR >`，本站的 `TAG= AREA= TIER=`，`AND OR NOT`、括号、引号词组、通配符 `* ? $`、`NEAR/n`。不写符号时仍是简单搜索。写法和匹配规则见帮助页 `help.html`。
+- "同时搜摘要"：平时只搜标题、作者、标签（中文名）和期刊；勾上后才下载所选年份每月的摘要文件一起搜（一年约 2–4 MB），检索式用到 `TS=`/`AB=` 时自动勾上，超过 40 个月先确认。
+- RSS 订阅（`radar/feeds.py`，配置 `config/feeds.yaml`）：生成网站时写到 `site/feeds/`（不进仓库），每个订阅中英文各一个文件，每次覆盖，只保留最近 4 周进入订阅的条目，文件数和大小都不会增长。
+  - 论文补到摘要那天进订阅；两周还没摘要就带"摘要待补"推出去；出版社不开放摘要的直接推。只收上线 60 天内的论文，回填的旧论文不进。
+  - 会议每届一条"已收录 N 篇"（只发今年和去年的届次），链接到网站上这一届的列表。
+  - 条目带 `dc:creator`、`prism:doi`、`prism:publicationName` 等字段，Zotero 的订阅能直接存成完整题录。
+  - 订阅列表：全部、重点关注（JSSC、ISSCC）、6 个方向组、综合期刊，和 4 个领域（SNN、存算一体、AI 加速、生物医学）。增删订阅改 `config/feeds.yaml`；网站地址变了改其中的 `site_url`。
+  - 帮助页的"订阅（RSS）"一节列出全部订阅和地址（读 `site/feeds/index.json`）；网页头部带自动发现链接。
+- 帮助页 `help.html`（中英文）；给 AI 智能体的说明 `llms.txt`：数据文件、字段、网址参数、检索式。网站没有服务器端 API，智能体直接读 JSON 文件。
 - 列表页："只看有摘要"和"隐藏已导出"在搜索框旁边。"已导出"标记只存在这个浏览器里：点论文上的"已导出 ×"取消单篇，点"清除已导出标记"全部清掉。
 - 运行日志在 `data/logs/last-run.log`。运行失败时也会提交日志，方便排查。

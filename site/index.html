@@ -6,6 +6,9 @@
 <meta name="robots" content="noindex, nofollow">
 <title>电路论文雷达</title>
 <link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:,">
+<link rel="alternate" type="application/rss+xml" title="电路论文雷达 · 全部新论文" href="feeds/all.xml">
+<link rel="alternate" type="application/rss+xml" title="Circuit Paper Radar · All new papers" href="feeds/all.en.xml">
 </head>
 <body>
 <div class="wrap">
@@ -14,7 +17,7 @@
       <h1>电路论文雷达</h1>
       <p class="sub" id="sub">正在载入…</p>
     </div>
-    <nav class="nav" aria-label="页面"><a href="index.html" aria-current="page">论文列表</a><a href="overview.html">概览</a></nav>
+    <nav class="nav" aria-label="页面"><a href="index.html" aria-current="page">论文列表</a><a href="overview.html">概览</a><a href="help.html">帮助</a><a href="help.html#rss" class="rss" title="RSS 订阅">订阅</a></nav>
   </header>
 
   <section class="card" id="latest" aria-label="最近一次更新" hidden></section>
@@ -53,11 +56,15 @@
 
   <div class="bar" id="bar">
     <div class="row">
-      <input type="search" id="q" placeholder="搜索标题、标签、作者、期刊" aria-label="搜索">
+      <input type="search" id="q" placeholder="搜索标题、作者、标签、期刊，或写检索式：TS=(spiking AND ECG)" aria-label="搜索">
       <span class="count mono" id="count"></span>
+      <label class="check" title="平时只搜标题、作者、标签和期刊；勾上后再载入所选年份的摘要一起搜"><input type="checkbox" id="absSearch"> 同时搜摘要</label>
       <label class="check"><input type="checkbox" id="onlyAbs"> 只看有摘要</label>
       <label class="check"><input type="checkbox" id="hideExported"> 隐藏已导出</label>
+      <a class="qhelp" href="help.html#query">检索式帮助</a>
     </div>
+    <p class="err" id="qErr" hidden></p>
+    <p class="hint" id="qNote" hidden></p>
     <div class="row selbar">
       <span class="mono" id="selInfo">已选 0 篇</span>
       <button class="btn" id="selAll">全选当前结果</button>
@@ -102,6 +109,7 @@
 </dialog>
 
 <script src="i18n.js"></script>
+<script src="query.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

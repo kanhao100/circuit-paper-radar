@@ -14,7 +14,7 @@ import json
 import os
 import re
 
-from . import classcache, util
+from . import classcache, feeds, util
 from .classify import Rules
 from .store import Store, shard_of
 
@@ -97,11 +97,13 @@ def build(verify=False):
     if os.path.isdir(os.path.join(OUT, "abs")) and not os.listdir(os.path.join(OUT, "abs")):
         os.rmdir(os.path.join(OUT, "abs"))
     # conference papers per edition year (the dblp year, i.e. the year the conference was held)
-    conf_year, conf_crossref = {}, {}
+    conf_year, conf_crossref, conf_listyears = {}, {}, {}
     for r in recs:
         if (r.get("dblp") or r.get("conf")) and r.get("year"):
             d = conf_year.setdefault(r["venue"], {})
             d[str(r["year"])] = d.get(str(r["year"]), 0) + 1
+            # list-page years the edition's papers sit in (a November conference can be dated the next January)
+            conf_listyears.setdefault(r["venue"], {}).setdefault(str(r["year"]), set()).add(str(r.get("online_date") or r["year"])[:4])
             if r.get("conf") == "crossref":          # editions dblp lacks, filled by radar.procs
                 conf_crossref.setdefault(r["venue"], set()).add(str(r["year"]))
     state_path = os.path.join(util.DATA, "state.json")
@@ -131,8 +133,10 @@ def build(verify=False):
     with open(os.path.join(OUT, "stats.json"), "w", encoding="utf-8", newline="\n") as fh:
         st = stats(index, venues, conf_year)
         st["conf_crossref"] = {v: sorted(ys) for v, ys in conf_crossref.items()}
+        st["conf_listyears"] = {v: {y: ",".join(sorted(s)) for y, s in d.items()} for v, d in conf_listyears.items()}
         json.dump(st, fh, ensure_ascii=False)
     print(f"build: {len(index)} papers, {sum(1 for d in details.values() for x in d.values() if x.get('ab'))} abstracts in {len(details)} month files")
+    feeds.write(index, {r["doi"]: r for r in recs}, venues, rules)
 
 
 

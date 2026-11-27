@@ -1,0 +1,28 @@
+# RSS 订阅。生成网站时（python -m radar.run build，每周自动运行）写到 site/feeds/，每次覆盖，不进仓库。
+# 每个订阅出中文和英文两个文件：feeds/<slug>.xml 和 feeds/<slug>.en.xml。
+
+site_url: https://kanhao100.github.io/circuit-paper-radar/   # 网站公开地址，订阅里的链接都以它开头
+window_days: 28          # 订阅文件里保留最近 4 周进入订阅的条目（同一个文件每周覆盖，不会越积越多）
+max_age_days: 60         # 只收上线不超过 60 天的论文：回填进来的旧论文不算"新论文"
+grace_days: 14           # 没有摘要的论文先不推，等补到摘要；14 天还没补到就带着"摘要待补"推出去
+max_items: 500           # 每个订阅最多 500 条
+conference_years_back: 1 # 会议不逐篇推送，每届一条"已收录 N 篇"；只给今年和去年的届次发
+ttl_minutes: 1440        # 建议阅读器每天查一次
+
+# 订阅列表。group：按方向组（venues.yaml 的 group）；areas：按本站领域，跨所有期刊会议；highlight：重点关注的期刊会议。
+# 不写条件的就是全部。name 是中文名；英文名取 config/en.yaml，那里没有的写 name_en。
+feeds:
+  - {slug: all,      name: 全部新论文, name_en: All new papers}
+  - {slug: watch,    name: 重点关注（JSSC、ISSCC）, name_en: Watch list (JSSC and ISSCC), highlight: true}
+  - {slug: ssc,      name: 固态电路, group: 固态电路}
+  - {slug: cas,      name: 电路与系统, group: 电路与系统}
+  - {slug: eda,      name: EDA, group: EDA}
+  - {slug: arch,     name: 体系结构, group: 体系结构}
+  - {slug: fpga,     name: FPGA 与可重构, group: FPGA 与可重构}
+  - {slug: emerging, name: 新兴计算与神经形态, group: 新兴计算与神经形态}
+  - {slug: general,  name: 综合期刊（关键词筛入）, group: 综合期刊（关键词筛入）}
+  # 按领域订阅（跨所有期刊会议），领域名见 config/rules.yaml 或概览页
+  - {slug: snn,      name: SNN/神经形态, areas: [SNN/神经形态]}
+  - {slug: cim,      name: 存算一体/近存计算, areas: [存算一体/近存计算]}
+  - {slug: ai-hw,    name: AI 加速器, areas: [AI 加速器]}
+  - {slug: biomed,   name: 生物医学电路与系统, areas: [生物医学电路与系统]}

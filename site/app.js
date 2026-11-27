@@ -8,13 +8,19 @@ const EXP_DIMS = [["signal", "signal", "信号", true], ["task", "task", "任务
 const PAGE = 100;
 // recent: last 12 months (default); otherwise the years in `years`
 const st = { run: "all", abs: "all", hideExp: false, tier: "all", venues: new Set(), areas: new Set(), q: "", onlyCol: false, shown: PAGE,
-  recent: true, years: new Set() };
+  recent: true, years: new Set(), absSearch: false };
+let QF = null;          // compiled search query (query.js), null when the box is empty or the query has an error
+const ABM = new Set();  // months whose abstract file has been read into the rows (for "also search abstracts")
+let ABGEN = 0;
+let QGEN = 0;           // bumped whenever query results can change (new query, abstracts loaded, toggle); per-row cache key
+let ABS_DECLINED = false;   // the user said no to the big abstract download: do not switch it on again by itself
 let DATA = [], META = null, VENUE = {}, CUTOFF = "";
 const LOADED = {};   // year -> decoded rows (site/data/index/YYYY.json), kept once fetched
 const YEARP = {};    // year -> pending fetch
 const BYID = {};     // doi -> row, over every loaded year
 const SEL = new Set();
 const DETAIL = {};
+const OPENED = new Set();   // months whose detail file the reader or an export used: kept in memory
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -50,7 +56,8 @@ function readParams() {
   if (p.get("venue")) p.get("venue").split(",").forEach(v => st.venues.add(v));
   if (p.get("area")) p.get("area").split(",").forEach(a => st.areas.add(a));
   if (p.get("tier")) st.tier = p.get("tier");
-  if (p.get("q")) { st.q = p.get("q"); $("q").value = st.q; }
+  if (p.get("abs") === "1") st.absSearch = true;
+  if (p.get("q")) { st.q = p.get("q"); $("q").value = st.q; compileQuery(); }
   if (p.get("years")) {
     const ys = p.get("years") === "all" ? META.years.map(x => x.y) : p.get("years").split(",").filter(y => META.years.some(x => x.y === y));
     if (ys.length) { st.recent = false; st.years = new Set(ys); }
@@ -68,7 +75,9 @@ function decode(e, y) {
   e.au = e.au || []; e.na = e.na || e.au.length; e.node = e.node || []; e.vi = e.vi || ""; e.tries = e.tries || 0;
   e.ab = e.ab || null; e.d = e.d || null; e.fs = e.fs || null;
   const names = [...Object.values(e.tags).flat(), e.tier, ...(e.kw || [])];
-  e._h = (e.t + " " + names.join(" ") + " " + names.map(nmEn).join(" ") + " " + e.au.join(" ") + " " + e.v + " " + ((VENUE[e.v] || {}).name || "")).toLowerCase();
+  // plain search: title, tags as named in Chinese, authors, venue (English tag names only via TAG= AREA= TIER=,
+  // since some are broad, e.g. "Memristor / CIM" would make "memristor" match every compute-in-memory paper)
+  e._h = Query.norm(e.t + " " + names.join(" ") + " " + e.au.join(" ") + " " + e.v + " " + ((VENUE[e.v] || {}).name || ""));
   return e;
 }
 function loadYear(y) {
@@ -114,6 +123,98 @@ async function setView() {
     // conference papers get their exact date from OpenAlex later; until then count them as mid-year
     if (st.recent) DATA = DATA.filter(r => (r.d || `${r.y}-07-01`) >= CUTOFF);
   }
+  if (st.absSearch && !(await ensureAbstracts())) return;
+  refresh();
+}
+
+// ---------- search query (query.js) and "also search abstracts" ----------
+// field text for the query language; cached per paper, abstracts and full author lists only after their month is read
+function qfield(r, f) {
+  const c = r._q || (r._q = {});
+  switch (f) {
+    case "all": return st.absSearch && r._ab ? (c.all ?? (c.all = r._h + " " + r._ab)) : r._h;
+    case "ti": return c.ti ?? (c.ti = Query.norm(r.t));
+    case "ab": return r._ab || "";
+    case "tiab": return qfield(r, "ti") + " " + (r._ab || "");
+    case "tag": return c.tag ?? (c.tag = Query.norm([...Object.values(r.tags).flat(), ...(r.kw || [])].map(x => x + " " + nmEn(x)).join(" ")));
+    case "ts": return qfield(r, "tiab");      // as in Web of Science: title and abstract (this site's tags: TAG=)
+    case "area": return c.area ?? (c.area = Query.norm((r.tags.area || []).map(x => x + " " + nmEn(x)).join(" ")));
+    case "tier": return c.tier ?? (c.tier = Query.norm(r.tier + " " + nmEn(r.tier)));
+    case "tier_code": return tcode(r.tier).toLowerCase();
+    case "au": return c.au ?? (c.au = Query.norm((r._auFull || r.au).join(" ; ")));
+    case "so": return c.so ?? (c.so = Query.norm(r.v + " " + ((VENUE[r.v] || {}).name || "")));
+    case "so_short": return c.ss ?? (c.ss = Query.norm(r.v));
+    case "do": return c.do ?? (c.do = Query.norm(r.id));
+    case "py": return +String(r.d || r.y || "0").slice(0, 4);
+  }
+  return "";
+}
+function compileQuery() {
+  QF = null; QGEN++;
+  $("qErr").hidden = true; $("qNote").hidden = true;
+  if (!st.q) return;
+  try { QF = Query.compile(st.q, qfield, new Set(META.venues.map(v => Query.norm(v.short)))); }
+  catch (e) { $("qErr").textContent = t("检索式有误：{e}。先不按搜索框筛选。", { e: e.message }); $("qErr").hidden = false; return; }
+  if (QF.needsAb && !st.absSearch && ABS_DECLINED) {
+    $("qNote").textContent = t("没有载入摘要：TS= 只搜了标题，AB= 搜不到结果。要搜摘要请勾选\"同时搜摘要\"。");
+    $("qNote").hidden = false;
+  } else if (QF.needsAb && !st.absSearch) {
+    st.absSearch = true;
+    $("qNote").textContent = t("检索式用到了摘要（TS=、AB= 等），已自动勾选\"同时搜摘要\"。");
+    $("qNote").hidden = false;
+  }
+}
+// read the abstract files of every month in view into the rows; asks first when that is a big download
+async function ensureAbstracts() {
+  $("absSearch").checked = st.absSearch;
+  if (!st.absSearch) return true;
+  const months = [...new Set(DATA.map(r => r.m))].filter(m => m && !ABM.has(m));
+  if (!months.length) return true;
+  if (months.length > 40) {
+    const n = DATA.filter(r => !ABM.has(r.m) && r.ab === "ok").length;
+    if (!confirm(t("同时搜摘要要下载 {k} 个月的摘要文件（约 {mb} MB），可能要等一阵。继续吗？", { k: months.length, mb: Math.max(1, Math.round(n * 0.00047)) }))) {
+      st.absSearch = false; $("absSearch").checked = false; ABS_DECLINED = true; QGEN++; refresh(); return false;
+    }
+  }
+  const gen = ++ABGEN, queue = months.slice();
+  let done = 0, failed = 0;
+  const show = () => { if (gen === ABGEN) $("count").textContent = t("正在载入摘要 {i}/{n}…", { i: done, n: months.length }); };
+  show();
+  async function worker() {
+    while (queue.length) {
+      const m = queue.shift();
+      try {
+        const shard = await loadDetail(m);
+        Object.entries(shard).forEach(([id, d]) => {
+          const r = BYID[id]; if (!r) return;
+          r._ab = d.ab ? Query.norm(d.ab) : "";
+          if (d.au && d.au.length) r._auFull = d.au;
+          r._q = null;
+        });
+        ABM.add(m);
+        // keep only the search copy; showing an abstract or exporting fetches the file again (browser cache)
+        if (!OPENED.has(m)) delete DETAIL[m];
+      } catch (e) { failed++; }
+      done++; show();
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(6, months.length) }, worker));
+  QGEN++;
+  if (gen !== ABGEN) return false;        // a newer view or query took over; it will refresh
+  if (failed) { $("qNote").textContent = t("有 {n} 个月的摘要没有载入，结果可能不全；稍后再勾一次试试。", { n: failed }); $("qNote").hidden = false; }
+  return true;
+}
+// the query and the abstract switch go into the address, so a copied link reproduces the search
+function syncUrl() {
+  const u = new URL(location.href);
+  st.q ? u.searchParams.set("q", st.q) : u.searchParams.delete("q");
+  st.absSearch ? u.searchParams.set("abs", "1") : u.searchParams.delete("abs");
+  history.replaceState(null, "", u);
+}
+async function searchChanged() {
+  compileQuery();
+  syncUrl();
+  if (st.absSearch && !(await ensureAbstracts())) return;
   refresh();
 }
 function renderYears() {
@@ -138,7 +239,7 @@ function match(r, ignore) {
     if (!a.some(x => st.areas.has(x)) && !(st.areas.has("__none") && !a.length)) return false;
   }
   if (st.onlyCol && !colSet().has(r.id)) return false;
-  if (st.q && !st.q.toLowerCase().split(/\s+/).filter(Boolean).every(w => r._h.includes(w))) return false;
+  if (QF) { if (r._qg !== QGEN) { r._qg = QGEN; r._qr = QF.test(r); } if (!r._qr) return false; }
   return true;
 }
 const filtered = () => DATA.filter(r => match(r));
@@ -383,6 +484,12 @@ function wireCollections() {
 // ---------- events ----------
 function wire() {
   $("onlyAbs").addEventListener("change", e => { st.abs = e.target.checked ? "ok" : "all"; refresh(); });
+  $("absSearch").addEventListener("change", e => {
+    st.absSearch = e.target.checked;
+    if (st.absSearch) ABS_DECLINED = false;
+    if (!st.absSearch) { ABGEN++; $("qNote").hidden = true; DATA.forEach(r => { if (r._q) r._q.all = undefined; }); }
+    searchChanged();
+  });
   $("clearExported").addEventListener("click", () => {
     if (!confirm(t("清除这个浏览器里 {n} 篇论文的\"已导出\"标记？论文和收藏夹不受影响。", { n: EXPORTED.size }))) return;
     EXPORTED.clear(); saveExported(); refresh();
@@ -403,7 +510,7 @@ function wire() {
   $("areaChips").addEventListener("click", e => { const b = e.target.closest("[data-area]"); if (b) { const a = b.dataset.area; st.areas.has(a) ? st.areas.delete(a) : st.areas.add(a); refresh(); } });
   $("areaAll").addEventListener("click", () => { st.areas.clear(); refresh(); });
   let tmr;
-  $("q").addEventListener("input", e => { clearTimeout(tmr); tmr = setTimeout(() => { st.q = e.target.value.trim(); refresh(); }, 150); });
+  $("q").addEventListener("input", e => { clearTimeout(tmr); tmr = setTimeout(() => { st.q = e.target.value.trim(); searchChanged(); }, st.absSearch ? 250 : 150); });
   $("more").addEventListener("click", () => { st.shown += PAGE; render(); });
   $("list").addEventListener("change", e => {
     if (e.target.classList.contains("sel")) { e.target.checked ? SEL.add(e.target.dataset.id) : SEL.delete(e.target.dataset.id); updateSel(); }
@@ -419,7 +526,7 @@ function wire() {
     if (d.tagName !== "DETAILS" || !d.open || d.dataset.loaded) return;
     d.dataset.loaded = "1";
     const p = d.querySelector("p");
-    try { const shard = await loadDetail(d.dataset.m); p.textContent = (shard[d.dataset.id] || {}).ab || t("这篇的摘要没有找到。"); }
+    try { OPENED.add(d.dataset.m); const shard = await loadDetail(d.dataset.m); p.textContent = (shard[d.dataset.id] || {}).ab || t("这篇的摘要没有找到。"); }
     catch (err) { delete d.dataset.loaded; p.textContent = t("摘要没有载入（{e}），请再点一次。", { e: err.message }); }
   }, true);
   $("selAll").addEventListener("click", () => { filtered().forEach(r => SEL.add(r.id)); render(); });
@@ -461,6 +568,6 @@ fetch("data/meta.json", {cache: "no-cache"}).then(r => { if (!r.ok) throw new Er
     readParams(); wire();
     await setView();
     renderLatest();
-    onLang(() => { renderSub(); renderControls(); render(); renderLatest(); });
+    onLang(() => { renderSub(); compileQuery(); renderControls(); render(); renderLatest(); });
   })
   .catch(e => { $("sub").textContent = t("数据没有载入（{e}）。第一次运行完成前这里是空的。", { e: e.message }); });

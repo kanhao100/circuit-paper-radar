@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>电路论文雷达 · 帮助</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:,">
+<link rel="alternate" type="application/rss+xml" title="电路论文雷达 · 全部新论文" href="feeds/all.xml">
+<link rel="alternate" type="application/rss+xml" title="Circuit Paper Radar · All new papers" href="feeds/all.en.xml">
+<link rel="alternate" type="text/plain" href="llms.txt" title="For AI agents">
+</head>
+<body>
+<div class="wrap help">
+  <header class="top">
+    <div>
+      <h1>电路论文雷达 · 帮助</h1>
+      <p class="sub"><span data-lang="zh">怎么用这个网站，检索式怎么写，数据从哪来。</span><span data-lang="en">How to use the site, how to write queries, and where the data comes from.</span></p>
+    </div>
+    <nav class="nav" aria-label="页面"><a href="index.html">论文列表</a><a href="overview.html">概览</a><a href="help.html" aria-current="page">帮助</a><a href="#rss" class="rss" title="RSS 订阅">订阅</a></nav>
+  </header>
+
+  <nav class="card toc" aria-label="目录">
+    <div data-lang="zh"><a href="#what">这是什么</a> · <a href="#list">论文列表</a> · <a href="#query">检索式</a> · <a href="#abs">同时搜摘要</a> · <a href="#tiers">方向档和领域</a> · <a href="#export">导出到 Zotero 与收藏夹</a> · <a href="#rss">订阅（RSS）</a> · <a href="#data">数据来源</a> · <a href="#agents">给 AI 智能体</a></div>
+    <div data-lang="en"><a href="#what">What this is</a> · <a href="#list">Paper list</a> · <a href="#query">Queries</a> · <a href="#abs">Also search abstracts</a> · <a href="#tiers">Tiers and areas</a> · <a href="#export">Zotero export and favorites</a> · <a href="#rss">Subscribe (RSS)</a> · <a href="#data">Data sources</a> · <a href="#agents">For AI agents</a></div>
+  </nav>
+
+  <section class="block card" id="what">
+    <h2><span data-lang="zh">这是什么</span><span data-lang="en">What this is</span></h2>
+    <div data-lang="zh">
+      <p>每周自动收集电路、体系结构、EDA 和 FPGA 方向的论文：固态电路、电路与系统、体系结构等方向的期刊和会议整本收录，Nature、Science 等综合期刊只收按关键词筛进来的相关论文。每篇论文按关键词规则自动打上领域、信号、任务、硬件、方法等标签，可以筛选、搜索、收藏，导出到 Zotero。</p>
+      <p>右上角的 <b>EN / 中文</b> 切换语言，选择会记在浏览器里。</p>
+    </div>
+    <div data-lang="en">
+      <p>A weekly collection of papers on circuits, computer architecture, EDA and FPGAs. Journals and conferences in solid-state circuits, circuits and systems, architecture and related topics are covered in full; general journals such as Nature and Science only contribute papers that match the topic keywords. Every paper gets tags (area, signal, task, hardware, method…) from keyword rules, and can be filtered, searched, saved and exported to Zotero.</p>
+      <p>The <b>EN / 中文</b> button at the top switches the language; the choice is remembered in your browser.</p>
+    </div>
+  </section>
+
+  <section class="block card" id="list">
+    <h2><span data-lang="zh">论文列表</span><span data-lang="en">Paper list</span></h2>
+    <ul data-lang="zh">
+      <li><b>年份：</b>默认只载入最近 12 个月，点年份可以多选，"全部年份"载入整个存档（数据较大）。期刊按上线日期（含 Early Access）算年份，会议按开会的年份。</li>
+      <li><b>方向档、期刊/会议、领域：</b>都可以多选组合。期刊/会议按方向分组，组名旁的"全选"一次选整组；金色标出的是重点关注的 JSSC 和 ISSCC。</li>
+      <li><b>搜索框：</b>直接打字就是简单搜索；也可以写检索式，见下一节。</li>
+      <li><b>只看有摘要 / 隐藏已导出：</b>在搜索框旁边。</li>
+      <li><b>摘要：</b>点论文下面的"摘要"展开。出版社不开放摘要的（Springer Nature 订阅刊），标签只按标题判断。</li>
+      <li><b>链接可以分享：</b>地址里的 <code>?q=</code>（检索式）、<code>years=</code>、<code>venue=</code>、<code>area=</code>、<code>tier=</code>、<code>abs=1</code>（同时搜摘要）、<code>lang=en</code> 都可以直接写。</li>
+    </ul>
+    <ul data-lang="en">
+      <li><b>Year:</b> only the last 12 months load by default. Click years to pick several; "All years" loads the whole archive (a larger download). Journals count by online date (Early Access included), conferences by the year they were held.</li>
+      <li><b>Tier, venues, areas:</b> combine freely. Venues are grouped by topic; "Select all" picks a whole group. JSSC and ISSCC are marked in gold.</li>
+      <li><b>Search box:</b> type words for a simple search, or write a query (next section).</li>
+      <li><b>With abstract only / Hide exported:</b> next to the search box.</li>
+      <li><b>Abstracts:</b> click "Abstract" under a paper. Where the publisher keeps abstracts closed (Springer Nature subscription journals), tags come from the title only.</li>
+      <li><b>Shareable links:</b> the URL takes <code>?q=</code> (query), <code>years=</code>, <code>venue=</code>, <code>area=</code>, <code>tier=</code>, <code>abs=1</code> (also search abstracts) and <code>lang=en</code>.</li>
+    </ul>
+  </section>
+
+  <section class="block card" id="query">
+    <h2><span data-lang="zh">检索式</span><span data-lang="en">Queries</span></h2>
+    <div data-lang="zh">
+      <p>搜索框兼容 Web of Science 的字段写法，也认 Scopus 的常见写法。不写任何符号时就是简单搜索：每个词都要出现在标题、作者、标签（中文名）或期刊里。</p>
+    </div>
+    <div data-lang="en">
+      <p>The search box understands Web of Science field tags and common Scopus functions. Without any operators it is a simple search: every word must appear in the title, authors, tags (Chinese names) or venue.</p>
+    </div>
+    <div class="tablebox">
+      <table class="qtable">
+        <thead>
+          <tr data-lang="zh"><th class="l">写法</th><th class="l">含义</th><th class="l">例子</th></tr>
+          <tr data-lang="en"><th class="l">Syntax</th><th class="l">Meaning</th><th class="l">Example</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="l"><code>TS=</code></td><td class="l"><span data-lang="zh">主题：标题和摘要（会自动勾选"同时搜摘要"）</span><span data-lang="en">Topic: title and abstract (switches on "Also search abstracts")</span></td><td class="l"><code>TS=(spiking AND (ECG OR EEG))</code></td></tr>
+          <tr><td class="l"><code>TI=</code></td><td class="l"><span data-lang="zh">标题</span><span data-lang="en">Title</span></td><td class="l"><code>TI="compute-in-memory"</code></td></tr>
+          <tr><td class="l"><code>AB=</code></td><td class="l"><span data-lang="zh">摘要</span><span data-lang="en">Abstract</span></td><td class="l"><code>AB=(transformer AND sparsity)</code></td></tr>
+          <tr><td class="l"><code>AU=</code></td><td class="l"><span data-lang="zh">作者（平时只有前 3 位；勾选"同时搜摘要"后是全部作者）</span><span data-lang="en">Author (first 3 only; all authors once "Also search abstracts" is on)</span></td><td class="l"><code>AU=Verma</code></td></tr>
+          <tr><td class="l"><code>SO=</code></td><td class="l"><span data-lang="zh">期刊或会议，简称或全称都行</span><span data-lang="en">Journal or conference, short or full name</span></td><td class="l"><code>SO=(JSSC OR ISSCC)</code></td></tr>
+          <tr><td class="l"><code>PY=</code></td><td class="l"><span data-lang="zh">年份，可写区间</span><span data-lang="en">Year, ranges allowed</span></td><td class="l"><code>PY=2022-2026</code></td></tr>
+          <tr><td class="l"><code>DO=</code></td><td class="l">DOI</td><td class="l"><code>DO=10.1109/JSSC</code></td></tr>
+          <tr><td class="l"><code>TAG=</code> <code>AREA=</code> <code>TIER=</code></td><td class="l"><span data-lang="zh">本站的标签、领域、方向档（中英文名称都认，方向档也可以只写字母）</span><span data-lang="en">This site's tags, areas and tiers (Chinese or English names; a tier can be just its letter)</span></td><td class="l"><code>AREA="data converters" AND TIER=E</code></td></tr>
+          <tr><td class="l"><code>AND</code> <code>OR</code> <code>NOT</code> <code>( )</code></td><td class="l"><span data-lang="zh">布尔组合。词与词之间不写就是 AND；<code>-词</code> 等于 NOT</span><span data-lang="en">Boolean logic. Words side by side mean AND; <code>-word</code> means NOT</span></td><td class="l"><code>TI=(ADC NOT pipelined)</code></td></tr>
+          <tr><td class="l"><code>"…"</code></td><td class="l"><span data-lang="zh">词组</span><span data-lang="en">Phrase</span></td><td class="l"><code>TI="spiking neural network"</code></td></tr>
+          <tr><td class="l"><code>*</code> <code>?</code> <code>$</code></td><td class="l"><span data-lang="zh">通配符：任意多个字符 / 一个字符 / 零或一个字符</span><span data-lang="en">Wildcards: any characters / one character / zero or one character</span></td><td class="l"><code>TI=neuromorph*</code></td></tr>
+          <tr><td class="l"><code>NEAR/n</code></td><td class="l"><span data-lang="zh">两个词（或词组）之间最多隔 n 个词，不分先后；只写 NEAR 时 n=15</span><span data-lang="en">At most n words between the two terms (or phrases), either order; plain NEAR means n=15</span></td><td class="l"><code>TS=(spiking NEAR/3 accelerator)</code></td></tr>
+          <tr><td class="l"><code>TITLE-ABS-KEY()</code> <code>TITLE()</code> <code>ABS()</code> <code>AUTHOR()</code> <code>SRCTITLE()</code> <code>PUBYEAR &gt;</code> <code>W/n</code></td><td class="l"><span data-lang="zh">Scopus 写法，分别等于 TS、TI、AB、AU、SO、PY、NEAR/n</span><span data-lang="en">Scopus style, same as TS, TI, AB, AU, SO, PY, NEAR/n</span></td><td class="l"><code>TITLE-ABS-KEY(memristor) AND PUBYEAR &gt; 2023</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul data-lang="zh">
+      <li><b>匹配规则：</b>不分大小写；标点和连字符当空格，所以 <code>compute-in-memory</code> 和 "compute in memory" 一样。普通词按"包含"匹配（<code>spik</code> 也能找到 spiking）；3 个字母以内的英文短词要整词出现，允许复数 s（<code>AI</code> 不会匹配 "said"，<code>SNN</code> 能匹配 SNNs）；中文总是按包含匹配（<code>存算</code> 能找到"存算一体"）。没有词形还原，要找变体请用通配符。AND、OR、NOT 大小写都行，NEAR 要大写（或写成 near/3），所以 "near memory" 还是两个普通词。中文输入法的全角括号、等号也能用。</li>
+      <li><b>优先级：</b>和 Web of Science 一样，NEAR 最先，然后 NOT、AND，OR 最后。混用时请加括号。</li>
+      <li><b>字段的作用范围：</b>字段只管紧跟的一个词或一对括号：<code>TI=spiking AND ECG</code> 里的 ECG 搜的是所有字段。</li>
+      <li><b>写错了：</b>搜索框下面会提示哪里不对，这时先不按搜索框筛选。</li>
+      <li><b>只在选中的年份里搜：</b>要查全部请先点"全部年份"。</li>
+    </ul>
+    <ul data-lang="en">
+      <li><b>Matching:</b> case-insensitive; punctuation and hyphens count as spaces, so <code>compute-in-memory</code> equals "compute in memory". A plain word matches inside words (<code>spik</code> finds spiking); Latin words of 1–3 letters must be whole words, plural s allowed (<code>AI</code> does not match "said", <code>SNN</code> matches SNNs); Chinese always matches inside text. There is no stemming; use wildcards for variants. AND, OR and NOT work in any case; NEAR must be capitalized (or written near/3), so "near memory" stays two plain words. Full-width brackets and equals signs from Chinese input methods work too.</li>
+      <li><b>Precedence:</b> as in Web of Science, NEAR first, then NOT, AND, and OR last. Use parentheses when mixing.</li>
+      <li><b>Field scope:</b> a field tag covers only the next word or parenthesized group: in <code>TI=spiking AND ECG</code>, ECG is searched in all fields.</li>
+      <li><b>Mistakes:</b> a message under the search box says what is wrong, and the box is ignored until it is fixed.</li>
+      <li><b>Selected years only:</b> click "All years" first to search the whole archive.</li>
+    </ul>
+  </section>
+
+  <section class="block card" id="abs">
+    <h2><span data-lang="zh">同时搜摘要</span><span data-lang="en">Also search abstracts</span></h2>
+    <div data-lang="zh">
+      <p>平时搜索框只搜标题、作者、标签和期刊，数据早就在内存里，打字即出结果。勾上"同时搜摘要"后，会再下载所选年份每个月的摘要文件一起搜：一年约 2–4 MB（压缩后），只选一两年时几秒内就好；同一次打开页面里下载过的不再下载。选了"全部年份"再勾（约 28 MB）会先问你。检索式里用了 <code>TS=</code> 或 <code>AB=</code> 时会自动勾上。</p>
+    </div>
+    <div data-lang="en">
+      <p>Normally the search box covers titles, authors, tags and venues, which are already in memory, so results appear as you type. With "Also search abstracts" ticked, the monthly abstract files of the selected years are downloaded and searched too: about 2–4 MB (compressed) per year, so one or two years take a few seconds, and files already downloaded in this visit are reused. With "All years" selected (about 28 MB) the page asks first. A query using <code>TS=</code> or <code>AB=</code> ticks it automatically.</p>
+    </div>
+  </section>
+
+  <section class="block card" id="tiers">
+    <h2><span data-lang="zh">方向档和领域</span><span data-lang="en">Tiers and areas</span></h2>
+    <div data-lang="zh">
+      <p>领域（如"数据转换器""存算一体/近存计算"）和方向档（S、A、B、C、E、D、其他）都由关键词规则自动判断，一篇论文可以属于多个领域。各领域和各档的说明、篇数见<a href="overview.html#areas">概览页</a>。方向档按"SNN/神经形态、医疗、硬件"三个方向排序，只用于本站的排序和筛选。</p>
+    </div>
+    <div data-lang="en">
+      <p>Areas (such as "Data converters" or "Compute-in-memory / near-memory") and tiers (S, A, B, C, E, D, Other) come from keyword rules; a paper can be in several areas. The <a href="overview.html#areas">overview page</a> explains each area and tier with counts. Tiers rank papers along three directions (SNN/neuromorphic, medical, hardware) and are only used for sorting and filtering here.</p>
+    </div>
+  </section>
+
+  <section class="block card" id="export">
+    <h2><span data-lang="zh">导出到 Zotero 与收藏夹</span><span data-lang="en">Zotero export and favorites</span></h2>
+    <ul data-lang="zh">
+      <li><b>导出：</b>勾选论文（或用"全选当前结果"），点"导出到 Zotero…"，可选导出已勾选的、当前筛选结果或某个收藏夹，下载 .ris 文件后在 Zotero 里"文件 → 导入"。标签沿用 <code>hw:</code>、<code>method:</code> 这类前缀写法。</li>
+      <li><b>已导出标记：</b>导出后论文上会出现"已导出 ×"，点它取消这一篇；"清除已导出标记"一次清掉全部。</li>
+      <li><b>收藏夹：</b>点论文前的 ☆ 收进当前收藏夹，可以新建多个、改名、备份成文件、从文件恢复。</li>
+      <li>收藏夹和已导出标记只存在你这台电脑的浏览器里，不会上传。换浏览器前先"备份"。</li>
+    </ul>
+    <ul data-lang="en">
+      <li><b>Export:</b> tick papers (or "Select all results"), click "Export to Zotero…", choose the ticked papers, the current results or a favorites list, download the .ris file and use File → Import in Zotero. Tags use prefixes such as <code>hw:</code> and <code>method:</code>.</li>
+      <li><b>Exported marks:</b> exported papers show "Exported ×"; click it to unmark one paper, or "Clear exported marks" to unmark all.</li>
+      <li><b>Favorites:</b> click ☆ to save a paper in the current list; you can create, rename, back up to a file and restore lists.</li>
+      <li>Favorites and exported marks live only in this browser on this computer and are never uploaded. Back them up before switching browsers.</li>
+    </ul>
+  </section>
+
+  <section class="block card" id="rss">
+    <h2><span data-lang="zh">订阅（RSS）</span><span data-lang="en">Subscribe (RSS)</span></h2>
+    <div data-lang="zh">
+      <p>把下面的地址加进 RSS 阅读器（Feedly、Inoreader 等）或 Zotero，每周的新论文就会自己出现，不用再来网站看。阅读器会自己定期来取，网站不需要通知谁。</p>
+    </div>
+    <div data-lang="en">
+      <p>Add an address below to an RSS reader (Feedly, Inoreader…) or to Zotero, and each week's new papers show up there by themselves. Readers check the address on their own schedule; nothing needs to notify them.</p>
+    </div>
+    <ul data-lang="zh">
+      <li><b>在 Zotero 里订阅：</b>文件 → 新建订阅 → 从网址，粘贴地址。订阅出现在左侧栏，Zotero 自己定期检查；看中的论文点"添加到我的文库"，题录、作者、DOI、摘要一起进库。</li>
+      <li><b>每周更新一次。</b>每个订阅是一个固定的文件，每周覆盖，只保留最近 4 周进入订阅的论文，文件不会越积越多；阅读器已经收到的条目不会重复出现。</li>
+      <li><b>没摘要的论文先等一等：</b>补到摘要那天才推送；两周还没补到，就带着"摘要待补"和出版社链接推出去。出版社不开放摘要的（Nature 系列订阅刊）直接推送。</li>
+      <li><b>会议每届一条：</b>会议论文是一整届一起收录的，订阅里只出一条"某会议某年：已收录 N 篇"，点进去是这一届的论文列表。</li>
+      <li>只算新论文：上线超过 60 天的旧论文（比如回填进来的）不进订阅。每个订阅最多 500 条。</li>
+    </ul>
+    <ul data-lang="en">
+      <li><b>In Zotero:</b> File → New Feed → From URL, paste the address. The feed appears in the left pane and Zotero checks it regularly; "Add to My Library" saves a paper with its authors, DOI and abstract.</li>
+      <li><b>Updated weekly.</b> Each feed is one fixed file, overwritten every week, holding what entered it in the last 4 weeks, so files never pile up; readers do not show items they already have.</li>
+      <li><b>Papers without an abstract wait:</b> they are sent once the abstract arrives; after two weeks without one they go out marked "abstract pending" with a link to the publisher. Journals whose publisher never releases abstracts (Nature subscription journals) go out at once.</li>
+      <li><b>One item per conference edition:</b> conference papers arrive a whole edition at a time, so a feed gets one item, "Conference Year: N papers listed", linking to that edition's papers.</li>
+      <li>New papers only: papers online for more than 60 days (from a backfill, say) stay out. At most 500 items per feed.</li>
+    </ul>
+    <div class="tablebox"><table class="feedt" id="feedList"></table></div>
+    <p class="hint" id="feedNote"></p>
+  </section>
+
+  <section class="block card" id="data">
+    <h2><span data-lang="zh">数据来源</span><span data-lang="en">Data sources</span></h2>
+    <ul data-lang="zh">
+      <li>期刊：Crossref，每周日 22:00 UTC 自动更新，包括 Early Access。</li>
+      <li>综合期刊：每周在 OpenAlex 上按关键词检索最近 30 天。</li>
+      <li>会议：dblp，一年一届；dblp 没收录的届次从 Crossref 补。各届情况见<a href="overview.html#confs">概览页的会议表</a>。</li>
+      <li>摘要：出版社提供的直接用，没有的按 DOI 去 OpenAlex 补，满一年仍没有就只按标题打标签。摘要版权归出版社所有。</li>
+    </ul>
+    <ul data-lang="en">
+      <li>Journals: Crossref, updated every Sunday 22:00 UTC, Early Access included.</li>
+      <li>General journals: a weekly OpenAlex keyword search over the last 30 days.</li>
+      <li>Conferences: dblp, one edition a year; editions dblp lacks are filled from Crossref. See the <a href="overview.html#confs">conference table</a>.</li>
+      <li>Abstracts: taken from the publisher where deposited, otherwise fetched by DOI from OpenAlex; after a year without one, tags use the title only. Abstracts remain the copyright of their publishers.</li>
+    </ul>
+  </section>
+
+  <section class="block card" id="agents">
+    <h2><span data-lang="zh">给 AI 智能体</span><span data-lang="en">For AI agents</span></h2>
+    <div data-lang="zh">
+      <p>网站的数据都是公开的 JSON 文件。<a href="llms.txt">llms.txt</a> 写给 AI 智能体看，说明有哪些文件、字段是什么意思、怎么组合网址、检索式怎么写。会抓网页的智能体（比如 Claude、ChatGPT 的联网模式，或者你自己的脚本）读了它，就能直接读数据、按年份和期刊筛选，或者生成本站的检索链接给你。</p>
+    </div>
+    <div data-lang="en">
+      <p>All of the site's data is public JSON. <a href="llms.txt">llms.txt</a> is written for AI agents: which files exist, what the fields mean, how to build links and how to write queries. Any agent that can fetch web pages (Claude or ChatGPT with browsing, or your own script) can read it and then read the data directly, filter by year and venue, or hand you search links for this site.</p>
+    </div>
+  </section>
+</div>
+<script src="i18n.js"></script>
+<script>
+// feeds come from feeds/index.json, written by the build next to the feed files
+(function () {
+  const el = document.getElementById("feedList");
+  let data = null;
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  function render() {
+    if (!data) return;
+    const base = new URL("feeds/", location.href).href;
+    const cell = file => `<td class="l"><a href="feeds/${esc(file)}" class="mono">${esc(file)}</a> <button class="link" data-copy="${esc(base + file)}">${t("复制地址")}</button></td>`;
+    const row = f => `<tr><td class="l"><b>${esc(LANG === "en" ? f.name_en : f.name)}</b></td>${cell(f.slug + ".xml")}${cell(f.slug + ".en.xml")}<td class="mono">${f.n}</td></tr>`;
+    el.innerHTML = `<thead><tr><th class="l">${t("订阅")}</th><th class="l">${t("中文版")}</th><th class="l">${t("英文版")}</th><th>${t("现有条数")}</th></tr></thead><tbody>${data.feeds.map(row).join("")}</tbody>`;
+    document.getElementById("feedNote").textContent = t("订阅文件生成于 {d}。网站公开后，地址以 {u} 开头。", { d: data.generated, u: data.site_url + "feeds/" });
+  }
+  fetch("feeds/index.json", { cache: "no-cache" }).then(r => r.json()).then(d => { data = d; render(); })
+    .catch(() => { document.getElementById("feedNote").textContent = t("订阅文件还没有生成（运行一次 python -m radar.run build）。"); });
+  onLang(render);
+  el.addEventListener("click", e => {
+    const b = e.target.closest("[data-copy]"); if (!b) return;
+    navigator.clipboard.writeText(b.dataset.copy).then(() => { b.textContent = t("已复制"); setTimeout(() => { b.textContent = t("复制地址"); }, 1500); },
+      () => { prompt(t("复制这个地址："), b.dataset.copy); });
+  });
+})();
+</script>
+</body>
+</html>

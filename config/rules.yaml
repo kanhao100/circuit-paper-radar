@@ -123,10 +123,10 @@ tags:
 
   - id: area/aihw
     dim: area
-    name: AI 加速(非脉冲)
-    desc: '面向 DNN、CNN、Transformer、LLM 等的加速器、处理器、NPU'
+    name: AI 加速器
+    desc: '神经网络的加速器、处理器、NPU：DNN、CNN、Transformer、大模型，也包括 SNN 加速器（同时也算 SNN/神经形态）'
     requires_any: [x/aihw_t, x/aiacc]   # 标题里同时有 AI 词和硬件词，或标题/摘要明确说是"AI 加速器/处理器"
-    excludes: [area/snn]
+    # 2026-11-27 起不再排除 SNN：SNN 加速器两个领域都算。方向档不受影响：这个领域属于 tiers 的 hw 组，SNN 论文先落到 B 档
 
   - id: x/aihw_t
     name: 标题里同时有 AI 词和硬件词

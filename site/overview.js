@@ -192,7 +192,7 @@ function renderConfs(meta, stats) {
   const cell = (v, y) => {
     const n = ((stats.conf_year || {})[v.short] || {})[String(y)] || 0;
     const viaCr = (cr[v.short] || []).includes(String(y));
-    if (n) return `<td class="mono"${viaCr ? ` title="${t("dblp 没收录这一届，论文目录来自 Crossref")}"` : ""}><a href="index.html?venue=${encodeURIComponent(v.short)}&years=${y}">${n}</a>${viaCr ? '<span class="cr">*</span>' : ""}</td>`;
+    if (n) return `<td class="mono"${viaCr ? ` title="${t("dblp 没收录这一届，论文目录来自 Crossref")}"` : ""}><a href="index.html?venue=${encodeURIComponent(v.short)}&years=${((stats.conf_listyears || {})[v.short] || {})[String(y)] || y}">${n}</a>${viaCr ? '<span class="cr">*</span>' : ""}</td>`;
     if (y < Y || (v.month && v.month + 2 < M)) {
       if (y === Y) return `<td><span class="cst due" title="${esc(t("按惯例 {mon}开会，现在应该开完了，但还没有这一届的论文目录", { mon: mon(v.month) }))}">${t("待收录")}</span></td>`;
       return `<td><span class="cst gap" title="${t("dblp 和 Crossref 都没有这一届，或者这一年没开会")}">${t("缺")}</span></td>`;

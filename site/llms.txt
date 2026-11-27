@@ -1,0 +1,66 @@
+# Circuit Paper Radar
+
+> A weekly-updated, static catalogue of papers on integrated circuits, circuits & systems, computer architecture, EDA and FPGAs (about 60,000 papers since 2018), with rule-based topic tags. There is no server API: everything is plain JSON files next to this file, plus a list page that takes a search query in its URL. This file tells AI agents how to use both.
+
+Site root: the directory that contains this file (planned public address: https://kanhao100.github.io/circuit-paper-radar/). All paths below are relative to it. The human pages are `index.html` (paper list), `overview.html` (statistics) and `help.html` (help, Chinese and English).
+
+## What is covered
+
+- 17 journals covered in full: JSSC, SSC-L, OJ-SSCS, TCAS-I, TCAS-II, TVLSI, JETCAS, TCASAI, TBioCAS, TCAD, TC, TACO, CAL, IEEE Micro, TECS, TRETS, JETC.
+- 20 conferences covered in full: ISSCC, VLSI, CICC, ESSCIRC/ESSERC, A-SSCC, ISCAS, BioCAS, AICAS, DAC, ICCAD, DATE, ASP-DAC, ISCA, MICRO, HPCA, ASPLOS, FPGA, FCCM, FPL, ICONS.
+- 8 general journals, keyword-filtered only (not complete): Nature Communications, Science Advances, Nature, Science, Nature Electronics, Nature Machine Intelligence, Nature Biomedical Engineering, Nature Sensors.
+- Sources: Crossref (journals, weekly, Early Access included), dblp plus Crossref (conferences, once per edition), OpenAlex keyword search (general journals). Abstracts come from the publisher via Crossref or from OpenAlex; about 99% of papers have one. Springer Nature subscription journals do not release abstracts (status `closed`).
+- `meta.json` → `generated` says when the data was last rebuilt; `runs[0].date` is the latest weekly update.
+
+## Files
+
+- `data/meta.json` (small): `generated`, `total`, `tiers` (tier names), `tagnames` (list of `[dimension, name]`), `years` (list of `{y, n}`: index files and paper counts), `areas` (`{name, desc}`), `dims` (dimension → Chinese label), `venues` (`{short, name, group, publisher, desc, kind: journal|conference, highlight, general, month, note}`), `runs` (weekly runs, newest first: `date`, `new`, `filled`, …), `en` (English names: `en.names[chinese] = english` for tags, areas, tiers, topic groups; `en.area_desc`, `en.venue_desc`, `en.venue_note`).
+- `data/index/YYYY.json` (about 2–3 MB each): array of papers whose online year (journals) or conference year is YYYY, newest first. Fields (missing when empty):
+  - `id` DOI (lowercase) · `t` title · `v` venue short name (key into `meta.venues`) · `d` online date `YYYY-MM-DD` (a few conference papers have none yet)
+  - `m` detail-file key: `YYYY-MM`, or `YYYY-conf` for undated conference papers
+  - `au` first three authors · `na` total number of authors · `vi` "Vol. …, No. …, pp. …"
+  - `g` tag indices into `meta.tagnames` → `[dimension, name]`; dimensions: `area`, `signal`, `task`, `hw`, `method`, `learn`, `kind`, `eval`
+  - `tr` index into `meta.tiers` (S/A/B/C/E/D/Other: SNN-neuromorphic × medical × hardware ranking used by this site)
+  - `node` process nodes found in the title (e.g. `28nm`) · `kw` keyword groups that admitted a general-journal paper
+  - `ab` abstract status: `ok`, `pending`, `gave_up`, `closed` · `fs` date the paper first appeared here · `tries` abstract fetch attempts
+- `data/detail/<m>.json` (up to 2 MB each, typically 0.6 MB): object `DOI → {ab: abstract, au: all authors, vol, iss, pg}`. Fetch only the months you need.
+- `data/stats.json`: aggregates used by the overview page (`venue_year`, `venue_month`, `venue_totals`, `area_counts`, `tier_counts`, `conf_year` per conference edition, …).
+
+Tag names are Chinese; use `meta.en.names` for English (names without an entry are already English, e.g. `ECG`, `FPGA`).
+
+## Recipes
+
+- New papers this week: read `meta.json`, take `runs[0].date`, load `data/index/<that year>.json`, keep papers with `fs` equal to that date (or `d` within the last 7 days).
+- Papers of one venue and year: load `data/index/YYYY.json` and filter by `v`.
+- A paper's abstract and full author list: take its `m`, load `data/detail/<m>.json`, look up the DOI.
+- Topic search over titles and tags: load the index years you need and match `t` plus the decoded tag names. For abstracts, also load the detail months of those years (about 3–4 MB compressed per year).
+- Giving a person a link instead of results: build a list-page URL (next section). The page runs the query in their browser.
+
+## RSS feeds
+
+`feeds/index.json` lists the feeds (`slug`, `name`, `name_en`, current item count). Each feed is `feeds/<slug>.xml` (Chinese) and `feeds/<slug>.en.xml` (English), RSS 2.0 with Dublin Core and PRISM fields (`dc:creator`, `prism:doi`, `prism:publicationName`, …). They hold what entered the feed in the last 4 weeks; a paper enters when its abstract is available (or after two weeks without one); conferences get one item per edition. Slugs: `all`, `watch` (JSSC and ISSCC), topic groups `ssc`, `cas`, `eda`, `arch`, `fpga`, `emerging`, `general`, and areas `snn`, `cim`, `ai-hw`, `biomed`.
+
+## List-page URL parameters
+
+`index.html?q=<query>&years=2025,2026&venue=JSSC,ISSCC&area=<area name>&tier=<tier name>&abs=1&lang=en`
+
+- `q` search query (URL-encoded), syntax below · `years` comma-separated, or `all` (default: last 12 months)
+- `venue` comma-separated short names · `area`, `tier` exact names from `meta.json` (Chinese) · `abs=1` also search abstracts · `lang=en|zh`
+
+## Query syntax (search box and `q=`)
+
+Web of Science style, with Scopus aliases:
+
+- Plain words: all must appear in title, authors, tag names (Chinese) or venue (`spiking ECG`).
+- Field tags: `TS=` title+abstract, `TI=` title, `AB=` abstract, `AU=` author, `SO=` venue (short or full name), `PY=2022-2026` year, `DO=` DOI, and this site's `TAG=`, `AREA=`, `TIER=` (Chinese or English names; a tier may be its letter, `TIER=E`).
+- Scopus aliases: `TITLE-ABS-KEY()` = TS, `TITLE()`, `ABS()`, `AUTHOR()`, `SRCTITLE()`, `PUBYEAR > 2023`, `W/n` = NEAR/n.
+- Operators: `AND`, `OR`, `NOT`, parentheses, `"phrases"`, `-word` (= NOT), wildcards `*` `?` `$`, `NEAR/n` (at most n words apart, either order). Precedence: NEAR, NOT, AND, OR.
+- Matching: case-insensitive; punctuation and hyphens count as spaces; plain words match inside words; Latin words of 1–3 letters must be whole words (plural s allowed); Chinese matches inside text; no stemming. AND/OR/NOT in any case; NEAR only in capitals or as near/n.
+- Examples: `TS=(spiking AND (ECG OR EEG)) AND PY=2023-2026` · `SO=(JSSC OR ISSCC) AND TI="compute-in-memory"` · `TITLE-ABS-KEY(memristor NEAR/3 crossbar) AND PUBYEAR > 2024` · `AREA="data converters" NOT TI=pipelined`
+
+## Notes for agents
+
+- Prefer the smallest files: `meta.json` first, then only the index years and detail months you need. Data changes at most once a week, so cache freely.
+- Tags, areas and tiers are assigned automatically by keyword rules and can be wrong; check titles and abstracts for anything important.
+- Abstracts remain the copyright of their publishers. Quote them sparingly and link to the paper (`https://doi.org/<DOI>`).
+- Chinese help: `help.html`. 中文说明见 help.html。

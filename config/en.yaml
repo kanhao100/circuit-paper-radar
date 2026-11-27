@@ -15,7 +15,7 @@ names:
   # areas
   SNN/神经形态: SNN / neuromorphic
   存算一体/近存计算: Compute-in-memory / near-memory
-  AI 加速(非脉冲): AI acceleration (non-spiking)
+  AI 加速器: AI accelerators
   AI 算法/应用(未见硬件): AI algorithms / apps (no hardware)
   生物医学电路与系统: Biomedical circuits & systems
   传感器与读出接口: Sensors & readout
@@ -148,7 +148,7 @@ names:
 area_desc:
   SNN/神经形态: Spiking neural networks, neuromorphic chips and devices, brain-inspired and reservoir computing
   存算一体/近存计算: In-memory computing (SRAM/RRAM/eDRAM CIM macros), near-memory and near-sensor computing
-  AI 加速(非脉冲): Accelerators, processors and NPUs for DNNs, CNNs, Transformers and LLMs
+  AI 加速器: Accelerators, processors and NPUs for neural networks (DNNs, CNNs, Transformers, LLMs), SNN accelerators included (they also count as SNN / neuromorphic)
   AI 算法/应用(未见硬件): Uses neural networks or machine learning, but no hardware implementation shows in the title or abstract
   生物医学电路与系统: Physiological signal acquisition, neural interfaces and stimulation, implantable and wearable devices, diagnosis
   传感器与读出接口: Sensor readout circuits, MEMS, temperature/capacitance/current sensing interfaces
