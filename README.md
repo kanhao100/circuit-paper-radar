@@ -26,6 +26,7 @@ Nature Communications、Science Advances、Nature、Science、Nature Electronics
 - **怎么筛：** `config/general.yaml` 里按方向分了 6 组关键词（SNN 与神经形态、存内计算与忆阻器件、芯片处理器与体系结构、光计算、模拟射频与读出接口、生物电子与神经接口）。每组在 OpenAlex 那边按"期刊 + 关键词"检索标题和摘要，只返回命中的论文，不下载整本刊。
 - **本地再核对一遍：** 标题命中、摘要里有 2 个以上的词，或者 Nature 子刊摘要不可见但 OpenAlex 命中（标题要有硬件、计算类的词），才收。摘要里只有 1 个词的不收，除非标题里有明确的计算硬件词。CMOS、integrated circuit 只认标题；生物电子组要同时出现电路、芯片、无线、读出等系统层面的词。
 - **网站上：** 单独一组"综合期刊（关键词筛入）"，每篇标出命中的关键词组；概览图里用灰色。
+- **摘要：** Nature、Nature Electronics、Nature MI、Nature BME、Nature Sensors 是 Springer Nature 的订阅刊，出版社不让 OpenAlex 对外给摘要（Crossref、Semantic Scholar 也没有；出版社自己的 API 只许个人使用，不能放到公开网站）。这些论文在网站上标为"出版社未开放摘要"，附出版社链接，标签只按标题判断（`config/general.yaml` 的 `abstract_closed`）。后台仍会每周悄悄再试。
 - **每周更新：** 每周查最近 30 天（OpenAlex 收录会晚几天），每周约 16 次检索，不到 0.02 美元。
 - **改规则：**
   1. 改 `config/general.yaml`。

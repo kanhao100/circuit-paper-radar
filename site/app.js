@@ -212,6 +212,7 @@ function item(r) {
   if (r.ab === "ok") abs = `<details data-id="${esc(r.id)}" data-m="${esc(r.m)}"><summary>摘要</summary><p>载入中…</p></details>`;
   else if (r.ab === "pending") abs = `<span class="pending">摘要待补（已试 ${r.tries} 次，之后每次更新会自动再试）</span>`;
   else if (r.ab === "gave_up") abs = `<span class="hint">一年内未取到摘要，标签只按标题判断</span>`;
+  else if (r.ab === "closed") abs = `<span class="hint">出版社没有开放这篇的摘要，标签只按标题判断。<a href="https://doi.org/${esc(r.id)}" target="_blank" rel="noopener">到出版社页面看摘要</a></span>`;
   const v = VENUE[r.v] || {};
   return `<div class="item${v.highlight ? " hl" : ""}">
     <input type="checkbox" class="sel" data-id="${esc(r.id)}" ${SEL.has(r.id) ? "checked" : ""} aria-label="选择这篇">

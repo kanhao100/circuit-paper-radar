@@ -19,6 +19,11 @@ journals:
 # LNA（锁核酸）、BMI（体重指数）、SoC（电池荷电状态）、PCM（相变材料）；logic circuit 会撞上合成生物学的基因回路。
 # 摘要不可见（Nature 子刊）时，标题里要有下面这类词才收：
 hidden_title_context: 'comput|chip|circuit|processor|neuromorph|spiking|memrist|transistor|electronic|sensor|interface|implant|neural network|logic|memory|integrated|wireless|photonic|optical neural|accelerat|hardware|CMOS|FPGA|synap|neuron|decod'
+# Springer Nature 的订阅刊：出版社不让 OpenAlex 对外给摘要（OpenAlex 内部能搜到，所以筛选照样有效），
+# Crossref、Semantic Scholar 也没有；出版社自己的 API 只许个人使用，不能放到公开网站。
+# 这些刊里没有摘要的论文，网站上显示"出版社未开放摘要"，标签只按标题判断（2026-11-27）。
+abstract_closed: [Nature, NatElectron, NatMachIntell, NatBME, NatSensors]
+
 # 这几本本身就是电子/AI 期刊：摘要不可见时不再看标题，OpenAlex 命中就收
 hidden_admit_all: [NatElectron, NatSensors, NatMachIntell]
 # 只在摘要里出现 1 个词（弱）时，标题里有下面这类明确的计算硬件词才收

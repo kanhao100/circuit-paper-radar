@@ -41,6 +41,7 @@ def build(verify=False):
     index, details = [], {}
     listed = {v["short"] for v in venues}
     recs = [r for r in store.records() if r.get("venue") in listed]   # venues removed from venues.yaml are not shown
+    closed = set(util.load_yaml("general.yaml").get("abstract_closed") or []) if os.path.exists(os.path.join(util.CONFIG, "general.yaml")) else set()
     results = classcache.run(rules, recs, verify=verify)
     for r in recs:
         res = results[r["doi"]]
@@ -56,7 +57,9 @@ def build(verify=False):
         index.append({"id": r["doi"], "t": r["title"], "au": r.get("authors", [])[:3], "na": len(r.get("authors", [])),
                       "v": r["venue"], "d": r.get("online_date"), "fs": r.get("first_seen"), "vi": vi,
                       "tier": res["tier"], "tags": tags, "node": res["node_nm"],
-                      "ab": r.get("abstract_status"), "tries": r.get("abstract_attempts", 0), "m": m,
+                      # "closed": the publisher does not release this abstract (still retried quietly in the background)
+                      "ab": "closed" if r.get("abstract_status") == "pending" and r["venue"] in closed else r.get("abstract_status"),
+                      "tries": r.get("abstract_attempts", 0), "m": m,
                       "kw": (r.get("kw") or {}).get("groups")})
         det = {"au": r.get("authors", []), "vol": r.get("volume"), "iss": r.get("issue"), "pg": r.get("pages")}
         if r.get("abstract"):
@@ -137,9 +140,9 @@ def stats(index, venues):
         vm.setdefault(v, {})[m] = vm.setdefault(v, {}).get(m, 0) + 1
         g = group_of.get(v, "")
         gm.setdefault(g, {})[m] = gm.setdefault(g, {}).get(m, 0) + 1
-        t = vt.setdefault(v, {"n": 0, "ok": 0, "pending": 0, "gave_up": 0})
+        t = vt.setdefault(v, {"n": 0, "ok": 0, "pending": 0, "gave_up": 0, "closed": 0})
         t["n"] += 1
-        t[x["ab"] if x["ab"] in ("ok", "pending", "gave_up") else "pending"] += 1
+        t[x["ab"] if x["ab"] in ("ok", "pending", "gave_up", "closed") else "pending"] += 1
         tc[x["tier"]] = tc.get(x["tier"], 0) + 1
         for a in x["tags"].get("area", []):
             ac[a] = ac.get(a, 0) + 1
