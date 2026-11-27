@@ -28,9 +28,9 @@ journals:
 # 会议：论文目录来自 dblp 全库文件（dblp 键名见 dblp 字段），摘要照样用 OpenAlex 按 DOI 补。2018 年起。
 conferences:
   - {short: ISSCC,   name: IEEE International Solid-State Circuits Conference, dblp: [isscc], group: 固态电路, publisher: IEEE, highlight: true, month: 2, desc: '国际固态电路会议，芯片设计顶会', flags: [hw]}
-  - {short: VLSI,    name: Symposium on VLSI Technology and Circuits, dblp: [vlsic, vlsit], group: 固态电路, publisher: IEEE, month: 6, note: '2022 年起技术与电路合办（dblp 键 vlsit），之前只算电路分会（vlsic）', desc: 'VLSI 技术与电路研讨会（2022 起技术与电路合办）', flags: [hw]}
+  - {short: VLSI,    name: Symposium on VLSI Technology and Circuits, dblp: [vlsic, vlsit], group: 固态电路, publisher: IEEE, month: 6, note: '2022 年起技术与电路合办（dblp 键 vlsit），之前只算电路分会（vlsic）；2025 年起 dblp 没有收录，从 Crossref 补', desc: 'VLSI 技术与电路研讨会（2022 起技术与电路合办）', flags: [hw]}
   - {short: CICC,    name: IEEE Custom Integrated Circuits Conference, dblp: [cicc], group: 固态电路, publisher: IEEE, month: 4, desc: '定制集成电路会议', flags: [hw]}
-  - {short: ESSCIRC, name: European Solid-State Circuits Conference, dblp: [esscirc], group: 固态电路, publisher: IEEE, month: 9, note: '2024 年起和 ESSDERC 合并为 ESSERC，dblp 还没有收录合并后的几届', desc: '欧洲固态电路会议', flags: [hw]}
+  - {short: ESSCIRC, name: European Solid-State Circuits Conference, dblp: [esscirc], group: 固态电路, publisher: IEEE, month: 9, note: '2024 年起和 ESSDERC 合并为 ESSERC，整届收（含器件论文）；dblp 没有收录合并后的几届，从 Crossref 补。2020 年那一届 dblp 和 Crossref 都没有', desc: '欧洲固态电路会议', flags: [hw]}
   - {short: A-SSCC,  name: IEEE Asian Solid-State Circuits Conference, dblp: [asscc], group: 固态电路, publisher: IEEE, month: 11, desc: '亚洲固态电路会议', flags: [hw]}
   - {short: ISCAS,   name: IEEE International Symposium on Circuits and Systems, dblp: [iscas], group: 电路与系统, publisher: IEEE, month: 5, desc: '电路与系统国际研讨会，量大面广', flags: [hw]}
   - {short: BioCAS,  name: IEEE Biomedical Circuits and Systems Conference, dblp: [biocas], group: 电路与系统, publisher: IEEE, month: 10, desc: '生物医学电路与系统会议', flags: [hw, biomed]}

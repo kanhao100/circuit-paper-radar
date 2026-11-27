@@ -4,7 +4,7 @@
 
 期刊和会议按同一套方向分组（`config/venues.yaml` 的 `group`），网页上每组分期刊、会议两行；JSSC 和 ISSCC 用金色标出（`highlight: true`）。
 
-| 方向 | 期刊（17 本） | 会议（20 个，来自 dblp，2018 年起） |
+| 方向 | 期刊（17 本） | 会议（20 个，来自 dblp，缺的届次从 Crossref 补，2018 年起） |
 |---|---|---|
 | 固态电路 | JSSC、SSC-L、OJ-SSCS | ISSCC、VLSI、CICC、ESSCIRC、A-SSCC |
 | 电路与系统 | TCAS-I、TCAS-II、TVLSI、JETCAS、TCASAI、TBioCAS | ISCAS、BioCAS、AICAS |
@@ -16,7 +16,9 @@
 - **会议的来源：**
   - 从 dblp 全库文件导入：`python -m radar.dblp D:/Download/dblp.xml.gz`。已在存档里的论文会跳过，所以换新的全库文件再跑一次，只会补进新增的论文。推送后，GitHub Actions 会给从没试过的论文补摘要和日期。
   - 2026-11-26 修正：dblp 文件里常把上一条的结尾和下一条的开头写在同一行，旧代码因此漏掉了约一半论文。重新导入后，各会议各年的篇数和 dblp 一致（主题报告、教程、ISSCC 分会场导读和论坛等非论文条目除外）。
-  - dblp 本身没有收录的年份：VLSI 2025–2026、ESSCIRC 2020 及 2024 年起（改名 ESSERC）、A-SSCC 2022 和 2025、BioCAS 2020 和 2025，以及还没收录的 2026 年 ICCAD、MICRO、FPL、AICAS。这些需要换数据源补。
+  - dblp 没有收录的届次，从 Crossref 按论文集的准确名称补：`python -m radar.procs`，和 dblp 导入一样在本地手动运行。要补的届次列在 `config/proceedings.yaml`；找某一届在 Crossref 里的名称用 `python -m radar.procs --find VLSI 2027`，先看会补多少用 `--dry-run`。封面、目录、委员会、主题报告、教程等非论文条目照样过滤。
+  - 2026-11-27 补了 1,734 篇：VLSI 2025–2026（技术与电路整届）、ESSERC 2024–2026（ESSCIRC 和 ESSDERC 合并后的会，整届收，含器件论文）、A-SSCC 2022 和 2025、BioCAS 2025、AICAS 2026、FPL 2026、ICONS 2018。
+  - dblp 和 Crossref 都没有的：ESSCIRC 2020、BioCAS 2020。2026 年的 A-SSCC、BioCAS、ICCAD、MICRO 还没出论文集。
 
 2026-11-26 起只做电路方向。生物医学工程、神经形态与 AI、器件类 12 本期刊（JBHI、TBME、TNSRE、JNE、Nature BME、Frontiers in Neuroscience、TNNLS、Nature MI、NCE、Nature Electronics、Proc. IEEE、JXCDC）连同已抓的 39,564 篇，已移到本仓库外的 `期刊追踪\待安排_生医神经器件期刊`，等以后另建网站。从 `config/venues.yaml` 删掉的期刊，下次运行时会自动从存档里清掉。
 
@@ -53,6 +55,7 @@ Nature Communications、Science Advances、Nature、Science、Nature Electronics
 | 路径 | 内容 |
 |---|---|
 | `config/venues.yaml` | 追踪的期刊（ISSN）和会议（dblp 键名） |
+| `config/proceedings.yaml` | dblp 没收录、从 Crossref 补的会议届次（论文集名称） |
 | `config/backfill.yaml` | 历史回填请求（推送后由 Actions 执行，每个只做一次） |
 | `config/rules.yaml` | 分类规则（领域、信号、任务、硬件、方法、学习方式、类型、验证、方向档） |
 | `config/settings.yaml` | 回填起点、重试节奏、请求间隔等 |

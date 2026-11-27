@@ -98,7 +98,7 @@ def build(verify=False):
     # conference papers per edition year (the dblp year, i.e. the year the conference was held)
     conf_year = {}
     for r in recs:
-        if r.get("dblp") and r.get("year"):
+        if (r.get("dblp") or r.get("conf")) and r.get("year"):
             d = conf_year.setdefault(r["venue"], {})
             d[str(r["year"])] = d.get(str(r["year"]), 0) + 1
     state_path = os.path.join(util.DATA, "state.json")

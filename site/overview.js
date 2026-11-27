@@ -167,7 +167,7 @@ function render(meta, stats) {
   $("dataNotes").innerHTML = [
     `期刊：新论文来自 Crossref（按期刊 ISSN 和 DOI 登记日期查询，包括 Early Access），每周日 22:00 UTC 自动更新。`,
     `综合期刊（Nature Communications 等 8 本）：每周在 OpenAlex 上按关键词检索最近 30 天，只收命中电路、体系结构、SNN/神经形态等方向的论文。`,
-    `会议：论文目录来自 dblp，一年一届，需要每年用新的 dblp 全库文件导入一次（见上面的会议表）。`,
+    `会议：论文目录来自 dblp，一年一届，需要每年用新的 dblp 全库文件导入一次（见上面的会议表）；dblp 没有收录的届次从 Crossref 补。`,
     `摘要：出版社在 Crossref 里提供了就直接用；没有的去 OpenAlex 按 DOI 补拿。首次见到后 8 周内每次更新都重试，之后每月一次，满一年仍没有就只按标题打标签。Springer Nature 订阅刊的摘要出版社不开放，只按标题打标签。`,
     `分类、领域和方向档由关键词规则自动判断。改了规则以后，只重新计算受影响的部分。`,
     `已运行 ${runs.length} 次，最近一次 ${runs[0] ? esc(runs[0].date) : "—"}。`,
@@ -182,13 +182,13 @@ function renderConfs(meta, stats) {
   const d = meta.dblp || {};
   $("confNote").textContent = `会议一年一届，论文目录来自 dblp`
     + (d.imported ? `（上次导入 ${d.imported}，用的是 ${d.dump_date} 的 dblp 全库文件）` : "")
-    + `。dblp 一般在会后 1–3 个月收录。表里出现"待收录"，就是该更新了：下载新的 dblp 全库文件（dblp.org/xml/dblp.xml.gz），运行 python -m radar.dblp 文件路径，再推送，GitHub Actions 会自动补摘要。`;
+    + `。dblp 一般在会后 1–3 个月收录。表里出现"待收录"，就是该更新了：下载新的 dblp 全库文件（dblp.org/xml/dblp.xml.gz），运行 python -m radar.dblp 文件路径，再推送，GitHub Actions 会自动补摘要。dblp 迟迟不收录的届次（比如 VLSI 2025–26、ESSERC），可以从 Crossref 按论文集名称补：把这一届加进 config/proceedings.yaml，运行 python -m radar.procs，再推送。`;
   const cell = (v, y) => {
     const n = ((stats.conf_year || {})[v.short] || {})[String(y)] || 0;
     if (n) return `<td class="mono"><a href="index.html?venue=${encodeURIComponent(v.short)}&years=${y}">${n}</a></td>`;
     if (y < Y || (v.month && v.month + 2 < M)) {
-      if (y === Y) return `<td><span class="cst due" title="按惯例 ${v.month} 月开会，现在应该开完了，但 dblp 还没有这一届的论文目录">待收录</span></td>`;
-      return `<td><span class="cst gap" title="dblp 没有收录这一届，或者这一年没开会">缺</span></td>`;
+      if (y === Y) return `<td><span class="cst due" title="按惯例 ${v.month} 月开会，现在应该开完了，但还没有这一届的论文目录">待收录</span></td>`;
+      return `<td><span class="cst gap" title="dblp 和 Crossref 都没有这一届，或者这一年没开会">缺</span></td>`;
     }
     if (v.month && v.month <= M) return `<td><span class="cst due" title="刚开完，dblp 一般会后 1–3 个月收录">刚开完</span></td>`;
     return `<td><span class="cst" title="今年通常 ${v.month || "?"} 月开">未开</span></td>`;
@@ -196,7 +196,7 @@ function renderConfs(meta, stats) {
   const next = v => {
     const have = ((stats.conf_year || {})[v.short] || {})[String(Y)];
     if (have) return `下一届 ${Y + 1} 年 ${v.month || "?"} 月左右`;
-    if (v.month && v.month <= M) return `${Y} 届开完了，等 dblp 收录后导入`;
+    if (v.month && v.month <= M) return `${Y} 届开完了，等 dblp 或 Crossref 收录后导入`;
     return `${Y} 届约 ${v.month || "?"} 月召开`;
   };
   const groups = [...new Set(confs.map(v => v.group))];

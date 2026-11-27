@@ -39,11 +39,11 @@ _VENUE_FRONT = {k: re.compile(v) for k, v in (util.SETTINGS.get("front_matter_by
 
 def is_front_matter(rec, front, jnames):
     """Covers, tables of contents, society notices, editorials, corrections: no authors or a front-matter title.
-    Conference records (they carry a dblp key) also drop keynotes and tutorials; some venues have extra patterns."""
+    Conference records (a dblp key, or conf: crossref from radar.procs) also drop keynotes and tutorials; some venues have extra patterns."""
     t = (rec.get("title") or "").strip()
     if not t or not rec.get("authors") or front.search(t) or t.lower() in jnames:
         return True
-    if rec.get("dblp") and _CONF_FRONT is not None and _CONF_FRONT.search(t):
+    if (rec.get("dblp") or rec.get("conf")) and _CONF_FRONT is not None and _CONF_FRONT.search(t):
         return True
     vf = _VENUE_FRONT.get(rec.get("venue"))
     return bool(vf is not None and vf.search(t))

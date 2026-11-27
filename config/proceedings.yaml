@@ -1,0 +1,22 @@
+# dblp 没收录的会议届次，从 Crossref 按论文集名称补（python -m radar.procs）。
+# 每条：venue = venues.yaml 里会议的 short；year = 这一届开会的年份；
+# container = Crossref 里论文集的准确名称（可以写成列表，名称有两种写法时都列上）；
+# stem（可选）= 这一届论文 DOI 的共同前缀，名称不带年份、几届共用一个名称时用它区分。
+# 找名称：python -m radar.procs --find VENUE YEAR
+# 以后 dblp 收录了同一届，导入时按 DOI 跳过已有论文，不会重复。
+
+editions:
+  # 2025 起 dblp 没有 VLSI；技术与电路合办，和 2022–2024 一样整届收
+  - {venue: VLSI,    year: 2025, container: '2025 Symposium on VLSI Technology and Circuits (VLSI Technology and Circuits)'}
+  - {venue: VLSI,    year: 2026, container: '2026 IEEE/JSAP Symposium on VLSI Technology and Circuits (VLSI Technology and Circuits)'}
+  # 2024 起 ESSCIRC 和 ESSDERC 合并为 ESSERC（含器件论文），dblp 没有收录
+  - {venue: ESSCIRC, year: 2024, container: '2024 IEEE European Solid-State Electronics Research Conference (ESSERC)'}
+  - {venue: ESSCIRC, year: 2025, container: '2025 IEEE European Solid-State Electronics Research Conference (ESSERC)'}
+  - {venue: ESSCIRC, year: 2026, container: '2026 IEEE European Solid-State Electronics Research Conference (ESSERC)'}
+  - {venue: A-SSCC,  year: 2022, container: '2022 IEEE Asian Solid-State Circuits Conference (A-SSCC)'}
+  - {venue: A-SSCC,  year: 2025, container: '2025 IEEE Asian Solid-State Circuits Conference (A-SSCC)'}
+  - {venue: BioCAS,  year: 2025, container: '2025 IEEE Biomedical Circuits and Systems Conference (BioCAS)'}
+  - {venue: AICAS,   year: 2026, container: '2026 IEEE 8th International Conference on Artificial Intelligence Circuits and Systems (AICAS)'}
+  - {venue: FPL,     year: 2026, container: '2026 36th International Conference on Field-Programmable Logic and Applications (FPL)'}
+  - {venue: ICONS,   year: 2018, container: 'Proceedings of the International Conference on Neuromorphic Systems', stem: '10.1145/3229884.'}
+  # 查过、Crossref 也没有的：ESSCIRC 2020、BioCAS 2020（2026-11-27）
