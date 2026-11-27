@@ -42,7 +42,7 @@ Nature Communications、Science Advances、Nature、Science、Nature Electronics
 
 ## 数据从哪来
 - **新论文：** Crossref，按 ISSN 和 DOI 登记日期查询，包括 Early Access。每次抓取窗口往前重叠 14 天，按 DOI 去重。
-- **摘要：** Crossref 有就直接用（ACM、IOP 等出版社的论文）。没有的去 OpenAlex 按 DOI 批量查。
+- **摘要：** Crossref 有就直接用（ACM、IOP 等出版社的论文）。没有的去 OpenAlex 按 DOI 批量查；OpenAlex 也没有的，再去 Semantic Scholar 批量查（一次 500 个 DOI，不需要 key）。
   - 首次见到后 8 周内，每次运行都重试。
   - 之后每月重试一次。
   - 满一年仍没有就放弃，只按标题打标签。

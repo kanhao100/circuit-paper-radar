@@ -1,4 +1,4 @@
-"""Fill missing abstracts from OpenAlex, with a retry schedule kept in each record."""
+"""Fill missing abstracts from OpenAlex (then Semantic Scholar for the rest), with a retry schedule kept in each record."""
 import os
 
 from . import util
@@ -77,4 +77,9 @@ def fill_abstracts(store, run_date, log):
                 store.put(r)
             else:
                 store.touch(r)
+    # what OpenAlex could not fill: try Semantic Scholar (one request per 500 DOIs)
+    rest = [r for r in todo if r.get("abstract_status") == "pending"]
+    if rest:
+        from . import s2
+        filled += s2.fill(rest, store, log)
     return filled, gave_up, len(todo)
