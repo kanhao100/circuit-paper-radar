@@ -4,6 +4,7 @@ what changed since the last build (papers with new text, tags whose rules change
 site/data/index/YYYY.json one light entry per paper (no abstract), newest first, one file per year;
                           the list page loads the last 12 months by default and other years on request.
                           Tags are numbers into meta.tagnames, the tier a number into meta.tiers.
+site/data/recent.json     same entries, only those of the cutoff year (meta.recent) that are within the last 12 months
 site/data/detail/YYYY-MM.json  {doi: {ab, au, vol, iss, pg}} for papers that went online in that month
 site/data/stats.json      aggregates for the overview page
 site/data/meta.json       tiers, areas, venues, run summaries
@@ -33,6 +34,14 @@ def compact(x, tidx, tiers):
     return e
 
 
+def year_before(day):
+    """The same date a year earlier; Feb 29 becomes Mar 1, as the page's JavaScript date arithmetic does."""
+    try:
+        return day.replace(year=day.year - 1)
+    except ValueError:
+        return dt.date(day.year - 1, 3, 1)
+
+
 def versions_map(store, listed):
     """data/versions.json (made by hand with python -m radar.versions): conference paper <-> journal version.
     Returns {doi: [[other doi, venue, year], ...]} for both sides, only when both papers are shown."""
@@ -54,7 +63,7 @@ def versions_map(store, listed):
     return out
 
 
-ASSETS = ("style.css", "i18n.js", "query.js", "app.js", "overview.js")
+ASSETS = ("style.css", "perf.js", "visits.js", "i18n.js", "query.js", "app.js", "overview.js")
 
 
 def stamp_assets():
@@ -98,7 +107,7 @@ def popup_notice():
 def readme_coverage(venues, st):
     """Rewrite the coverage tables in README.md (between the coverage markers): short name, full name and number of
     papers for every venue, one table per topic group. No column per year: that many columns read badly on GitHub.
-    Counted from 2018, conferences by edition (upcoming editions from the conference program included).
+    Counted from settings.yaml first_year, conferences by edition (upcoming editions from the conference program included).
     Runs on every build, so the weekly run keeps README current."""
     p = os.path.join(util.ROOT, "README.md")
     start, end = "<!-- coverage:start -->", "<!-- coverage:end -->"
@@ -110,8 +119,9 @@ def readme_coverage(venues, st):
         return
     en = (util.load_yaml("en.yaml") or {}).get("names", {}) if os.path.exists(os.path.join(util.CONFIG, "en.yaml")) else {}
     per = {v["short"]: (st["conf_year"] if v["kind"] == "conference" else st["venue_year"]).get(v["short"], {}) for v in venues}
-    papers = {s: sum(n for y, n in d.items() if y.isdigit() and int(y) >= 2018) for s, d in per.items()}
-    out = [f"**{len(venues)} venues · {sum(papers.values()):,} papers** since 2018, including upcoming conference "
+    first = int(util.SETTINGS["first_year"])
+    papers = {s: sum(n for y, n in d.items() if y.isdigit() and int(y) >= first) for s, d in per.items()}
+    out = [f"**{len(venues)} venues · {sum(papers.values()):,} papers** since {first}, including upcoming conference "
            "papers already listed in the program. Updated automatically every week.", ""]
     for g in dict.fromkeys(v["group"] for v in venues):
         out += [f"#### {en.get(g, g)}", "",
@@ -218,6 +228,13 @@ def build(verify=False):
             os.remove(p)
     if os.path.exists(os.path.join(OUT, "index.json")):      # single-file index from before the per-year split
         os.remove(os.path.join(OUT, "index.json"))
+    now = dt.datetime.now(dt.timezone.utc)                  # also meta.generated, which the page derives its cutoff from
+    cutoff = year_before(now.date()).isoformat()
+    cut_year = cutoff[:4]
+    # the part of the cutoff year inside the last 12 months: the default view loads this instead of that whole year
+    tail = [x for x in by_year.get(cut_year, []) if (x["d"] or f"{cut_year}-07-01") >= cutoff]
+    with open(os.path.join(OUT, "recent.json"), "w", encoding="utf-8", newline="\n") as fh:
+        fh.write("[\n" + ",\n".join(json.dumps(compact(x, tidx, tiers), ensure_ascii=False, separators=(",", ":")) for x in tail) + "\n]\n")
     keep = set()
     for m, d in details.items():
         p = os.path.join(OUT, "detail", f"{m}.json")
@@ -273,7 +290,8 @@ def build(verify=False):
     nameless = [x["short"] for x in rating_extra if not (rcfg["venues"][x["short"]] or {}).get("name")]
     if nameless:
         print(f"build: ratings for venues not on this site need a name (config/ratings.yaml): {', '.join(nameless)}")
-    meta = {"generated": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), "total": len(index),
+    meta = {"generated": now.strftime("%Y-%m-%d %H:%M UTC"), "total": len(index),
+            "recent": {"year": cut_year, "from": cutoff, "n": len(tail)},   # what data/recent.json covers
             "tiers": tiers, "tagnames": tagnames,
             "years": [{"y": y, "n": len(by_year[y])} for y in sorted(by_year, reverse=True)],
             "areas": [{"name": t["name"], "desc": t.get("desc", "")} for t in rules.tags if t["dim"] == "area"],
@@ -285,6 +303,7 @@ def build(verify=False):
             # public address (config/feeds.yaml site_url): the list page's "Ask AI" prompt points agents at its llms.txt
             "site_url": (util.load_yaml("feeds.yaml").get("site_url") or "") if os.path.exists(os.path.join(util.CONFIG, "feeds.yaml")) else "",
             "repo": util.SETTINGS.get("repo", ""), "commit": commit_id(),   # shown at the bottom of the overview
+            "from_year": int(util.SETTINGS["first_year"]),
             "runs": runs, "backfill_from": str(util.SETTINGS["backfill_from"]), "dblp": dblp_info, "procs": procs_info,
             "en": english_names(tagnames, tiers, rules, venues)}
     with open(os.path.join(OUT, "meta.json"), "w", encoding="utf-8", newline="\n") as fh:

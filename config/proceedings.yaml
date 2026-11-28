@@ -20,4 +20,10 @@ editions:
   - {venue: FPL,     year: 2026, container: '2026 36th International Conference on Field-Programmable Logic and Applications (FPL)'}
   - {venue: FPT,     year: 2025, container: '2025 International Conference on Field Programmable Technology (ICFPT)', stem: '10.1109/icfpt67023.2025.'}
   - {venue: ICONS,   year: 2018, container: 'Proceedings of the International Conference on Neuromorphic Systems', stem: '10.1145/3229884.'}
+  # 2014-2017 (2026-11-28): dblp has no VLSI 2017, and its DATE 2015-2016 and FPGA 2017 entries carry no DOI.
+  # (CICC 2016 does not exist: the conference moved from autumn 2015 to spring 2017.)
+  - {venue: VLSI,    year: 2017, container: ['2017 Symposium on VLSI Technology', '2017 Symposium on VLSI Circuits']}
+  - {venue: FPGA,    year: 2017, container: 'Proceedings of the 2017 ACM/SIGDA International Symposium on Field-Programmable Gate Arrays'}
+  - {venue: DATE,    year: 2015, prefix: '10.7873', stem: '10.7873/date.2015.'}
+  - {venue: DATE,    year: 2016, prefix: '10.3850', stem: '10.3850/9783981537079_'}
   # checked and not in Crossref either: ESSCIRC 2020, BioCAS 2020 (2026-11-27)

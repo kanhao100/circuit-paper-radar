@@ -17,7 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"电路论文雷达","image":"https://kanhao100.github.io/circuit-paper-radar/og.png","alternateName":"Circuit Paper Radar","url":"https://kanhao100.github.io/circuit-paper-radar/","inLanguage":["zh-CN","en"],"description":"每周更新的集成电路、电路与系统、体系结构、EDA、FPGA 论文目录，可检索、可导出到 Zotero。A weekly-updated catalogue of circuits, computer architecture, EDA and FPGA papers."}</script>
 <title>帮助 · 电路论文雷达 Circuit Paper Radar</title>
-<link rel="stylesheet" href="style.css?v=d3573f46">
+<link rel="stylesheet" href="style.css?v=bc523235">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#1f6f5c">
@@ -36,8 +36,8 @@
   </header>
 
   <nav class="card toc" aria-label="目录">
-    <div data-lang="zh"><a href="#what">这是什么</a> · <a href="#list">论文列表</a> · <a href="#query">检索式</a> · <a href="#abs">同时搜摘要</a> · <a href="#tiers"><span class="tier-only">方向档和</span>领域</a> · <a href="#export">导出到 Zotero 与收藏夹</a> · <a href="#rss">订阅（RSS）</a> · <a href="#data">数据来源</a> · <a href="#agents">给 AI 智能体</a> · <a href="#feedback">反馈</a></div>
-    <div data-lang="en"><a href="#what">What this is</a> · <a href="#list">Paper list</a> · <a href="#query">Queries</a> · <a href="#abs">Also search abstracts</a> · <a href="#tiers"><span class="tier-only">Tiers and areas</span><span class="no-tiers">Areas</span></a> · <a href="#export">Zotero export and favorites</a> · <a href="#rss">Subscribe (RSS)</a> · <a href="#data">Data sources</a> · <a href="#agents">For AI agents</a> · <a href="#feedback">Feedback</a></div>
+    <div data-lang="zh"><a href="#what">这是什么</a> · <a href="#list">论文列表</a> · <a href="#query">检索式</a> · <a href="#abs">同时搜摘要</a> · <a href="#tiers"><span class="tier-only">方向档和</span>领域</a> · <a href="#export">导出到 Zotero 与收藏夹</a> · <a href="#rss">订阅（RSS）</a> · <a href="#data">数据来源</a> · <a href="#agents">给 AI 智能体</a> · <a href="#speed">速度记录</a> · <a href="#privacy">统计与隐私</a> · <a href="#feedback">反馈</a></div>
+    <div data-lang="en"><a href="#what">What this is</a> · <a href="#list">Paper list</a> · <a href="#query">Queries</a> · <a href="#abs">Also search abstracts</a> · <a href="#tiers"><span class="tier-only">Tiers and areas</span><span class="no-tiers">Areas</span></a> · <a href="#export">Zotero export and favorites</a> · <a href="#rss">Subscribe (RSS)</a> · <a href="#data">Data sources</a> · <a href="#agents">For AI agents</a> · <a href="#speed">Speed log</a> · <a href="#privacy">Privacy</a> · <a href="#feedback">Feedback</a></div>
   </nav>
 
   <section class="block card" id="what">
@@ -212,6 +212,21 @@
       <p>The quickest way: on the paper list, click "✦ Ask AI" next to the search box, describe what you need in plain words, then copy the generated prompt to an AI assistant, or click "Open in Claude" / "Open in ChatGPT". The prompt carries your request and the address of llms.txt.</p>
     </div>
   </section>
+  <section class="block card" id="speed">
+    <details class="secfold" id="speedFold">
+    <summary><h2><span data-lang="zh">本机速度记录</span><span data-lang="en">Speed log of this browser</span></h2></summary>
+    <div class="secfold-body">
+      <p data-lang="zh">在论文列表上载入、筛选和搜索时，页面会记下用时，载入和筛选搜索各留最近 10 条。记录只保存在这个浏览器里，不会上传。觉得慢的话，可以复制结果贴到反馈里。第二次打开用了缓存会快很多，比较时看"用了缓存"一列；时间只是大致参考。</p>
+      <p data-lang="en">The paper list notes how long loading, filtering and searching take, keeping the last 10 of each group. The log stays in this browser and is never uploaded. If the site feels slow, copy the results into a report. Cached visits are much faster, so check the "From cache" column when comparing; the times are rough.</p>
+      <div id="perfBox"></div>
+    </div>
+    </details>
+  </section>
+  <section class="block card" id="privacy">
+    <h2><span data-lang="zh">访问统计与隐私</span><span data-lang="en">Visit counting and privacy</span></h2>
+    <p data-lang="zh">本站用 <a href="https://www.goatcounter.com/" target="_blank" rel="noopener">GoatCounter</a> 统计访问量，不用 Cookie，不发送搜索词和筛选条件（<a href="https://www.goatcounter.com/help/privacy" target="_blank" rel="noopener">它的隐私说明</a>）。收藏夹等记录只保存在你的浏览器里。</p>
+    <p data-lang="en">This site uses <a href="https://www.goatcounter.com/" target="_blank" rel="noopener">GoatCounter</a> to count page views, without cookies. No search words or filters are sent (<a href="https://www.goatcounter.com/help/privacy" target="_blank" rel="noopener">its privacy policy</a>). Favorites and other records stay in your browser.</p>
+  </section>
   <section class="block card" id="feedback">
     <h2><span data-lang="zh">反馈</span><span data-lang="en">Feedback</span></h2>
     <div data-lang="zh">
@@ -228,16 +243,17 @@
     <span id="footVer"></span>
   </footer>
 </div>
-<script src="i18n.js?v=73f13b86"></script>
+<script src="i18n.js?v=fb761d83"></script>
+<script src="perf.js?v=b35468ad"></script>
 <script>
-// the RSS section starts folded; a link to it (the contents list, or help.html#rss) opens it
-(function () {
-  const fold = document.getElementById("rssFold");
-  const openIfTarget = () => { if (location.hash === "#rss") fold.open = true; };
+// the RSS and speed-log sections start folded; a link to one (the contents list, or help.html#rss) opens it
+[["rss", "rssFold"], ["speed", "speedFold"]].forEach(([id, foldId]) => {
+  const fold = document.getElementById(foldId);
+  const openIfTarget = () => { if (location.hash === "#" + id) fold.open = true; };
   addEventListener("hashchange", openIfTarget);
-  document.querySelectorAll('a[href="#rss"]').forEach(a => a.addEventListener("click", () => { fold.open = true; }));
+  document.querySelectorAll(`a[href="#${id}"]`).forEach(a => a.addEventListener("click", () => { fold.open = true; }));
   openIfTarget();
-})();
+});
 
 // feeds come from feeds/index.json, written by the build next to the feed files
 (function () {
@@ -262,5 +278,6 @@
   });
 })();
 </script>
+<script src="visits.js?v=7fe64187" async></script>
 </body>
 </html>

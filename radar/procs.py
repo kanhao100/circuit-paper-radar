@@ -32,6 +32,21 @@ def iter_container(title):
             break
 
 
+def iter_prefix(prefix, year):
+    """Every proceedings-article of one DOI prefix published in a year, for proceedings whose title cannot be used in a
+    Crossref filter (a comma in it splits the filter). The edition's `stem` then picks its papers."""
+    cursor = "*"
+    while True:
+        data = util.get_json(API, {"filter": f"prefix:{prefix},type:proceedings-article,from-pub-date:{year}-01-01,"
+                                             f"until-pub-date:{year}-12-31",
+                                   "rows": 200, "cursor": cursor, "select": SELECT}, delay=1.0)
+        items = data["message"].get("items", [])
+        yield from items
+        cursor = data["message"].get("next-cursor")
+        if not items or not cursor or len(items) < 200:
+            break
+
+
 def stem(doi):
     return doi.rsplit(".", 1)[0] + "."
 
@@ -51,6 +66,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--find", nargs=2, metavar=("VENUE", "YEAR"))
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--only", help="comma-separated VENUE:YEAR; the other listed editions are not asked for again")
     a = ap.parse_args(argv)
     confs = {c["short"]: c for c in util.load_yaml("venues.yaml").get("conferences", [])}
     if a.find:
@@ -59,16 +75,25 @@ def main(argv=None):
     front = re.compile(util.SETTINGS["front_matter_regex"])
     store, today = Store(), util.today().isoformat()
     total_added, new, editions = 0, [], []
+    only = set(a.only.split(",")) if a.only else None
     for ed in util.load_yaml("proceedings.yaml")["editions"]:
         venue, year = confs[ed["venue"]], int(ed["year"])
-        titles = ed["container"] if isinstance(ed["container"], list) else [ed["container"]]
+        if only and f"{ed['venue']}:{year}" not in only:
+            continue
+        titles = ed.get("container") or []
+        titles = titles if isinstance(titles, list) else [titles]
+        sources = [iter_prefix(ed["prefix"], year)] if ed.get("prefix") else [iter_container(t) for t in titles]
         items = {}
-        for t in titles:
-            for it in iter_container(t):
+        for source in sources:
+            for it in source:
                 if not ed.get("stem") or it["DOI"].lower().startswith(ed["stem"]):
                     items[it["DOI"].lower()] = it
         stems = Counter(stem(d) for d in items)
         added, dropped, present = 0, [], 0
+
+        def same(x):          # a joint paper is printed in both books of a meeting: same title, same pages, two DOIs
+            return (re.sub(r"[\W_]+", "", x.get("title") or "").lower(), x.get("pages"))
+        held = {same(x) for x in store.records() if x.get("venue") == venue["short"] and x.get("year") == year and x.get("pages")}
         for it in items.values():
             rec = to_record(it, venue)
             ab = rec.pop("_abstract")
@@ -76,9 +101,11 @@ def main(argv=None):
             if is_front_matter(rec, front, set()):
                 dropped.append(rec["title"])
                 continue
-            if store.get(rec["doi"]):
+            if store.get(rec["doi"]) or same(rec) in held:
                 present += 1
                 continue
+            if rec.get("pages"):
+                held.add(same(rec))
             rec.update({"first_seen": today, "abstract": ab, "abstract_source": "crossref" if ab else None,
                         "abstract_status": "ok" if ab else "pending", "abstract_attempts": 0,
                         "abstract_last_try": None, "updated": today})

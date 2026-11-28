@@ -1,5 +1,31 @@
 {
  "backfills": {
+  "history-2014-2017": {
+   "complete": true,
+   "venues_done": [
+    "JSSC",
+    "SSC-L",
+    "OJ-SSCS",
+    "TCAS-I",
+    "TCAS-II",
+    "TBioCAS",
+    "TCASAI",
+    "TVLSI",
+    "JETCAS",
+    "OJCAS",
+    "TCAD",
+    "TODAES",
+    "TC",
+    "TACO",
+    "CAL",
+    "ESL",
+    "IEEEMicro",
+    "TECS",
+    "TRETS",
+    "JETC",
+    "TETC"
+   ]
+  },
   "history-2018-circuits-arch-tbiocas": {
    "complete": true,
    "venues_done": [
@@ -21,17 +47,26 @@
     "TRETS",
     "JETC"
    ]
+  },
+  "history-2018-ojcas-todaes-tetc-esl": {
+   "complete": true,
+   "venues_done": [
+    "OJCAS",
+    "TODAES",
+    "TETC",
+    "ESL"
+   ]
   }
  },
  "dblp": {
   "dump_date": "2026-11-26",
-  "imported": "2026-11-27"
+  "imported": "2026-11-28"
  },
  "general": {
   "last_ok": "2026-11-26"
  },
  "procs": {
-  "imported": "2026-11-27"
+  "imported": "2026-11-28"
  },
  "venues": {
   "CAL": {

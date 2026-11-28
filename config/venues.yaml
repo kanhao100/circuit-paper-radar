@@ -1,4 +1,4 @@
-# Journals tracked: circuits, architecture and EDA only (17 journals, 2026-11-26).
+# Journals tracked: circuits, architecture and EDA only (21 journals, 2026-11-28).
 # Biomedical engineering, neuromorphic/AI and device journals were moved out, for a possible separate site later.
 # flags: hw = hardware journal (counts as "has hardware" for tiers); biomed = biomedical circuits journal (counts as "medical")
 #        silicon = only papers with measured silicon (JSSC, ISSCC): papers directly get "ASIC/tape-out" and "measured silicon" (except reviews, ISSCC plenaries)
@@ -6,7 +6,7 @@
 # group: field groups shared by journals and conferences: solid-state circuits, circuits & systems, EDA, architecture, FPGA & reconfigurable,
 #        emerging & neuromorphic computing
 #        (2026-11-26: the old "architecture & EDA" group was split, and conferences are grouped by field too)
-# ISSNs checked against Crossref on 2026-11-26
+# ISSNs checked against Crossref on 2026-11-26 (OJCAS, TODAES, ESL, TETC: 2026-11-28)
 journals:
   - {short: JSSC,     name: IEEE Journal of Solid-State Circuits,                                         issn: 0018-9200, flags: [hw, silicon], group: 固态电路, publisher: IEEE, desc: '固态电路期刊，芯片设计顶刊，常有 ISSCC 扩展版'}
   - {short: SSC-L,    name: IEEE Solid-State Circuits Letters,                                             issn: 2573-9603, flags: [hw], group: 固态电路, publisher: IEEE, desc: '固态电路快报，短文'}
@@ -17,14 +17,18 @@ journals:
   - {short: TCASAI,   name: IEEE Transactions on Circuits and Systems for Artificial Intelligence,         issn: 2996-6647, flags: [hw], group: 电路与系统, publisher: IEEE, desc: '面向人工智能的电路与系统汇刊，2024 年创刊'}
   - {short: TVLSI,    name: IEEE Transactions on Very Large Scale Integration (VLSI) Systems,              issn: 1063-8210, flags: [hw], group: 电路与系统, publisher: IEEE, desc: '超大规模集成系统汇刊'}
   - {short: JETCAS,   name: IEEE Journal on Emerging and Selected Topics in Circuits and Systems,          issn: 2156-3357, flags: [hw], group: 电路与系统, publisher: IEEE, desc: '电路与系统新兴专题期刊，以专刊形式出版'}
+  - {short: OJCAS,    name: IEEE Open Journal of Circuits and Systems,                                     issn: 2644-1225, flags: [hw], group: 电路与系统, publisher: IEEE, desc: '电路与系统学会开放获取期刊'}
   - {short: TCAD,     name: IEEE Transactions on Computer-Aided Design of Integrated Circuits and Systems, issn: 0278-0070, flags: [hw, eda], group: EDA, publisher: IEEE, desc: '集成电路与系统计算机辅助设计汇刊（EDA）'}
+  - {short: TODAES,   name: ACM Transactions on Design Automation of Electronic Systems,                   issn: 1084-4309, flags: [hw, eda], group: EDA, publisher: ACM, desc: '电子系统设计自动化汇刊（EDA）'}
   - {short: TC,       name: IEEE Transactions on Computers,                                                issn: 0018-9340, flags: [hw, arch], group: 体系结构, publisher: IEEE, desc: '计算机汇刊：体系结构、系统、并行计算'}
   - {short: TACO,     name: ACM Transactions on Architecture and Code Optimization,                        issn: 1544-3566, flags: [hw, arch], group: 体系结构, publisher: ACM, desc: '体系结构与代码优化汇刊'}
   - {short: CAL,      name: IEEE Computer Architecture Letters,                                            issn: 1556-6056, flags: [hw, arch], group: 体系结构, publisher: IEEE, desc: '计算机体系结构快报'}
+  - {short: ESL,      name: IEEE Embedded Systems Letters,                                                 issn: 1943-0663, flags: [hw, arch], group: 体系结构, publisher: IEEE, desc: '嵌入式系统快报'}
   - {short: IEEEMicro, name: IEEE Micro,                                                                   issn: 0272-1732, flags: [hw, arch], group: 体系结构, publisher: IEEE, desc: 'IEEE Micro，体系结构杂志'}
   - {short: TECS,     name: ACM Transactions on Embedded Computing Systems,                                issn: 1539-9087, flags: [hw, arch], group: 体系结构, publisher: ACM, desc: '嵌入式计算系统汇刊'}
   - {short: TRETS,    name: ACM Transactions on Reconfigurable Technology and Systems,                     issn: 1936-7406, flags: [hw, fpga], group: FPGA 与可重构, publisher: ACM, desc: '可重构技术与系统汇刊（FPGA）'}
   - {short: JETC,     name: ACM Journal on Emerging Technologies in Computing Systems,                     issn: 1550-4832, flags: [hw], group: 新兴计算与神经形态, publisher: ACM, desc: '新兴计算技术期刊'}
+  - {short: TETC,     name: IEEE Transactions on Emerging Topics in Computing,                             issn: 2168-6750, flags: [], group: 新兴计算与神经形态, publisher: IEEE, desc: '新兴计算技术汇刊'}
 
 # month: the usual month of the conference (roughly), used by the overview's conference table to tell which edition is due; note: special remarks
 # Conferences: paper lists come from the full dblp dump (dblp keys in the dblp field); abstracts are filled in from OpenAlex by DOI as well. From 2018.

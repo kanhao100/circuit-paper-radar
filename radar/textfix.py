@@ -267,10 +267,10 @@ def finish(s):
 def convert_math(src):
     """The plain text of one formula (without its delimiters), or None when it has to stay as it is."""
     try:
-        s = finish(render(parse(src))).strip()
+        s = finish(render(parse(src))).strip().replace("</p>", "").replace("<p>", "")   # tags typed as TeX
     except Unconvertible:
         return None
-    if "\\" in s and "backslash" not in src or re.search("</?su[bp]>", s):
+    if "\\" in s and "backslash" not in src or re.search("</?(?:su[bp]|inf)>", s):
         return None                       # markup written inside the formula
     return s
 
@@ -434,24 +434,33 @@ def replace_formulas(s):
 
 XML_FORMULA = re.compile(r"<(inline-formula|disp-formula|formula)\b[^<>]*>(.*?)</\1>", re.S)
 XML_TEX = re.compile(r"<(tex-math|tex)\b[^<>]*>(.*?)</\1>", re.S)
-# only bare tags: "a<b and c>d" must not look like a tag with attributes
-STYLE_TAGS = re.compile(r"</?(?:italic|bold|underline|sc|u|i|b|em|strong)>")
-SCRIPT_TAGS = re.compile(r"<(sup|sub)>([^<>]*)</\1>")
+# only bare tags: "a<b and c>d" must not look like a tag with attributes. A lone "<T>" stays: it is a type name.
+STYLE_TAGS = re.compile(r"</?(?:italic|bold|underline|sc|u|i|b|em|strong|monospace|roman|p)>")
+SCRIPT_TAGS = re.compile(r"<(sup|sub|inf)>([^<>]*)</\1>")          # <inf> is IEEE's older subscript tag
+FOOTNOTE = re.compile(r"<xref\b[^<>]*>.*?</xref>", re.S)           # a footnote mark: gone with what it holds
+NEWLINE = re.compile(r"\s*<newline\s*/>\s*")
+NAMED = re.compile(r"(?:(?<=-)(<named-content\b[^<>]*>)\s+|</?named-content\b[^<>]*>)")
 DOCUMENT = re.compile(r"\\documentclass.*?\\begin\{document\}\$*(.*?)\$*\\end\{document\}", re.S)
 
 
 def _unwrap(m):
     tex = XML_TEX.search(m[2])
-    if not tex:
-        return m[0]
+    if not tex:                          # an empty shell (the formula was lost before it reached us) goes
+        return m[0] if re.sub(r"<[^<>]*>", "", m[2]).strip() else ""
     body = tex[2].strip()                # what else the wrapper holds (MathML, a picture) repeats the formula
     return body if "$" in body else f"${body}$"
 
 
 def unwrap_xml(s):
+    if "<" not in s:
+        return s
+    before = s
     s = XML_FORMULA.sub(_unwrap, s)
+    s = NAMED.sub("", NEWLINE.sub(" ", FOOTNOTE.sub("", s)))
     s = STYLE_TAGS.sub("", s)
-    return SCRIPT_TAGS.sub(lambda m: script(m[1], m[2].strip(), s[:m.start()][-1:]), s)
+    s = SCRIPT_TAGS.sub(lambda m: script("sup" if m[1] == "sup" else "sub", m[2].strip(), s[:m.start()][-1:])
+                        .replace(GLUE, ""), s)
+    return re.sub(r" {2,}", " ", s).rstrip() if s != before else s
 
 
 def drop_document(s):
@@ -541,7 +550,15 @@ SAMPLES = [
      "0.85 pJ·K² at -40°C, 25°C in mm²"),
     (r"ASAP: \underline{A}ccelerated, \textttVerilog, \emphe.g., 96\% of {\em all} cases",
      "ASAP: Accelerated, Verilog, e.g., 96% of all cases"),
+    ("F<inf>MAX</inf>/V<inf>MIN</inf> and noise margin of HfZrO<inf>x</inf>", "FMAX/VMIN and noise margin of HfZrOx"),
+    ("Based on Generalized <newline/>Outer Synchronization", "Based on Generalized Outer Synchronization"),
+    ("<monospace>STES</monospace>: A Cipher in 65-<roman>nm</roman> CMOS", "STES: A Cipher in 65-nm CMOS"),
+    ('A 8.3-ENOB 1.7-<named-content content-type="math" xlink:type="simple"> μW</named-content> ADC', "A 8.3-ENOB 1.7-μW ADC"),
+    ('Procrustes<xref rid="fn1" ref-type="fn"> ¹ </xref>: Power Constrained', "Procrustes: Power Constrained"),
+    ('DAC Resolution Requirements<formula formulatype="inline"> <tex Notation="TeX"/> </formula>', "DAC Resolution Requirements"),
+    ("which consumes </p><1 uA at light load", "which consumes <1 uA at light load"),
     # left as they are
+    ("Uncertain<T>: Abstractions for Uncertain Hardware", None),
     (r"a core of 0.72\times 0.27\ \text{mm}^{2}$ (the publisher lost the first dollar sign)", None),
     ("costs $115 billion a year and $16 trillion by 2050", None),
     ("priced at ($15,000-$20,000) per unit", None),

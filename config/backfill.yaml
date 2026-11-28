@@ -7,3 +7,11 @@ requests:
     venues: [JSSC, SSC-L, OJ-SSCS, TCAS-I, TCAS-II, TVLSI, JETCAS, TCASAI, TBioCAS, TC, TCAD, TACO, CAL, IEEEMicro, TECS, TRETS, JETC]
     from: 2018-01-01
     until: 2025-12-31
+  - id: history-2018-ojcas-todaes-tetc-esl
+    venues: [OJCAS, TODAES, TETC, ESL]
+    from: 2018-01-01
+    until: 2026-11-28
+  - id: history-2014-2017
+    venues: [JSSC, SSC-L, OJ-SSCS, TCAS-I, TCAS-II, TBioCAS, TCASAI, TVLSI, JETCAS, OJCAS, TCAD, TODAES, TC, TACO, CAL, ESL, IEEEMicro, TECS, TRETS, JETC, TETC]
+    from: 2014-01-01
+    until: 2017-12-31

@@ -4,7 +4,7 @@ Site root: the directory that contains this file (public address: https://kanhao
 
 ## What is covered
 
-- 17 journals in full: JSSC, SSC-L, OJ-SSCS, TCAS-I, TCAS-II, TBioCAS, TCASAI, TVLSI, JETCAS, TCAD, TC, TACO, CAL, IEEE Micro, TECS, TRETS, JETC.
+- Journals in full: JSSC, SSC-L, OJ-SSCS, TCAS-I, TCAS-II, TBioCAS, TCASAI, TVLSI, JETCAS, OJCAS, TCAD, TODAES, TC, TACO, CAL, IEEE Micro, TECS, ESL, TRETS, JETC, TETC.
 - 21 conferences in full: ISSCC, VLSI, CICC, ESSCIRC/ESSERC, A-SSCC, ISCAS, BioCAS, AICAS, DAC, ICCAD, DATE, ASP-DAC, ISCA, MICRO, HPCA, ASPLOS, FPGA, FCCM, FPL, FPT, ICONS.
 - 8 general journals, only papers matching circuit/architecture keywords (not complete): Nature Communications, Science Advances, Nature, Science, Nature Electronics, Nature Machine Intelligence, Nature Biomedical Engineering, Nature Sensors.
 - Journals come from Crossref every week (Early Access included); conferences from dblp and Crossref once per edition, and upcoming editions from the conference's own program (no DOI yet). About 99% of papers have an abstract.
@@ -19,6 +19,7 @@ Site root: the directory that contains this file (public address: https://kanhao
   - `m` key of the detail file holding the abstract: `YYYY-MM`, or `YYYY-conf` for undated conference papers
   - `ab` abstract status: `ok` (in the detail file), `pending`, `gave_up`, `closed` (publisher does not release it), `program`
   - Other fields are used by the site itself; ignore them.
+- `data/recent.json`: same record format; only the part of the year `meta.json` `recent.year` on or after `recent.from`. For the last 12 months, load this plus the index files of the later years.
 - `data/detail/<m>.json` (typically 0.6 MB, up to 2 MB): object `DOI -> {ab: abstract, au: all authors, vol, iss, pg}`. Load only the months you need.
 - Formulas in titles and abstracts: publisher TeX is given as plain text, subscripts joined to their base (`VDD`, `pARMS`), powers as Unicode superscript digits (the 2 in square millimetres) or as `2^n`. A formula that could not be converted safely is kept as the publisher wrote it; the DOI page has the original.
 - `data/changelog.json`: the update log, newest first (`time`, `kind`, `new`, `filled`, `per_venue`, `note`).

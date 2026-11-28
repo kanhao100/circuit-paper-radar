@@ -14,7 +14,8 @@ const TIER_DESC = {
 };
 const tierDesc = code => LANG === "en" ? t("TIER_" + code) : TIER_DESC[code];
 const monthLabel = (m, multiYear) => m.length === 4 ? m : multiYear ? m : LANG === "en" ? EN_MON[+m.slice(5) - 1] : `${+m.slice(5)}月`;
-const ALL = "years=all";   // overview counts cover every year, so its links open the list with all years loaded
+// Links to the list page carry no years, so it opens on the last 12 months (loading every year is slow). The numbers
+// here count every year; the link texts say what opens.
 // {month: n} -> {year: n}
 const toYears = vals => { const o = {}; Object.entries(vals || {}).forEach(([m, n]) => { if (m) o[m.slice(0, 4)] = (o[m.slice(0, 4)] || 0) + n; }); return o; };
 
@@ -140,21 +141,21 @@ function renderRatings(meta = RATE.meta, stats = RATE.stats) {
   const n = v => `<span class="n">${(stats.venue_totals[v.short] || {}).n || 0}</span>`;
   const pill = v => edit
     ? `<span class="chip rpill${cls(v)}" draggable="true" data-short="${esc(v.short)}" title="${esc(tip(v))}">${esc(v.short)}${n(v)}</span>`
-    : `<a class="chip${cls(v)}" href="index.html?venue=${encodeURIComponent(v.short)}&${ALL}" title="${esc(tip(v))}">${esc(v.short)}${n(v)}</a>`;
+    : `<a class="chip${cls(v)}" href="index.html?venue=${encodeURIComponent(v.short)}" title="${esc(tip(v) + "\n" + t("点开看近 12 个月"))}">${esc(v.short)}${n(v)}</a>`;
   // venues this site does not collect (meta.rating_extra): reference only, no link or count
   const xpill = v => `<span class="chip ext${edit ? " rpill" : ""}${cls(v)}"${edit ? ` draggable="true" data-short="${esc(v.short)}"` : ""} title="${esc(tip(v))}">${esc(v.short)}</span>`;
   const part = (label, vs, f = pill) => vs.length ? `<span class="vkind">${label}</span>${vs.map(f).join("")}` : "";
-  // compact: badge (its description on hover) + pills (each venue's reason on hover)
-  const row = (badge, desc, vs, xs = []) => `<div class="rrow${edit ? " droppable" : ""}" data-grade="${esc(badge)}"><span class="grade ${gradeCls(badge)}" title="${esc(desc)}">${esc(badge)}</span>
+  // compact: badge + pills (each venue's note on hover)
+  const row = (badge, vs, xs = [], tip = "") => `<div class="rrow${edit ? " droppable" : ""}" data-grade="${esc(badge)}"><span class="grade ${gradeCls(badge)}"${tip ? ` title="${esc(tip)}"` : ""}>${esc(badge)}</span>
       <div class="vchips">${part(t("期刊"), vs.filter(v => v.kind !== "conference"))}${part(t("会议"), vs.filter(v => v.kind === "conference"))}${part(t("本站不收录"), xs, xpill)}</div></div>`;
   const known = new Set(grades.map(g => g.grade));
   const unrated = meta.venues.filter(v => !known.has(gradeOf(v)));
   const extra = meta.rating_extra || [];
   // within a grade, the order of config/ratings.yaml
   const byOrder = (a, b) => (a.rorder ?? 1e9) - (b.rorder ?? 1e9);
-  $("ratingRows").innerHTML = grades.map(g => row(g.grade, en ? g.desc_en : g.desc, meta.venues.filter(v => gradeOf(v) === g.grade).sort(byOrder),
+  $("ratingRows").innerHTML = grades.map(g => row(g.grade, meta.venues.filter(v => gradeOf(v) === g.grade).sort(byOrder),
                                                   extra.filter(v => gradeOf(v) === g.grade).sort(byOrder))).join("")
-    + (unrated.length ? row("—", t("未评级"), unrated) : "");
+    + (unrated.length ? row("—", unrated, [], t("未评级")) : "");
   const mine = Object.keys(MY_GRADES).length > 0;
   $("myGradesNote").hidden = $("gradeReset").hidden = !mine;
   $("gradeEdit").textContent = edit ? t("完成") : t("调整我的评级");
@@ -332,7 +333,7 @@ function render(meta, stats) {
       const tot = stats.venue_totals[v.short] || { n: 0, ok: 0 };
       rows.push(`<tr data-g="${gi}"${open ? "" : " hidden"}><td class="l"><b>${esc(v.short)}</b>${kindOf(v) === "conference" ? ` <span class="kind">${t("会议_kind")}</span>` : ""}</td><td class="l">${esc(v.name)}<div class="full">${esc(vdesc(v))}</div></td><td class="l">${esc(v.publisher)}</td>
         <td class="mono">${tot.n}</td><td class="mono">${tot.n ? Math.round(tot.ok / tot.n * 100) : 0}%</td><td class="l">${spark(stats.venue_year[v.short] || {}, years)}</td>
-        <td><a href="index.html?venue=${encodeURIComponent(v.short)}&${ALL}">${t("看论文")}</a></td></tr>`);
+        <td><a href="index.html?venue=${encodeURIComponent(v.short)}">${t("看近 12 个月")}</a></td></tr>`);
     });
   });
   $("venueRows").innerHTML = rows.join("");
@@ -349,7 +350,7 @@ function render(meta, stats) {
     return `<div class="card" data-name="${esc(a.name)}"><h3 class="fold" tabindex="0" role="button" aria-expanded="${open}"><span><span class="caret" aria-hidden="true">${open ? "▾" : "▸"}</span>${esc(nm(a.name))}</span><span class="mono">${counts[a.name]}</span></h3>
       <div class="share"><span style="width:${(counts[a.name] / maxA * 100).toFixed(1)}%"></span></div>
       <div class="more"${open ? "" : " hidden"}><p>${esc(adesc(a))}</p><p>${t("主要来自：")}${tops}</p><ul>${ex}</ul>
-      <a href="index.html?area=${encodeURIComponent(a.name)}&${ALL}">${t("看这个领域的全部论文")}</a></div></div>`;
+      <a href="index.html?area=${encodeURIComponent(a.name)}">${t("看这个领域近 12 个月的论文")}</a></div></div>`;
   }).join("");
   syncAreaAll();
 
@@ -358,7 +359,7 @@ function render(meta, stats) {
     const n = stats.tier_counts[tr] || 0;
     return `<div class="row"><span class="tier ${code}" style="min-width:7.5rem">${esc(nm(code === "O" ? "其他" : tr))}</span>
       <span class="mono" style="min-width:3.5rem;text-align:right">${n}</span><span>${esc(tierDesc(code))}</span>
-      ${n ? `<a href="index.html?tier=${encodeURIComponent(tr)}&${ALL}">${t("看论文")}</a>` : ""}</div>`;
+      ${n ? `<a href="index.html?tier=${encodeURIComponent(tr)}">${t("看近 12 个月")}</a>` : ""}</div>`;
   }).join("");
 
   renderConfs(meta, stats);
@@ -379,7 +380,7 @@ function renderConfs(meta, stats) {
   const today = meta.generated.slice(0, 10), Y = +today.slice(0, 4), M = +today.slice(5, 7);
   const cp = stats.conf_prog || {};
   const ahead = Object.values(cp).some(ys => ys[String(Y + 1)]);    // next year's program already scraped (e.g. ISSCC in November)
-  const years = []; for (let y = 2018; y <= Y + (ahead ? 1 : 0); y++) years.push(y);
+  const years = []; for (let y = meta.from_year || 2018; y <= Y + (ahead ? 1 : 0); y++) years.push(y);
   const confs = meta.venues.filter(v => v.kind === "conference");
   const cr = stats.conf_crossref || {};
   const cell = (v, y) => {

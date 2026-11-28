@@ -5,7 +5,7 @@ import re
 from . import util
 
 API = "https://api.crossref.org/works"
-SELECT = ("DOI,title,author,container-title,ISSN,issued,published-online,published-print,"
+SELECT = ("DOI,title,subtitle,author,container-title,ISSN,issued,published-online,published-print,"
           "volume,issue,page,created,type,abstract")
 
 
@@ -19,6 +19,22 @@ def clean_abstract(s):
     s = clean_text(s)
     s = re.sub(r"^(?:abstract|summary)[\s:.-]*", "", s, flags=re.I)
     return s if len(s) >= 80 else None
+
+
+def full_title(item):
+    """The title with its subtitle. Crossref keeps the two in separate fields, and ACM journals use both:
+    title "ReSC", subtitle "An RFID-Enabled Solution ...". The rule: join them with a colon; never repeat text
+    that one already holds (letters and digits are compared, not punctuation or case)."""
+    title = clean_text((item.get("title") or [""])[0])
+    sub = clean_text((item.get("subtitle") or [""])[0]).lstrip(":-–— ")
+
+    def key(x):
+        return "".join(c for c in x.lower() if c.isalnum())
+    if not key(sub) or key(sub) in key(title):
+        return title
+    if key(title) and key(sub).startswith(key(title)):         # the subtitle field holds the whole title again
+        return sub
+    return f"{title} {sub}" if title.endswith((":", "?", "!", ".", "-", "—")) else f"{title}: {sub}"
 
 
 def iter_works(issn, date_filter):
@@ -85,7 +101,7 @@ def to_record(item, venue):
     doi = item["DOI"].lower()
     return {
         "doi": doi,
-        "title": clean_text((item.get("title") or [""])[0]),
+        "title": full_title(item),
         "authors": authors,
         "venue": venue["short"],
         "online_date": online,

@@ -66,6 +66,7 @@ def main(argv=None):
     confs = util.load_yaml("venues.yaml").get("conferences", [])
     short_of = {k: c["short"] for c in confs for k in c["dblp"]}
     front = re.compile(util.SETTINGS["front_matter_regex"])
+    left_out = tuple(util.SETTINGS.get("exclude_doi_prefixes") or [])
     store, today = Store(), util.today().isoformat()
     added = skipped = nodoi = 0
     new = []
@@ -82,7 +83,7 @@ def main(argv=None):
                            front, set()):
             skipped += 1
             continue
-        if store.get(doi):
+        if store.get(doi) or doi.startswith(left_out):
             continue
         store.put({"doi": doi, "title": title, "authors": f["authors"], "venue": short_of[f["dblp_venue"]],
                    "year": year, "online_date": None, "issue_date": str(year), "volume": None, "issue": None,

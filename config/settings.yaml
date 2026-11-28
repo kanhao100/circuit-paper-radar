@@ -1,5 +1,12 @@
 # Run settings. Changing them needs no code change.
 
+# the archive covers papers from this year on (README counts, the overview's conference table)
+first_year: 2014
+
+# DOI prefixes the dblp import leaves out: side events that dblp files under a conference's own name
+exclude_doi_prefixes:
+  - '10.1145/2589650.'    # ES4CPS 2014, a workshop held with DATE; its DOIs are dated 2013
+
 # where the first run starts its backfill (by Crossref DOI registration date)
 backfill_from: 2026-01-01
 
@@ -24,9 +31,9 @@ abstract_retry:
   batch_size: 50          # DOIs per OpenAlex query
 
 # entries not collected: covers, tables of contents, editorial boards, errata, society ads, etc. (title only). Entries without authors are never collected.
-front_matter_regex: '(?i)^(?:front cover|back cover|table of contents|blank page|in memoriam)|publication information|information for authors|society information|editorial board|call for (?:papers|nominations|participation)|^(?:guest )?editorials?\b|corrections? to|\berratum\b|\bretraction\b|associate editor|reviewers? list|list of reviewers|ieee open access|\beditorial\b(?!-)|^(?:correction|erratum|retraction)\s*(?::|to\b|notice)|^(?:author|publisher) correction|^(?:reply|response) to\b|scanning the issue|special issues?/special sections|future special issues|ieee connects you|membership benefits|ieee foundation|^computing edge$|unlock the benefits|recognize excellence|\bawards?\b.*(?:call|nominations)|^in this issue|^about this issue|^this month in|^news (?:&|and) views|^obituary|^session \d+\w?\s*overview|^short course\b|^panel\s*:|^foreword\b|^preface$|^welcome\b|^message from\b'
+front_matter_regex: '(?i)^(?:front cover|back cover|table of contents|blank page|in memoriam)|publication information|information for authors|society information|editorial board|call for (?:papers|nominations|participation)|^(?:guest )?editorials?\b|corrections? to|\berratum\b|\bretraction\b|associate editor|reviewers? list|list of reviewers|ieee open access|\beditorial\b(?!-)|^(?:correction|erratum|retraction)\s*(?::|to\b|notice)|^(?:author|publisher) correction|^(?:reply|response) to\b|scanning the issue|special issues?/special sections|future special issues|ieee connects you|membership benefits|ieee foundation|^computing edge$|unlock the benefits|recognize excellence|\bawards?\b.*(?:call|nominations)|^in this issue|^about this issue|^this month in|^news (?:&|and) views|^obituary|^session \d+\w?\s*overview|^short course\b|^panel\s*:|^foreword\b|^preface$|^welcome\b|^message from\b|^session details\b|^session \d+\w?\s*[-–—:]'
 # conference papers only: keynotes, tutorials (in journals, "Keynote Paper:" and "Tutorial:" are real invited papers and must stay)
-front_matter_conference_regex: '(?i)^(?:keynote|plenary)\b|^tutorials?(?:[- ]\d+)?\s*:'
+front_matter_conference_regex: '(?i)^(?:keynotes?|plenary)\b|^tutorials?(?:[- ]\d+)?\s*:'
 # one conference only: ISSCC forums F1, evening events EE/SE, short courses SC, tutorials T (other conferences use "T3: ...", "SE3: ..." for papers)
 front_matter_by_venue:
   ISSCC: '^(?:EE|SE|F|SC|T)\d{1,2}\s*:'

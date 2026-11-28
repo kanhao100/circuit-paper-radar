@@ -1,24 +1,18 @@
-# Venue ratings: a grade for every journal and conference from the point of view of this site's readers (circuits, architecture, EDA,
-# neuromorphic hardware), shown on the overview page. Readers can rearrange them for themselves in the browser.
-# Grades (2026-11-27): SS = Nature and Science; S = their sister journals, plus JSSC and ISSCC;
-# A+ = the important conferences and journals of each field (including the four big architecture conferences);
-# A = IEEE Transactions and other journals (every IEEE journal on this site is at least A), ACM TACO and good conferences;
-# B = large, broad conferences such as ISCAS, less-discussed ACM journals (TECS, TRETS, JETC),
-# and application-leaning journals such as TIM; C and D are venues this site does not collect, listed for reference:
-# C e.g. IEEE IoT Journal, IEEE Sensors Journal; D e.g. MDPI, IEEE Access, Scientific Reports.
-# grades: grade and description (Chinese and English); venues: short -> {grade, note, note_en}, shorts as in venues.yaml and general.yaml.
+# Venue ratings, just for fun: a grade for journals and conferences, shown on the overview page.
+# Readers can rearrange them for themselves in the browser.
+# grades: the grade names from high to low; venues: short -> {grade, note, note_en}, shorts as in venues.yaml and general.yaml.
 # Within a grade, the overview page keeps the order given here (and all pages order venues by it).
 # Venues in venues.yaml but not here are reported at build time and shown as unrated; venues here that the site does not collect
 # need a name (full name) and are marked "not collected" on the site.
 
 grades:
-  - {grade: SS, desc: '正刊：Nature、Science', desc_en: 'Nature and Science themselves'}
-  - {grade: S,  desc: '子刊和电路旗舰：Nature、Science 子刊，以及 JSSC、ISSCC', desc_en: 'Their family journals, plus the circuit flagships JSSC and ISSCC'}
-  - {grade: A+, desc: '重要：各方向的一流会议和核心期刊（含体系结构四大会）', desc_en: 'Important: first-rate conferences and core journals in each field (including the big four architecture conferences)'}
-  - {grade: A,  desc: 'IEEE Transactions 等期刊（本站收录的 IEEE 期刊至少 A）和 ACM TACO，以及较好的会议', desc_en: 'IEEE Transactions and other journals (every IEEE journal on this site is at least A) and ACM TACO, plus good conferences'}
-  - {grade: B,  desc: '规模大、覆盖广的会议，如 ISCAS；讨论较少的 ACM 期刊（TECS、TRETS、JETC）；以及 TIM 这类偏应用的期刊', desc_en: 'Large, broad conferences such as ISCAS; less-discussed ACM journals (TECS, TRETS, JETC); and application-oriented journals such as TIM'}
-  - {grade: C,  desc: '本站不收录：量大、偏应用的期刊，如 IEEE IoT Journal、IEEE Sensors Journal', desc_en: 'Not on this site: high-volume, application-oriented journals such as IEEE IoT Journal and IEEE Sensors Journal'}
-  - {grade: D,  desc: '本站不收录：大体量开放获取刊物，如 MDPI、IEEE Access、Scientific Reports', desc_en: 'Not on this site: very high-volume open-access outlets such as MDPI, IEEE Access and Scientific Reports'}
+  - {grade: SS}
+  - {grade: S}
+  - {grade: A+}
+  - {grade: A}
+  - {grade: B}
+  - {grade: C}
+  - {grade: D}
 
 venues:
   # SS
@@ -53,15 +47,19 @@ venues:
   TCASAI:  {grade: A, note: '2024 年创刊', note_en: 'Launched in 2024'}
   TVLSI:   {grade: A, note: 'VLSI 系统设计的主力期刊', note_en: 'Main journal for VLSI system design'}
   JETCAS:  {grade: A, note: '专刊形式出版，水平随专刊而变', note_en: 'Published as special issues; quality varies by issue'}
+  OJCAS:   {grade: A, note: '电路与系统学会的开放获取期刊', note_en: "The CAS society's open-access journal"}
   TC:      {grade: A, note: '老牌计算机汇刊；体系结构界更看重会议', note_en: 'Long-running computers journal; the architecture community weighs conferences more'}
+  TETC:    {grade: A, note: '新兴计算技术汇刊', note_en: 'Emerging topics in computing'}
   TACO:    {grade: A, note: '体系结构与编译优化期刊，CCF A 类，论文可在 HiPEAC 报告', note_en: 'Architecture and code optimization journal; CCF-A, papers can be presented at HiPEAC'}
-  CAL:     {grade: A, note: '体系结构快报，四页短文', note_en: 'Architecture letters, four-page papers'}
   IEEEMicro: {grade: A, note: '每年的 Top Picks 专刊汇集体系结构顶会精选', note_en: 'Its yearly Top Picks issue collects the best architecture papers'}
   ESSCIRC: {grade: A, note: '欧洲电路主会；2024 年起与器件会议 ESSDERC 合办为 ESSERC，范围扩到器件与工艺', note_en: "Europe's main circuit conference; merged with the device conference ESSDERC as ESSERC from 2024, so it now covers devices and process too"}
   A-SSCC:  {grade: A, note: '亚洲固态电路会议，优秀论文常扩展到 JSSC', note_en: 'Asian solid-state circuits conference; best papers often extended to JSSC'}
   DATE:    {grade: A, note: '欧洲设计自动化与测试主会', note_en: "Europe's main design, automation and test conference"}
   FCCM:    {grade: A, note: 'FPGA 与定制计算的主要会议', note_en: 'Main conference on FPGAs and custom computing'}
   # B
+  TODAES:  {grade: B, note: 'ACM 电子设计自动化汇刊', note_en: 'ACM design-automation journal'}
+  CAL:     {grade: B, note: '体系结构快报，四页短文', note_en: 'Architecture letters, four-page papers'}
+  ESL:     {grade: B, note: '嵌入式系统快报，短文', note_en: 'Embedded systems letters, short papers'}
   TECS:    {grade: B, note: 'ACM 嵌入式计算系统期刊，讨论较少；ESWEEK 专刊（CASES、CODES+ISSS、EMSOFT）较好', note_en: 'ACM embedded computing systems journal, little discussed; its ESWEEK issue (CASES, CODES+ISSS, EMSOFT) is the strong part'}
   TRETS:   {grade: B, note: 'ACM 可重构期刊，体量小，FPGA 界更看重会议', note_en: 'ACM reconfigurable-computing journal; small, and the FPGA community weighs conferences more'}
   JETC:    {grade: B, note: 'ACM 新兴计算期刊，覆盖广、讨论少', note_en: 'ACM emerging-computing journal; broad and little discussed'}

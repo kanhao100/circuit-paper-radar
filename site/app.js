@@ -16,7 +16,8 @@ let QF = null;          // compiled search query (query.js), null when the box i
 const ABM = new Set();  // months whose abstract file has been read into the rows (for "also search abstracts")
 let ABGEN = 0;
 let QGEN = 0;           // bumped whenever query results can change (new query, abstracts loaded, toggle); per-row cache key
-let ABS_DECLINED = false;   // the user said no to the big abstract download: do not switch it on again by itself
+let ABS_DECLINED = false;   // the user said no to the abstract download: do not switch it on again by itself
+const ABOK = new Set();     // months whose abstract download the reader has agreed to
 let DATA = [], META = null, VENUE = {}, CUTOFF = "";
 const LOADED = {};   // year -> decoded rows (site/data/index/YYYY.json), kept once fetched
 const YEARP = {};    // year -> pending fetch
@@ -41,6 +42,7 @@ let COLS = LS.get("cpr.collections", null);
 if (!COLS || !COLS.lists || !Object.keys(COLS.lists).length) COLS = { active: t("默认收藏夹"), lists: { [t("默认收藏夹")]: [] } };
 if (!COLS.lists[COLS.active]) COLS.active = Object.keys(COLS.lists)[0];
 if (!COLS.y) COLS.y = {};   // doi -> year file it lives in, so a favorite from any year can be loaded on demand
+if (!COLS.gone) COLS.gone = {};   // favorites found in no year (removed from the archive): not worth every year again
 let EXPORTED = new Set(LS.get("cpr.exported", []));
 const saveCols = () => LS.set("cpr.collections", COLS);
 // the default list keeps the name it was created with; show it in the current language
@@ -54,10 +56,37 @@ function setInCol(id, on) {
   saveCols();
 }
 
+// ---------- remembered journal / conference selection ----------
+// Saved only with the button, so trying other journals or opening a link does not replace it. The venue= parameter
+// of an opened link is dropped at that point, or a reload would bring the link's selection back.
+function saveVenues() {
+  LS.set("cpr.venues", [...st.venues]);
+  const u = new URL(location.href);
+  if (u.searchParams.has("venue")) { u.searchParams.delete("venue"); history.replaceState(null, "", u); }
+}
+// Not applied when following a link that says what to show (an overview link, say): its counts must stay complete.
+// A reload or going back is the reader's own page, so the selection comes back.
+function restoreVenues(p) {
+  const nav = performance.getEntriesByType("navigation")[0];
+  if ((!nav || nav.type === "navigate") && ["area", "tier", "years", "q"].some(k => p.has(k))) return;
+  const saved = LS.get("cpr.venues", []);
+  if (Array.isArray(saved)) saved.filter(v => VENUE[v]).forEach(v => st.venues.add(v));
+}
+
+// the button says what a click does; with nothing ticked it forgets the saved selection
+function renderVenueSave() {
+  const saved = LS.get("cpr.venues", []), n = st.venues.size, b = $("venueSave");
+  const same = n > 0 && saved.length === n && saved.every(v => st.venues.has(v));
+  b.textContent = same ? t("已记住 ✓") : !n && saved.length ? t("取消记住") : t("记住我的期刊选择");
+  b.disabled = same || (!n && !saved.length);
+  b.title = t("记在这个浏览器里，下次打开自动勾上");
+}
+
 // ---------- URL parameters (links from the overview page) ----------
 function readParams() {
   const p = new URLSearchParams(location.search);
   if (p.get("venue")) p.get("venue").split(",").forEach(v => st.venues.add(v));
+  else restoreVenues(p);
   if (p.get("area")) p.get("area").split(",").forEach(a => st.areas.add(a));
   if (p.get("tier") && SHOW_TIERS) st.tier = p.get("tier");   // tiers are hidden unless ?tiers=1 turned them on
   if (p.get("abs") === "1") st.absSearch = true;
@@ -87,12 +116,48 @@ function decode(e, y) {
   e._h = Query.norm(e.t + " " + names.join(" ") + " " + e.au.join(" ") + " " + e.v + " " + ((VENUE[e.v] || {}).name || ""));
   return e;
 }
+// A row already loaded (from recent.json) is kept, with its abstract and query caches. A new row may belong to a
+// month whose abstracts were read before it existed, so that month has to be read again.
+function addRows(rows, y) {
+  const t0 = Perf.now();
+  const out = rows.map(e => {
+    const old = BYID[e.id];
+    if (old && old.y === y) return old;
+    decode(e, y);
+    BYID[e.id] = e;
+    if (ABM.delete(e.m)) QGEN++;
+    return e;
+  });
+  Perf.addCpu(Perf.now() - t0);
+  return out;
+}
+// parsing is timed on its own, so the speed log (perf.js) can tell it from downloading
+function parseJson(text) { const t0 = Perf.now(), v = JSON.parse(text); Perf.addCpu(Perf.now() - t0); return v; }
+const fetchText = (url, cache) => fetch(url, {cache}).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); });
+// A download that does not parse can stay in the browser cache: the server may answer "not modified" from then on,
+// and reloading the page does not help. So read it once more, past the cache (that also replaces the cached copy).
+const fetchRows = url => fetchText(url, "no-cache").then(parseJson)
+  .catch(e => { if (!(e instanceof SyntaxError)) throw e; return fetchText(url, "reload").then(parseJson); });
 function loadYear(y) {
   if (LOADED[y]) return Promise.resolve(LOADED[y]);
-  if (!YEARP[y]) YEARP[y] = fetch(`data/index/${y}.json`, {cache: "no-cache"}).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(rows => { rows.forEach(e => { decode(e, y); BYID[e.id] = e; }); LOADED[y] = rows; delete YEARP[y]; return rows; })
+  if (!YEARP[y]) YEARP[y] = fetchRows(`data/index/${y}.json`)
+    .then(rows => { LOADED[y] = addRows(rows, y); delete YEARP[y]; return LOADED[y]; })
     .catch(e => { delete YEARP[y]; throw e; });
   return YEARP[y];
+}
+// the default view needs only the end of the cutoff year: data/recent.json instead of that whole year file
+let TAIL = null, TAILP = null;
+// Used only while it is small: early in a year it is most of that year, and loading it and later the year file too
+// would cost more than it saves.
+const tailCovers = y => !!META.recent && META.recent.year === y && META.recent.from <= CUTOFF
+  && META.recent.n * 2 < ((META.years.find(x => x.y === y) || {}).n || 0);
+function loadRecentYear(y) {
+  if (LOADED[y] || !tailCovers(y)) return loadYear(y);
+  if (TAIL) return Promise.resolve(TAIL);
+  if (!TAILP) TAILP = fetchRows("data/recent.json")
+    .then(rows => { TAIL = addRows(rows, y); TAILP = null; return TAIL; })
+    .catch(() => { TAILP = null; return loadYear(y); });
+  return TAILP;
 }
 const allYears = () => META.years.map(x => x.y);
 function viewYears() {
@@ -101,37 +166,59 @@ function viewYears() {
 }
 function colYears() {
   const ids = COLS.lists[COLS.active] || [];
-  if (ids.some(id => !COLS.y[id])) return allYears();   // favorites saved before years were recorded
-  return [...new Set(ids.map(id => COLS.y[id]))];
+  if (ids.some(id => !COLS.y[id] && !COLS.gone[id])) return allYears();   // favorites saved before years were recorded
+  const known = new Set(allYears());
+  return [...new Set(ids.map(id => COLS.y[id]).filter(y => known.has(y)))];
 }
 // load every paper of the current favorites list; a paper can move to another year file (a conference paper
 // gets its date later), so if one is still missing after its recorded year, load all years once
 async function ensureCol() {
   await Promise.all(colYears().map(loadYear));
   const ids = COLS.lists[COLS.active] || [];
-  if (ids.some(id => !BYID[id])) await Promise.all(allYears().map(loadYear));
-  let moved = false;
-  ids.forEach(id => { if (BYID[id] && COLS.y[id] !== BYID[id].y) { COLS.y[id] = BYID[id].y; moved = true; } });
-  if (moved) saveCols();
+  let changed = false;
+  if (ids.some(id => !BYID[id] && !COLS.gone[id])) {
+    await Promise.all(allYears().map(loadYear));
+    ids.forEach(id => { if (!BYID[id]) { COLS.gone[id] = 1; changed = true; } });   // searched everywhere: remember
+  }
+  ids.forEach(id => {
+    if (!BYID[id]) return;
+    if (COLS.gone[id]) { delete COLS.gone[id]; changed = true; }            // it is back
+    if (COLS.y[id] !== BYID[id].y) { COLS.y[id] = BYID[id].y; changed = true; }
+  });
+  if (changed) saveCols();
 }
+let VIEWGEN = 0;   // the files differ in size, so an older view can finish after a newer one: it must not win
 async function setView() {
-  const ys = st.onlyCol ? colYears() : viewYears();
-  const missing = ys.filter(y => !LOADED[y]);
+  const gen = ++VIEWGEN, onlyCol = st.onlyCol, recent = st.recent;
+  const ys = (onlyCol ? colYears() : viewYears()).sort().reverse();
+  const missing = ys.filter(y => !LOADED[y] && !(recent && TAIL && tailCovers(y)));
+  let loaded = [];
+  const t0 = Perf.now(), cpu0 = Perf.cpu(), first = !DATA.length;
   if (missing.length) {
     $("count").textContent = t("载入中…");
     $("list").innerHTML = `<p class="empty">${esc(t("正在载入 {ys} 年的论文…", { ys: missing.sort().join(t("、")) }))}</p>`;
   }
-  try { await (st.onlyCol ? ensureCol() : Promise.all(ys.map(loadYear))); }
-  catch (e) { $("list").innerHTML = `<p class="empty">${esc(t("论文数据没有载入（{e}），请刷新页面再试。", { e: e.message }))}</p>`; return; }
-  if (st.onlyCol) {
+  try {
+    if (onlyCol) await ensureCol();
+    else loaded = await Promise.all(ys.map(recent ? loadRecentYear : y => loadYear(y)));
+  }
+  catch (e) { if (gen === VIEWGEN) $("list").innerHTML = `<p class="empty">${esc(t("论文数据没有载入（{e}），请刷新页面再试。", { e: e.message }))}</p>`; return; }
+  if (gen !== VIEWGEN) return;
+  if (onlyCol) {
     DATA = [...colSet()].map(id => BYID[id]).filter(Boolean).sort((a, b) => (b.d || b.y).localeCompare(a.d || a.y));
   } else {
-    DATA = ys.sort().reverse().flatMap(y => LOADED[y]);
+    DATA = loaded.flat();
     // conference papers get their exact date from OpenAlex later; until then count them as mid-year
-    if (st.recent) DATA = DATA.filter(r => (r.d || `${r.y}-07-01`) >= CUTOFF);
+    if (recent) DATA = DATA.filter(r => (r.d || `${r.y}-07-01`) >= CUTOFF);
   }
+  const t1 = Perf.now(), cpu = Perf.cpu() - cpu0, net = Perf.net(t0);
+  const rec = { what: first ? "open" : "view", years: onlyCol ? "col" : recent ? "recent" : ys.length > 1 ? `${ys[ys.length - 1]}-${ys[0]} (${ys.length})` : ys[0],
+    n: DATA.length, net: Math.max(0, t1 - t0 - cpu), cpu, bytes: net.bytes, cache: net.cache };
   if (st.absSearch && !(await ensureAbstracts())) return;
-  refresh();
+  const t2 = Perf.now();
+  updateList();
+  rec.show = Perf.now() - t2;   // the list is built; saved at once, so no later click can drop the record
+  Perf.add("loads", rec);
 }
 
 // ---------- search query (query.js) and "also search abstracts" ----------
@@ -171,18 +258,21 @@ function compileQuery() {
     $("qNote").hidden = false;
   }
 }
-// read the abstract files of every month in view into the rows; asks first when that is a big download
+// read the abstract files of every month in view into the rows; asks before downloading them
 async function ensureAbstracts() {
   $("absSearch").checked = st.absSearch;
   if (!st.absSearch) return true;
   const months = [...new Set(DATA.map(r => r.m))].filter(m => m && !ABM.has(m));
   if (!months.length) return true;
-  if (months.length > 40) {
+  // asked once per month: a new search while the download is still running does not ask again
+  if (months.some(m => !ABOK.has(m))) {
     const n = DATA.filter(r => !ABM.has(r.m) && r.ab === "ok").length;
     if (!confirm(t("同时搜摘要要下载 {k} 个月的摘要文件（约 {mb} MB），可能要等一阵。继续吗？", { k: months.length, mb: Math.max(1, Math.round(n * 0.00047)) }))) {
       st.absSearch = false; $("absSearch").checked = false; ABS_DECLINED = true; QGEN++; refresh(); return false;
     }
   }
+  months.forEach(m => ABOK.add(m));
+  const t0 = Perf.now(), cpu0 = Perf.cpu();
   const gen = ++ABGEN, queue = months.slice();
   let done = 0, failed = 0;
   const show = () => { if (gen === ABGEN) $("count").textContent = t("正在载入摘要 {i}/{n}…", { i: done, n: months.length }); };
@@ -192,12 +282,14 @@ async function ensureAbstracts() {
       const m = queue.shift();
       try {
         const shard = await loadDetail(m);
+        const c0 = Perf.now();
         Object.entries(shard).forEach(([id, d]) => {
           const r = BYID[id]; if (!r) return;
           r._ab = d.ab ? Query.norm(d.ab) : "";
           if (d.au && d.au.length) r._auFull = d.au;
           r._q = null;
         });
+        Perf.addCpu(Perf.now() - c0);
         ABM.add(m);
         // keep only the search copy; showing an abstract or exporting fetches the file again (browser cache)
         if (!OPENED.has(m)) delete DETAIL[m];
@@ -208,6 +300,9 @@ async function ensureAbstracts() {
   await Promise.all(Array.from({ length: Math.min(6, months.length) }, worker));
   QGEN++;
   if (gen !== ABGEN) return false;        // a newer view or query took over; it will refresh
+  const spent = Perf.now() - t0, cpu = Perf.cpu() - cpu0, net = Perf.net(t0);
+  if (!failed) Perf.add("loads", { what: "abs", years: st.recent ? "recent" : [...new Set(DATA.map(r => r.y))].sort().join(" "), n: DATA.length,
+    net: Math.max(0, spent - cpu), cpu, bytes: net.bytes, cache: net.cache });
   if (failed) { $("qNote").textContent = t("有 {n} 个月的摘要没有载入，结果可能不全；稍后再勾一次试试。", { n: failed }); $("qNote").hidden = false; }
   return true;
 }
@@ -225,7 +320,7 @@ async function searchChanged() {
   compileQuery();
   syncUrl();
   if (st.absSearch && !(await ensureAbstracts())) return;
-  refresh();
+  refresh("search");
 }
 function renderYears() {
   const chip = (attr, label, n, on, title) => `<button class="chip" ${attr} aria-pressed="${on}" title="${esc(title)}">${esc(label)}${n === "" ? "" : `<span class="n">${n}</span>`}</button>`;
@@ -265,7 +360,7 @@ function renderLatest() {
     const r = BYID[c.doi];
     return `<li><a href="https://doi.org/${esc(c.doi)}" target="_blank" rel="noopener">${esc(r ? r.t : c.doi)}</a>${t("：")}${esc(tierShort(c.from))} → ${esc(tierShort(c.to))}</li>`;
   }).join("");
-  $("latest").innerHTML = `<h2>${esc(t("最近一次更新 {d}", { d: run.date }))}${run.backfill ? t("（首次回填）") : ""}</h2>
+  $("latest").innerHTML = `<h2>${esc(t("最近一次更新 {d}", { d: run.date }))}${run.backfill ? t("（回填）") : ""}</h2>
     <div class="stats"><span>${t("新增 <b>{n}</b> 篇", { n: run.new })}</span><span>${t("补到摘要 <b>{n}</b> 篇", { n: run.filled })}</span>
     <span>${t("仍待补摘要 <b>{n}</b> 篇", { n: run.pending ?? "-" })}</span><span class="tier-only">${t("补到摘要后换档 <b>{n}</b> 篇", { n: run.tier_changes.length })}</span></div>
     ${ups ? `<ul class="ups">${ups}</ul>` : ""}
@@ -297,6 +392,12 @@ function renderControls() {
   }
   $("venueSummary").textContent = !st.venues.size ? t("全部 {n} 个", { n: META.venues.length }) : same(allJ) ? t("只看期刊（{n} 本）", { n: allJ.length })
     : same(allC) ? t("只看会议（{n} 个）", { n: allC.length }) : [...st.venues].join(t("、"));
+  // the quick picks light up like any other choice: "everything" means nothing is ticked below, which showed no state
+  const pick = !st.venues.size ? "all" : same(allJ) ? "journal" : same(allC) ? "conference" : "";
+  $("venueAll").setAttribute("aria-pressed", pick === "all");
+  document.querySelectorAll("[data-vkind]").forEach(b => b.setAttribute("aria-pressed", pick === b.dataset.vkind));
+  $("areaAll").setAttribute("aria-pressed", !st.areas.size);
+  renderVenueSave();
   if (st.grade) $("venueSummary").textContent += " · " + (st.grade === "SS" ? t("刊会评级 SS") : t("刊会评级 {g} 及以上", { g: st.grade }));
   $("gradeRow").hidden = !SHOW_GRADES;        // the grade filter only shows with "在论文里显示刊会评级" on
   $("gradeChips").innerHTML = [["", t("不限")], ["SS", "SS"], ["S", t("{g} 及以上", { g: "S" })], ["A+", t("{g} 及以上", { g: "A+" })], ["A", t("{g} 及以上", { g: "A" })], ["B", t("{g} 及以上", { g: "B" })]]
@@ -410,11 +511,17 @@ function updateSel() {
   $("clearExported").textContent = t("清除已导出标记（{n}）", { n: EXPORTED.size });
 }
 const saveExported = () => LS.set("cpr.exported", [...EXPORTED]);
-function refresh() { st.shown = PAGE; renderControls(); render(); }
+function updateList() { st.shown = PAGE; renderControls(); render(); }
+// a change the reader made to the list that is already loaded: logged with the time until it is on screen
+function refresh(what = "filter") {
+  const t0 = Perf.now();
+  updateList();
+  Perf.painted(() => { const ms = Perf.now() - t0; Perf.add("acts", { what, n: DATA.length, hits: filtered().length, ms, abs: st.absSearch }); });
+}
 
 // ---------- detail shards (full authors, abstract, volume/issue/pages) ----------
 function loadDetail(m) {
-  if (!DETAIL[m]) DETAIL[m] = fetch(`data/detail/${m}.json`, {cache: "no-cache"}).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  if (!DETAIL[m]) DETAIL[m] = fetchRows(`data/detail/${m}.json`)
     .catch(e => { delete DETAIL[m]; throw e; });
   return DETAIL[m];
 }
@@ -573,6 +680,7 @@ function wire() {
     if (b) { const v = b.dataset.venue; st.venues.has(v) ? st.venues.delete(v) : st.venues.add(v); refresh(); }
   });
   $("venueAll").addEventListener("click", () => { st.venues.clear(); refresh(); });
+  $("venueSave").addEventListener("click", () => { saveVenues(); renderVenueSave(); });
   $("sortSel").addEventListener("change", e => { st.sort = e.target.value; st.shown = PAGE; syncUrl(); render(); });
   $("gradeChips").addEventListener("click", e => { const b = e.target.closest("[data-grade]"); if (b) { st.grade = b.dataset.grade; syncUrl(); refresh(); } });
   if (st.grade && !SHOW_GRADES) SHOW_GRADES = true;   // a shared link with grade= shows its filter (not saved)
@@ -638,7 +746,7 @@ function renderSub() {
   $("sub").textContent = t("{nj} 本期刊", { nj }) + (nc ? t("、{nc} 个会议", { nc }) : "") + t(" · 共 {n} 篇 · 数据更新于 {g}", { n: META.total, g: META.generated });
 }
 
-fetch("data/meta.json", {cache: "no-cache"}).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+fetchRows("data/meta.json")
   .then(async m => {
     META = m;
     VIDX = Object.fromEntries(m.venues.map((v, i) => [v.short, i]));
