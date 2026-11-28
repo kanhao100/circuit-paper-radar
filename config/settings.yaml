@@ -1,29 +1,32 @@
-# 运行参数。改这里不需要动代码。
+# Run settings. Changing them needs no code change.
 
-# 第一次运行时从哪天开始回填（按 Crossref 的 DOI 登记日期）
+# where the first run starts its backfill (by Crossref DOI registration date)
 backfill_from: 2026-01-01
 
-# 每次抓取的时间窗口往前多重叠几天。IEEE 成批登记 DOI，重叠可以避免漏掉；重复的按 DOI 去重。
+# how many days each fetch window overlaps the previous one. IEEE registers DOIs in batches; the overlap avoids gaps, duplicates are removed by DOI.
 overlap_days: 14
 
-# 请求之间的间隔（秒）和出错重试次数。Crossref 曾在 0.4 秒间隔时返回 429。
+# delay between requests (seconds) and retries on errors. Crossref returned 429 at a 0.4 s delay.
 request_delay_s: 1.5
 max_retries: 4
 
-# 请求头里的客户端名称（不放个人邮箱）
+# GitHub repository (the Star button in the header and the repository link in the footer; others can open it once the repo is public)
+repo: kanhao100/circuit-paper-radar
+
+# client name in request headers (no personal email)
 user_agent: "circuit-paper-radar/1.0 (+https://github.com)"
 
-# 摘要补拿规则
+# abstract retry rules
 abstract_retry:
-  every_run_days: 56      # 首次见到后的 8 周内，每次运行都重试
-  monthly_after_days: 28  # 8 周以后，距上次尝试满 28 天才再试
-  give_up_days: 365       # 满一年仍没有摘要，标记为"已放弃"，只按标题打标签
-  batch_size: 50          # OpenAlex 一次按 DOI 查询的数量
+  every_run_days: 56      # retry on every run for 8 weeks after first seen
+  monthly_after_days: 28  # after 8 weeks, retry only when the last try is 28 days old
+  give_up_days: 365       # still no abstract after a year: marked given up, tagged from the title only
+  batch_size: 50          # DOIs per OpenAlex query
 
-# 不收录的条目：期刊封面、目录、编委会、勘误、学会广告等（只看标题）。另外，没有作者的条目一律不收录。
+# entries not collected: covers, tables of contents, editorial boards, errata, society ads, etc. (title only). Entries without authors are never collected.
 front_matter_regex: '(?i)^(?:front cover|back cover|table of contents|blank page|in memoriam)|publication information|information for authors|society information|editorial board|call for (?:papers|nominations|participation)|^(?:guest )?editorials?\b|corrections? to|\berratum\b|\bretraction\b|associate editor|reviewers? list|list of reviewers|ieee open access|\beditorial\b(?!-)|^(?:correction|erratum|retraction)\s*(?::|to\b|notice)|^(?:author|publisher) correction|^(?:reply|response) to\b|scanning the issue|special issues?/special sections|future special issues|ieee connects you|membership benefits|ieee foundation|^computing edge$|unlock the benefits|recognize excellence|\bawards?\b.*(?:call|nominations)|^in this issue|^about this issue|^this month in|^news (?:&|and) views|^obituary|^session \d+\w?\s*overview|^short course\b|^panel\s*:|^foreword\b|^preface$|^welcome\b|^message from\b'
-# 只用于会议论文：主题报告、教程（期刊里 "Keynote Paper:"、"Tutorial:" 是正式的特邀论文，不能去掉）
+# conference papers only: keynotes, tutorials (in journals, "Keynote Paper:" and "Tutorial:" are real invited papers and must stay)
 front_matter_conference_regex: '(?i)^(?:keynote|plenary)\b|^tutorials?(?:[- ]\d+)?\s*:'
-# 只用于某个会议：ISSCC 的论坛 F1、晚间活动 EE/SE、短课 SC、教程 T（其他会议有论文就叫 "T3: …"、"SE3: …"）
+# one conference only: ISSCC forums F1, evening events EE/SE, short courses SC, tutorials T (other conferences use "T3: ...", "SE3: ..." for papers)
 front_matter_by_venue:
   ISSCC: '^(?:EE|SE|F|SC|T)\d{1,2}\s*:'

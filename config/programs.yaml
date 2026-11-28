@@ -1,20 +1,20 @@
-# 会议日程网址库：在 dblp 收录之前，从会议自己的网站拿论文目录。
-# 每届一条，网址每年变，每年手动补一次。核对日期 2026-11-27。
+# Conference program URLs: paper lists taken from the conference's own site before dblp has them.
+# One entry per edition; URLs change every year and are added by hand once a year. Checked 2026-11-27.
 #
-# status:  pending   = 还没公布（expect 写预计时间和预计网址）
-#          ready     = 已公布，还没抓
-#          scraped   = 已抓进库（scraped: 日期）
-#          indexed   = dblp/Crossref 已收录，不用再抓
-# format:  epapers   = epapers2.org 会议系统：session_index.php → session_view.php?session_id=N（→ paper_details.php?paper_id=ID，可能有摘要）
-#          html      = 普通静态网页      pdf = PDF      easychair = EasyChair Smart Program 按天的页面
-#          researchr = conf.researchr.org 赛道页      app = JavaScript 会议 App，要在浏览器里找数据接口
-# fields:  t 标题  a 作者  f 单位  ab 摘要  id 论文/分会编号
-# verified: true = 打开页面确认有论文列表；false = 推测
-# published: 日程/论文列表首次放出的日期，用作这些论文的"上线"日期（网页按它排序）。
-#            查不到就用 Wayback 首次存档或估计值，published_src 写来源；没填时按抓取日期。
+# status:  pending   = not out yet (expect holds the expected date and URL)
+#          ready     = out, not scraped yet
+#          scraped   = in the archive (scraped: date)
+#          indexed   = dblp / Crossref has it, no need to scrape
+# format:  epapers   = epapers2.org conference system: session_index.php -> session_view.php?session_id=N (-> paper_details.php?paper_id=ID, may have abstracts)
+#          html      = plain static page      pdf = PDF      easychair = EasyChair Smart Program pages by day
+#          researchr = conf.researchr.org track pages      app = JavaScript conference app; find its data endpoint in the browser
+# fields:  t title  a authors  f affiliations  ab abstract  id paper / session number
+# verified: true = page opened and has a paper list; false = guessed
+# published: the date the program / paper list first appeared, used as these papers' online date (the site sorts by it).
+#            If unknown, use the first Wayback capture or an estimate and give the source in published_src; empty means the scrape date.
 
 editions:
-  # ---------- 固态电路 ----------
+  # ---------- Solid-state circuits ----------
   - {venue: ISSCC, year: 2027, status: scraped, scraped: 2026-11-27, published: 2026-11-24, published_src: "Wayback 首次存档", format: isscc_pdf, fields: [id, t, a, f], verified: true,
      url: "https://submissions.mirasmart.com/ISSCC2027/PDF/ISSCC2027AdvanceProgram.pdf",
      note: "预告日程 Advance Program，每年 11 月中下旬发布；网址规律 ISSCC{年}/PDF/ISSCC{年}AdvanceProgram.pdf"}
@@ -28,7 +28,7 @@ editions:
   - {venue: A-SSCC, year: 2026, status: scraped, scraped: 2026-11-27, published: 2026-10-01, published_src: "估计：一般会前 1 个月放出（Wayback 无存档）", format: epapers, fields: [id, t, a], verified: true,
      url: "https://epapers2.org/asscc2026/ESR/session_index.php", note: "35 个分会场、150 篇；官网 a-sscc2026.org（a-sscc.org 打不开）"}
 
-  # ---------- 电路与系统 ----------
+  # ---------- Circuits & systems ----------
   - {venue: BioCAS, year: 2026, status: scraped, scraped: 2026-11-27, published: 2026-09-01, published_src: "估计：一般会前 1 个月放出（Wayback 无存档）", format: epapers, fields: [id, t, a], verified: true,
      url: "https://epapers2.org/biocas2026/ESR/session_index.php", note: "约 17 个分会场"}
   - {venue: ISCAS, year: 2027, status: pending, format: epapers, expect: "2027-04~05",
@@ -40,6 +40,9 @@ editions:
      url: "https://iconsneuromorphic.cc/", verified: false, note: "2026 届在 /Schedule-2026/，单页，带单位，无编号"}
   - {venue: FPL, year: 2027, status: pending, format: app, expect: "2027-07~08", verified: false,
      url: "https://2027.fpl.org/", note: "2026 届是 Vue 会议 App，数据来自 evan.ugent.be/api/v1/，接口未确认"}
+  - {venue: FPT, year: 2026, status: scraped, scraped: 2026-11-27, published: 2026-09-01, published_src: "估计：8/21 录用通知后放出（Wayback 无存档）", format: wp_list, fields: [id, t, a], verified: true,
+     url: "https://fpt2026.uark.edu/list-of-accepted-papers/", tracks: [Conference Track, Special Session],
+     note: "12/7–10 檀香山。只收会议论文和专题论文；期刊论文走 TRETS，研讨会、设计竞赛、博士论坛/WIP 不收。详细日程 /detailed-program/"}
   - {venue: FCCM, year: 2027, status: pending, format: html, expect: "2027-03 中下旬（3/14 录用通知）", verified: true,
      url: "https://www.fccm.org/accepted-list-2027/", note: "页面已建、目前为空；日程 /fccm-27-program/，海报 /poster-list-2027/"}
 
@@ -56,7 +59,7 @@ editions:
      url: "https://easychair.org/smart-program/ASP-DAC2027/2027-01-25.html",
      note: "按天的页面 2027-01-25 ~ 01-28，带摘要；单位在作者页。录用 276 篇：aspdac.com/aspdac2027/author/accepted_list/"}
 
-  # ---------- 体系结构 ----------
+  # ---------- Architecture ----------
   - {venue: MICRO, year: 2026, status: scraped, scraped: 2026-11-27, published: 2026-10-03, published_src: "Wayback 首次存档", format: micro_html, fields: [id, t, a, f], verified: true,
      url: "https://microarch.org/micro59/program/", note: "约 200 篇，无摘要"}
   - {venue: HPCA, year: 2027, status: pending, format: researchr, expect: "2026-12（11/6 已发录用通知）", verified: true,
@@ -69,7 +72,7 @@ editions:
   - {venue: FPGA, year: 2027, status: pending, format: html, expect: "2026-12 中旬录用编号，2027-01 日程",
      url: "https://www.isfpga.org/", verified: false, note: "12/8 发录用通知；2026 届 isfpga.org/past/fpga2026/program/"}
 
-# 已被 dblp/Crossref 收录的届次不用抓，留作明年找网址的参考
+# editions dblp / Crossref already has: no scraping needed, kept as a reference for next year's URLs
 reference_2026:
   ISSCC: "https://submissions.mirasmart.com/ISSCC2026/PDF/ISSCC2026AdvanceProgram.pdf"
   CICC: "https://cicc2026.exordo.com/programme"

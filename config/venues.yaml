@@ -1,11 +1,12 @@
-# 追踪的期刊：只做电路、体系结构与 EDA（2026-11-26 定，17 本）。
-# 生物医学工程、神经形态与 AI、器件类 12 本已移到 期刊追踪\待安排_生医神经器件期刊，等以后另建网站。
-# flags: hw = 硬件类期刊（方向档里视为"有硬件"）；biomed = 生物医学电路期刊（视为"医疗"）
-#        silicon = 只收有流片实测的论文（JSSC、ISSCC），论文直接算"ASIC/流片"和"流片实测"（综述、ISSCC 大会报告除外）
-#        eda / arch / fpga = 论文直接归入"EDA/设计自动化""体系结构/系统""FPGA/可重构计算"领域（2026-11-27）
-# group: 按方向分组，期刊和会议共用同一套：固态电路、电路与系统、EDA、体系结构、FPGA 与可重构、新兴计算与神经形态
-#        （2026-11-26 拆开原来的"体系结构与 EDA"，并让会议也按方向分组）
-# issn 已在 2026-11-26 用 Crossref 核对
+# Journals tracked: circuits, architecture and EDA only (17 journals, 2026-11-26).
+# Biomedical engineering, neuromorphic/AI and device journals were moved out, for a possible separate site later.
+# flags: hw = hardware journal (counts as "has hardware" for tiers); biomed = biomedical circuits journal (counts as "medical")
+#        silicon = only papers with measured silicon (JSSC, ISSCC): papers directly get "ASIC/tape-out" and "measured silicon" (except reviews, ISSCC plenaries)
+#        eda / arch / fpga = papers go straight into the EDA, architecture/systems or FPGA/reconfigurable area (2026-11-27)
+# group: field groups shared by journals and conferences: solid-state circuits, circuits & systems, EDA, architecture, FPGA & reconfigurable,
+#        emerging & neuromorphic computing
+#        (2026-11-26: the old "architecture & EDA" group was split, and conferences are grouped by field too)
+# ISSNs checked against Crossref on 2026-11-26
 journals:
   - {short: JSSC,     name: IEEE Journal of Solid-State Circuits,                                         issn: 0018-9200, flags: [hw, silicon], group: 固态电路, publisher: IEEE, desc: '固态电路期刊，芯片设计顶刊，常有 ISSCC 扩展版'}
   - {short: SSC-L,    name: IEEE Solid-State Circuits Letters,                                             issn: 2573-9603, flags: [hw], group: 固态电路, publisher: IEEE, desc: '固态电路快报，短文'}
@@ -25,8 +26,8 @@ journals:
   - {short: TRETS,    name: ACM Transactions on Reconfigurable Technology and Systems,                     issn: 1936-7406, flags: [hw, fpga], group: FPGA 与可重构, publisher: ACM, desc: '可重构技术与系统汇刊（FPGA）'}
   - {short: JETC,     name: ACM Journal on Emerging Technologies in Computing Systems,                     issn: 1550-4832, flags: [hw], group: 新兴计算与神经形态, publisher: ACM, desc: '新兴计算技术期刊'}
 
-# month: 通常召开的月份（大约），概览页的会议表据此判断哪一届该更新；note: 特殊说明
-# 会议：论文目录来自 dblp 全库文件（dblp 键名见 dblp 字段），摘要照样用 OpenAlex 按 DOI 补。2018 年起。
+# month: the usual month of the conference (roughly), used by the overview's conference table to tell which edition is due; note: special remarks
+# Conferences: paper lists come from the full dblp dump (dblp keys in the dblp field); abstracts are filled in from OpenAlex by DOI as well. From 2018.
 conferences:
   - {short: ISSCC,   name: IEEE International Solid-State Circuits Conference, dblp: [isscc], group: 固态电路, publisher: IEEE, month: 2, desc: '国际固态电路会议，芯片设计顶会', flags: [hw, silicon]}
   - {short: VLSI,    name: Symposium on VLSI Technology and Circuits, dblp: [vlsic, vlsit], group: 固态电路, publisher: IEEE, month: 6, note: '2022 年起技术与电路合办（dblp 键 vlsit），之前只算电路分会（vlsic）；2025 年起 dblp 没有收录，从 Crossref 补', desc: 'VLSI 技术与电路研讨会（2022 起技术与电路合办）', flags: [hw]}
@@ -38,7 +39,7 @@ conferences:
   - {short: AICAS,   name: IEEE International Conference on Artificial Intelligence Circuits and Systems, dblp: [aicas], group: 电路与系统, publisher: IEEE, month: 5, desc: '人工智能电路与系统会议', flags: [hw]}
   - {short: DAC,     name: Design Automation Conference, dblp: [dac], group: EDA, publisher: ACM/IEEE, month: 6, desc: '设计自动化会议', flags: [hw]}
   - {short: ICCAD,   name: IEEE/ACM International Conference on Computer-Aided Design, dblp: [iccad], group: EDA, publisher: ACM/IEEE, month: 11, desc: '计算机辅助设计国际会议', flags: [hw, eda]}
-  - {short: DATE,    name: Design, Automation and Test in Europe, dblp: [date], group: EDA, publisher: IEEE, month: 3, desc: '欧洲设计自动化与测试会议', flags: [hw]}
+  - {short: DATE,    name: 'Design, Automation and Test in Europe', dblp: [date], group: EDA, publisher: IEEE, month: 3, desc: '欧洲设计自动化与测试会议', flags: [hw]}
   - {short: ASP-DAC, name: Asia and South Pacific Design Automation Conference, dblp: [aspdac], group: EDA, publisher: ACM/IEEE, month: 1, desc: '亚太设计自动化会议', flags: [hw]}
   - {short: ISCA,    name: International Symposium on Computer Architecture, dblp: [isca], group: 体系结构, publisher: ACM/IEEE, month: 6, desc: '计算机体系结构国际研讨会', flags: [hw, arch]}
   - {short: MICRO,   name: IEEE/ACM International Symposium on Microarchitecture, dblp: [micro], group: 体系结构, publisher: ACM/IEEE, month: 10, desc: '微体系结构国际研讨会', flags: [hw, arch]}
@@ -47,4 +48,5 @@ conferences:
   - {short: FPGA,    name: ACM/SIGDA International Symposium on Field-Programmable Gate Arrays, dblp: [fpga], group: FPGA 与可重构, publisher: ACM, month: 2, desc: 'FPGA 国际研讨会', flags: [hw, fpga]}
   - {short: FCCM,    name: IEEE Symposium on Field-Programmable Custom Computing Machines, dblp: [fccm], group: FPGA 与可重构, publisher: IEEE, month: 5, desc: '可编程定制计算机研讨会', flags: [hw, fpga]}
   - {short: FPL,     name: International Conference on Field-Programmable Logic and Applications, dblp: [fpl], group: FPGA 与可重构, publisher: IEEE, month: 9, desc: '可编程逻辑与应用会议', flags: [hw, fpga]}
+  - {short: FPT,     name: International Conference on Field-Programmable Technology, dblp: [fpt, icfpt], group: FPGA 与可重构, publisher: IEEE, month: 12, note: 'dblp 键名 2019–2020 年是 icfpt，其余年份是 fpt；2025 年那届 dblp 还没收录', desc: '可编程技术国际会议（ICFPT），亚太地区的 FPGA 会议', flags: [hw, fpga]}
   - {short: ICONS,   name: International Conference on Neuromorphic Systems, dblp: [icons2, icons], group: 新兴计算与神经形态, publisher: ACM/IEEE, month: 7, desc: '神经形态系统国际会议', flags: [hw]}

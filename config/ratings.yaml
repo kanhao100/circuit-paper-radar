@@ -1,11 +1,15 @@
-# 本站期刊评级：从本站读者的角度（电路、体系结构、EDA、神经形态硬件）给每本期刊、每个会议定一个级别，显示在概览页。
-# 2026-11-27 定的五档（用户给的框架）：SS 是 Nature、Science 正刊；S 是它们的子刊，加上 JSSC、ISSCC（体系结构四大会同在 A+）；
-# A+ 是各方向重要的会议和期刊；A 是 IEEE Transactions 等期刊（本站收录的 IEEE 期刊至少 A）、ACM TACO 和较好的会议；B 是 ISCAS 这类规模大、覆盖广的会议、
-# 讨论较少的 ACM 期刊（TECS、TRETS、JETC），
-# 以及 TIM 这类偏应用的期刊；C、D 是本站不收录的刊物，列出来作参照：C 如 IEEE IoT Journal、IEEE Sensors Journal，D 如 MDPI、IEEE Access、Scientific Reports。
-# grades：级别和说明（中英文）；venues：简称 -> {grade, note, note_en}，简称与 venues.yaml、general.yaml 一致。
-# 同一级里，概览页按这里的先后顺序排。
-# venues.yaml 里有、这里没有的刊会，生成时会提示并显示为"未评级"；这里有、本站不收录的刊物要写 name（全称），网页上标"本站不收录"。
+# Venue ratings: a grade for every journal and conference from the point of view of this site's readers (circuits, architecture, EDA,
+# neuromorphic hardware), shown on the overview page. Readers can rearrange them for themselves in the browser.
+# Grades (2026-11-27): SS = Nature and Science; S = their sister journals, plus JSSC and ISSCC;
+# A+ = the important conferences and journals of each field (including the four big architecture conferences);
+# A = IEEE Transactions and other journals (every IEEE journal on this site is at least A), ACM TACO and good conferences;
+# B = large, broad conferences such as ISCAS, less-discussed ACM journals (TECS, TRETS, JETC),
+# and application-leaning journals such as TIM; C and D are venues this site does not collect, listed for reference:
+# C e.g. IEEE IoT Journal, IEEE Sensors Journal; D e.g. MDPI, IEEE Access, Scientific Reports.
+# grades: grade and description (Chinese and English); venues: short -> {grade, note, note_en}, shorts as in venues.yaml and general.yaml.
+# Within a grade, the overview page keeps the order given here (and all pages order venues by it).
+# Venues in venues.yaml but not here are reported at build time and shown as unrated; venues here that the site does not collect
+# need a name (full name) and are marked "not collected" on the site.
 
 grades:
   - {grade: SS, desc: '正刊：Nature、Science', desc_en: 'Nature and Science themselves'}
@@ -66,12 +70,13 @@ venues:
   AICAS:   {grade: B, note: 'AI 电路与系统会议，较新', note_en: 'Newer conference on AI circuits and systems'}
   ASP-DAC: {grade: B, note: '亚太设计自动化会议', note_en: 'Asia and South Pacific design automation conference'}
   FPL:     {grade: B, note: '欧洲 FPGA 会议', note_en: 'European FPGA conference'}
+  FPT:     {grade: B, note: 'FPGA 方向第四个会议（ICFPT），每年 12 月在亚太地区召开，略低于 FPL', note_en: 'The fourth FPGA conference (ICFPT), held each December in the Asia-Pacific; a notch below FPL'}
   ICONS:   {grade: B, note: '神经形态系统会议，规模小', note_en: 'Small neuromorphic-systems conference'}
   TIM:     {grade: B, name: IEEE Transactions on Instrumentation and Measurement, note: '仪器与测量汇刊，偏测量应用（本站不收录）', note_en: 'Instrumentation and measurement; application-oriented (not on this site)'}
-  # C：本站不收录
+  # C: not collected on this site
   IoT-J:   {grade: C, name: IEEE Internet of Things Journal, note: '物联网期刊，量大、偏应用', note_en: 'Internet of Things journal; high volume, application-oriented'}
   IEEE Sensors J: {grade: C, name: IEEE Sensors Journal, note: '传感器期刊，量大、偏应用', note_en: 'Sensors journal; high volume, application-oriented'}
-  # D：本站不收录
+  # D: not collected on this site
   MDPI:    {grade: D, name: 'MDPI 旗下期刊（Sensors、Electronics、Micromachines 等）', note: '大体量开放获取出版社，审稿快、录用宽', note_en: 'High-volume open-access publisher (Sensors, Electronics, Micromachines, ...); fast review, broad acceptance'}
   IEEE Access: {grade: D, name: IEEE Access, note: '综合开放获取期刊，量极大', note_en: 'Broad open-access journal with a very large volume'}
   SciRep:  {grade: D, name: Scientific Reports, note: 'Springer Nature 的综合开放获取期刊，量极大，不是 Nature 子刊那一档', note_en: "Springer Nature's broad open-access journal with a very large volume; not in the league of the Nature family journals"}

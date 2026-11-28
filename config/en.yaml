@@ -1,6 +1,7 @@
-# 网站英文版用的名称。中文是源文本（规则、期刊配置里写的那个），这里给英文。
-# 新加标签、领域、方向档、主题组或期刊时，在这里补上英文；没补的英文版照样显示中文，构建时会列出缺哪些。
-# names：标签、领域、维度、方向档、主题组、综合期刊关键词组的名称；area_desc：领域说明；venue_desc / venue_note：期刊会议的说明和备注。
+# English names for the English version of the site. The Chinese text (as written in the rules and venue files) is the source; this file gives the English.
+# When adding a tag, area, tier, topic group or venue, add its English here; missing ones show in Chinese and the build lists them.
+# names: tags, areas, dimensions, tiers, topic groups and general-journal keyword groups; area_desc: area descriptions;
+# venue_desc / venue_note: venue descriptions and notes.
 
 names:
   # dimensions
@@ -16,7 +17,7 @@ names:
   SNN/神经形态: SNN / neuromorphic
   存算一体/近存计算: Compute-in-memory / near-memory
   AI 加速器: AI accelerators
-  AI 算法/应用(无硬件设计): AI algorithms / apps (no hardware design)
+  AI 算法/应用: AI algorithms / apps
   生物医学电路与系统: Biomedical circuits & systems
   传感器与读出接口: Sensors & readout
   图像/视觉传感器: Image / vision sensors
@@ -125,7 +126,7 @@ names:
   流片实测: Silicon measured
   FPGA板级实测: FPGA board measured
   体内/临床验证: In vivo / clinical validation
-  # tiers (方向档)
+  # tiers
   S 三者交集: S SNN×Med×HW
   A SNN×医疗: A SNN×Medical
   B SNN×硬件/边缘: B SNN×HW/Edge
@@ -152,7 +153,7 @@ area_desc:
   SNN/神经形态: Spiking neural networks, neuromorphic chips and devices, brain-inspired and reservoir computing
   存算一体/近存计算: In-memory computing (SRAM/RRAM/eDRAM CIM macros), near-memory and near-sensor computing
   AI 加速器: Accelerators, processors and NPUs for neural networks (DNNs, CNNs, Transformers, LLMs), SNN accelerators included (they also count as SNN / neuromorphic)
-  AI 算法/应用(无硬件设计): Uses neural networks or machine learning without designing hardware of its own (no tape-out, FPGA, RTL, compute-in-memory or mixed-signal evidence; models deployed on GPUs or MCUs count here). Circuit papers that merely use AI as a tool are not included
+  AI 算法/应用: Uses neural networks or machine learning without designing hardware of its own (no tape-out, FPGA, RTL, compute-in-memory or mixed-signal evidence; models deployed on GPUs or MCUs count here). Circuit papers that merely use AI as a tool are not included
   生物医学电路与系统: Physiological signal acquisition, neural interfaces and stimulation, implantable and wearable devices, diagnosis
   传感器与读出接口: Sensor readout circuits, MEMS, temperature/capacitance/current sensing interfaces
   图像/视觉传感器: CMOS image sensors, SPADs, LiDAR, event cameras
@@ -216,6 +217,7 @@ venue_desc:
   FCCM: Field-Programmable Custom Computing Machines
   FPL: Field-Programmable Logic and Applications
   ICONS: International Conference on Neuromorphic Systems
+  FPT: International Conference on Field-Programmable Technology (ICFPT), the Asia-Pacific FPGA conference
   NatCommun: Broad open-access journal
   SciAdv: Broad open-access journal
   Nature: Multidisciplinary flagship
@@ -228,3 +230,4 @@ venue_desc:
 venue_note:
   VLSI: Technology and circuits are held jointly since 2022 (dblp key vlsit); before that only the circuits symposium (vlsic) counts. dblp lacks 2025 on, filled from Crossref.
   ESSCIRC: Merged with ESSDERC as ESSERC from 2024; the whole conference is included (device papers too). dblp lacks the merged editions, filled from Crossref. The 2020 edition is in neither dblp nor Crossref.
+  FPT: dblp lists 2019–2020 under the key icfpt and the other years under fpt; dblp does not have the 2025 edition yet.

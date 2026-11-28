@@ -1,6 +1,6 @@
-# 综合期刊：不整本收录，用关键词在 OpenAlex 那边筛选（只查标题和摘要），命中的论文才进存档。
-# 订阅制的 Nature 子刊在 OpenAlex 里大多没有摘要，基本只能按标题匹配。
-# 2026-11-26 起草，先试跑（python -m radar.general --dry-run 输出目录），看过清单再接入每周更新。
+# General journals: not collected in full; OpenAlex filters them by keywords (titles and abstracts only), and only matching papers are kept.
+# Subscription Nature journals mostly have no abstracts in OpenAlex, so they are matched almost only by title.
+# Drafted 2026-11-26; test with python -m radar.general --dry-run <dir> and review the list before adding to the weekly update.
 
 journals:
   - {short: NatCommun,     name: Nature Communications,        issn: [2041-1723],            publisher: Nature, desc: '自然·通讯，综合开放获取期刊'}
@@ -12,23 +12,25 @@ journals:
   - {short: NatBME,        name: Nature Biomedical Engineering, issn: [2157-846X],           publisher: Nature, desc: '自然·生物医学工程'}
   - {short: NatSensors,    name: Nature Sensors,               issn: [3059-4499],            publisher: Nature, desc: '自然·传感器（2025 年创刊）'}
 
-# 关键词按方向分组。每组在 OpenAlex 上是一次 "词组 OR 词组 OR …" 的检索（不分大小写，会做词干变化）。
-# 本地再用同样的词核对一遍，记下命中在标题还是摘要：
-#   强 = 标题命中；中 = 只在摘要命中，但有 2 个以上不同的词；弱 = 只在摘要里出现 1 个词
-# cs: 里的是缩写，本地核对时区分大小写。容易撞上别的意思的缩写不用：ADC（医学里是表观扩散系数、抗体偶联药物）、
-# LNA（锁核酸）、BMI（体重指数）、SoC（电池荷电状态）、PCM（相变材料）；logic circuit 会撞上合成生物学的基因回路。
-# 摘要不可见（Nature 子刊）时，标题里要有下面这类词才收：
+# Keywords are grouped by topic. Each group is one "phrase OR phrase OR ..." search on OpenAlex (case-insensitive, stemmed).
+# The same words are checked again locally, recording whether they matched in the title or the abstract:
+#   strong = title match; medium = abstract only, but 2 or more different words; weak = only 1 word in the abstract
+# Entries under cs: are acronyms, matched case-sensitively locally. Acronyms that clash with other meanings are left out: ADC (apparent
+# diffusion coefficient, antibody-drug conjugate), LNA (locked nucleic acid), BMI (body mass index), SoC (battery state of charge),
+# PCM (phase-change material); "logic circuit" clashes with gene circuits in synthetic biology.
+# When the abstract is not visible (Nature journals), the title must contain a word like these:
 hidden_title_context: 'comput|chip|circuit|processor|neuromorph|spiking|memrist|transistor|electronic|sensor|interface|implant|neural network|logic|memory|integrated|wireless|photonic|optical neural|accelerat|hardware|CMOS|FPGA|synap|neuron|decod'
-# Springer Nature 的订阅刊：出版社不让 OpenAlex 对外给摘要（OpenAlex 内部能搜到，所以筛选照样有效），
-# Crossref、Semantic Scholar 也没有；出版社自己的 API 只许个人使用，不能放到公开网站。
-# 这些刊里没有摘要的论文，网站上显示"出版社未开放摘要"，标签只按标题判断（2026-11-27）。
+# Springer Nature subscription journals: the publisher does not let OpenAlex give out abstracts (OpenAlex still searches them, so filtering works);
+# Crossref and Semantic Scholar do not have them either, and the publisher's own API is for personal use only, not a public site.
+# Papers without abstracts from these journals show "abstract not released by the publisher" and are tagged from the title only (2026-11-27).
 abstract_closed: [Nature, NatElectron, NatMachIntell, NatBME, NatSensors]
 
-# 这几本本身就是电子/AI 期刊：摘要不可见时不再看标题，OpenAlex 命中就收
+# these are electronics / AI journals themselves: when the abstract is not visible, an OpenAlex match is enough, no title check
 hidden_admit_all: [NatElectron, NatSensors, NatMachIntell]
-# 只在摘要里出现 1 个词（弱）时，标题里有下面这类明确的计算硬件词才收
+# when only 1 word appears in the abstract (weak), the title must have a clear computing-hardware word like these
 weak_title_context: 'accelerat|neural network|neuromorph|spiking|memrist|synap|artificial neuron|in-memory|processor|\bchips?\b|circuit|\bCMOS\b|FPGA|hardware|deep learning|machine learning|edge (?:AI|computing|intelligence)|brain-(?:computer|machine)'
-# 收录规则：强、中、摘要不可见（标题过关或属于上面三本）、弱但标题过关。其余不收（试跑时一并列出来给人看）。
+# Kept: strong, medium, abstract not visible (title passes or one of the three journals above), weak with a passing title.
+# Everything else is dropped (the dry run lists those too for review).
 admit: [strong, medium, hidden, weak_title]
 
 groups:
@@ -65,7 +67,7 @@ groups:
             application-specific integrated circuit, very-large-scale integration, computer architecture, von Neumann bottleneck,
             memory wall, monolithic 3D integration, three-dimensional integration, wafer-scale integration]
     cs: [CMOS, FPGA, FPGAs, ASIC, ASICs, VLSI, TinyML, NPU]
-    # 材料、器件论文常在摘要里拿这些词当背景（"CMOS 兼容""用于集成电路"），所以只在标题里出现才算
+    # materials and device papers often use these as background in the abstract ("CMOS-compatible", "for integrated circuits"), so only title matches count
     title_only: [CMOS, complementary metal-oxide-semiconductor, integrated circuit, integrated circuits,
                  three-dimensional integration, wafer-scale integration]
 
@@ -96,5 +98,5 @@ groups:
             skin-interfaced, soft electronics, flexible electronics, stretchable electronics, electrocorticography,
             closed-loop neuromodulation, closed-loop stimulation]
     cs: [BCI]
-    # 这一组只在同时出现电路、芯片或系统层面的词时才算数（纯材料的可穿戴、只用脑机接口做神经科学的不算）
+    # this group only counts together with circuit, chip or system-level words (pure materials wearables, or BCI used only for neuroscience, do not count)
     context: '\bcircuits?\b|\bchips?\b|\bCMOS\b|integrated|wireless|read-?out|amplifier|\bASIC|system-on-(?:a-)?chip|low[- ]power|neuromorphic|spiking|on-chip|processor|signal processing|edge computing|decod(?:er|ing)|transceiver|analog front|microcontroller'

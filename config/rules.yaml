@@ -1,23 +1,23 @@
-# 期刊新文 · 关键词分类规则  v0.1（2026-11-26）
+# Keyword classification rules  v0.1 (2026-11-26)
 #
-# 怎么用
-#   每篇论文按"标题 + 摘要（有的话）"逐个标签打分：
-#     标题命中任一模式 → 2 分；摘要里每命中一个不同的词 → 1 分（同一标签最多 3 分）
-#     达到 2 分就打上这个标签。也就是：标题出现一次即可；只在摘要出现时，要出现两个不同的词。
-#   title_only: true 的标签只看标题（用于"低功耗"这类摘要里几乎人人都写的词）。
-#   规则只负责打标签，从不删论文；改了规则以后整库重新计算即可。
+# How it works
+#   Each paper is scored tag by tag on its title + abstract (when there is one):
+#     any pattern in the title -> 2 points; each different word in the abstract -> 1 point (at most 3 per tag)
+#     2 points gets the tag. So one title match is enough; abstract-only needs two different words.
+#   Tags with title_only: true look at the title only (for words like "low power" that almost every abstract uses).
+#   Rules only add tags and never remove papers; after changing rules, the whole archive is reclassified.
 #
-# 模式写法
-#   ci: 不区分大小写的正则（普通单词）     cs: 区分大小写的正则（缩写，如 PA、SAR、CIM）
-#   某条模式可写成 {re: ..., unless: ...}：同一字段里出现 unless 的词时，这条模式不算命中
-#                 或 {re: ..., only_if: ...}：同一字段里必须同时出现 only_if 的词，这条模式才算命中
-#                 或 {re: ..., title_only: true}：这条模式只看标题（摘要引言里常泛泛提到的词用这个）
-#   any_of_tags: 其中任一标签已打上，本标签也打上
-#   requires / requires_any / excludes: 依赖或排斥其他标签（组合标签用）
-#   以 x/ 开头的是内部辅助标签，不在网站上显示
+# Patterns
+#   ci: case-insensitive regexes (ordinary words)     cs: case-sensitive regexes (acronyms such as PA, SAR, CIM)
+#   A pattern can be {re: ..., unless: ...}: it does not count when an unless word appears in the same field
+#                 or {re: ..., only_if: ...}: it counts only when an only_if word also appears in the same field
+#                 or {re: ..., title_only: true}: it looks at the title only (for words abstracts mention in passing)
+#   any_of_tags: this tag is added when any of these tags is
+#   requires / requires_any / excludes: depend on or exclude other tags (for combined tags)
+#   Tags starting with x/ are internal helpers and not shown on the site
 #
-# 预处理（classify.py 里做）：去 HTML 标签和实体；各种破折号统一成 "-"；μ/µ → u；
-#   ΔΣ → delta-sigma，ΣΔ → sigma-delta；多个空白合并成一个。
+# Preprocessing (in classify.py): strip HTML tags and entities; all dashes become "-"; μ/µ -> u;
+#   ΔΣ -> delta-sigma, ΣΔ -> sigma-delta; runs of whitespace become one space.
 
 scoring:
   title_points: 2
@@ -25,7 +25,7 @@ scoring:
   abstract_max_points: 3
   threshold: 2
 
-dimensions:          # 网站上的分组和顺序；signal/task/hw/method/learn/kind/eval 的取值沿用 Zotero 库里的写法
+dimensions:          # groups and order on the site; signal/task/hw/method/learn/kind/eval are also the tag prefixes in the Zotero export (e.g. hw:)
   area:   领域
   signal: 信号
   task:   任务
@@ -35,7 +35,7 @@ dimensions:          # 网站上的分组和顺序；signal/task/hw/method/learn
   kind:   类型
   eval:   验证
 
-# ───────────────────────────── 内部辅助标签 ─────────────────────────────
+# ───────────────────────────── internal helper tags ─────────────────────────────
 tags:
   - id: x/ai
     name: AI 模型证据
@@ -67,13 +67,13 @@ tags:
       - '\bViTs?\b|\bMoE\b|\bNPUs?\b|\bTPUs?\b|\bLLMs?\b|\bYOLO\w*|\bResNet\w*|\bMobileNet\w*|\bBERT\b|\bGPT\w*|\bLLaMA\b|\bU-?Net\b|\bGANs?\b'
       - '\b[A-Z]{2,}[A-Za-z0-9]*-?Net\b|\bSAM\b'
 
-  - id: x/ai_t                      # 同一套 AI 词，只看标题：判断"这篇论文是不是做 AI 硬件"用
+  - id: x/ai_t                      # the same AI words, title only: used to decide whether a paper is about AI hardware
     name: AI 模型证据(标题)
     title_only: true
     ci: *AI_CI
     cs: *AI_CS
 
-  - id: x/aiacc                     # 摘要里明确说"为 AI 模型做的硬件"的说法
+  - id: x/aiacc                     # the abstract says outright that the hardware is for AI models
     name: AI 硬件明确说法
     ci:
       - '(?:dnn|cnn|neural network|transformer|llm|deep learning|ai|machine learning|inference|gnn|recommendation) (?:accelerators?|processors?|chips?|engines?|hardware|macros?|socs?|asics?|inference engines?)'
@@ -91,7 +91,7 @@ tags:
     cs:
       - '\bNPU\b|\bTPU\b|\bSoC\b|\bCIM\b|\bPIM\b|\bPCM\b'
 
-  - id: x/ai_core                   # AI 是论文的方法：具体的模型用词（"AI""machine learning"单独出现常常只是动机）
+  - id: x/ai_core                   # AI is the paper's method: concrete model words ("AI" or "machine learning" alone is often just motivation)
     name: AI 模型证据(具体)
     ci:
       - 'neural networks?|deep learning|deep neural'
@@ -102,7 +102,7 @@ tags:
     cs:
       - '\bViTs?\b|\bMoE\b|\bNPUs?\b|\bLLMs?\b|\bYOLO\w*|\bResNet\w*|\bMobileNet\w*|\bBERT\b|\bGPT\w*|\bLLaMA\b'
 
-  - id: x/engine_t                  # 标题说的是一个计算引擎（加速器、处理器、NPU、SoC、存算宏）
+  - id: x/engine_t                  # the title names a compute engine (accelerator, processor, NPU, SoC, compute-in-memory macro)
     name: 计算引擎用词(标题)
     title_only: true
     ci:
@@ -110,21 +110,21 @@ tags:
     cs:
       - '\bSoCs?\b|\bNPUs?\b|\bCIM\b|\bPEs?\b'
 
-  - id: x/hwimpl                    # 论文本身做了硬件设计的证据（任一）。只在 MCU/GPU 上部署模型不算；提到 RTL/HLS 也不算（EDA 论文常把它当研究对象）
+  - id: x/hwimpl                    # evidence the paper itself designs hardware (any). Only deploying a model on an MCU/GPU does not count; nor does mentioning RTL/HLS (EDA papers often study them)
     name: 硬件设计证据
     any_of_tags: [hw/asic, hw/fpga, hw/cim, hw/mixed, hw/nchip, hw/photonic, eval/silicon, eval/fpga]
 
-  - id: x/hwbuilt                   # 更硬的实现证据：实测、FPGA、存算、混合信号、神经形态芯片、光计算
+  - id: x/hwbuilt                   # stronger implementation evidence: measurements, FPGA, compute-in-memory, mixed-signal, neuromorphic chips, optical computing
     name: 硬件实现证据(强)
     any_of_tags: [eval/silicon, eval/fpga, hw/fpga, hw/cim, hw/mixed, hw/nchip, hw/photonic, hw/asic]
 
-  - id: x/archsim                   # 体系结构论文的硬件设计证据（多在仿真里评估，没有流片）
+  - id: x/archsim                   # hardware design evidence for architecture papers (mostly evaluated in simulation, no tape-out)
     name: 体系结构设计证据
     ci:
       - 'microarchitect\w*|cycle-accurate|\brtl\b|synthesi[sz]ed (?:in|using|with|to|on)|area overhead|hardware overhead|gem5|timeloop|accelergy|scale-?sim|processing elements?|on-chip (?:buffers?|sram|memory)|systolic arrays?|post-layout|gate-level|area and power'
       - 'accelerators?\b|\bhardware\b|(?:chip|silicon|die|core) area|area[- ](?:overhead|efficien\w*|cost|reduction|savings?)|\bmm2\b'
 
-  - id: x/nndevice_t                # 标题里的神经网络器件：忆阻器、相变、光子、交叉阵列等
+  - id: x/nndevice_t                # neural-network devices in the title: memristors, phase change, photonics, crossbar arrays, etc.
     name: 神经网络器件(标题)
     title_only: true
     ci:
@@ -138,42 +138,42 @@ tags:
     name: 硬件设计证据(含体系结构仿真)
     requires_any: [x/hwimpl, x/archsim]
 
-  - id: x/aiimpl                    # AI 是方法 + 标题是计算引擎或神经网络器件 + 有硬件设计证据：为 AI 做的硬件
+  - id: x/aiimpl                    # AI as the method + a compute engine or neural-network device in the title + hardware design evidence: hardware for AI
     name: AI 硬件实现
     requires: [x/ai_core, x/aiengine, x/hwevid]
 
-  - id: x/nndyn                     # "神经网络"其实是动力系统（混沌、同步、稳定性、时滞控制），TCAS 里很常见：既不是 AI 算法也不是 AI 硬件
+  - id: x/nndyn                     # the "neural network" is a dynamical system (chaos, synchronization, stability, delay control), common in TCAS: neither AI algorithm nor AI hardware
     name: 神经网络动力学(标题)
     title_only: true
     ci:
       - 'chao\w*|attractors?|bifurcation\w*|synchroni[sz]\w*|stabili[sz]\w*|finite-time|fixed-time|prescribed-time|pinning|impulsive|lyapunov|passivity|dissipativ\w*|time-varying delays?|with delays|mixed delays|state estimation|multistabilit\w*|exponential stability|sampled-data control'
 
-  - id: x/circarea                  # 标题是某个电路领域（不论有没有 AI 词）
+  - id: x/circarea                  # the title is about a circuit field (with or without AI words)
     name: 电路领域(标题,不论 AI)
     any_of_tags: [area/dataconv, area/analog, area/rf, area/wireline, area/clock, area/power, x/ai4design_t]
 
-  - id: x/ai4design_t               # 用 AI 做设计、建模、良率估计：属于设计自动化一类，不是 AI 硬件
+  - id: x/ai4design_t               # AI used for design, modeling or yield estimation: design automation, not AI hardware
     name: AI 用于设计(标题)
     title_only: true
     ci:
       - 'floorplan\w*|placement|routing|design optimi[sz]\w*|(?:design|sizing|layout) automation|automat\w* (?:the )?design|yield (?:estimation|analysis|prediction|optimi[sz]\w*)|uncertainty quantification|surrogate(?! (?:gradient|function|derivative))|(?:performance|behavio(?:u)?ral|macro) model(?:ing|ling)|design space exploration|design of .{0,60} via'
 
-  - id: x/hwarea                    # 标题已经是某个电路领域：这时论文里的 AI 是工具或评测对象（EDA 论文除外：那是用 AI 做设计自动化）
+  - id: x/hwarea                    # the title is already a circuit field: AI in the paper is a tool or a test case (except EDA papers, which use AI for design automation)
     name: 电路领域(标题)
     any_of_tags: [area/dataconv, area/analog, area/rf, area/wireline, area/clock, area/power, area/memory, area/arith]
-    excludes: [x/ai4eda_t, x/ai_t]   # 按标题判断是不是用 AI 做 EDA；不用 EDA 领域，那里含刊会先验（TCAD、ICCAD 全部论文）
+    excludes: [x/ai4eda_t, x/ai_t]   # whether AI is used for EDA is judged by the title; not the EDA area, which includes the venue prior (every TCAD and ICCAD paper)
 
-  - id: x/hwimpl_ne                 # 硬件设计证据，但用 AI 做 EDA 的论文里的工艺节点、FPGA、RTL 说的是实验对象，不算
+  - id: x/hwimpl_ne                 # hardware design evidence, except that process nodes, FPGAs and RTL in AI-for-EDA papers are what they experiment on
     name: 硬件设计证据(非 EDA)
     requires: [x/hwimpl]
-    excludes: [x/ai4eda_t, x/ai4design_t]   # 按标题判断；EDA 领域含刊会先验，TCAD、ICCAD 里的 AI 硬件论文不能因此豁免（2026-11-27）
+    excludes: [x/ai4eda_t, x/ai4design_t]   # judged by the title; the EDA area includes the venue prior, so AI hardware papers in TCAD and ICCAD are not exempted by it (2026-11-27)
 
-  - id: x/aititle_built             # 标题点名了神经网络，论文又有实测、FPGA 等实现：芯片里跑的就是这个网络（EDA 论文除外）
+  - id: x/aititle_built             # the title names a neural network and the paper has measurements, FPGA or another implementation: that network runs on the chip (except EDA papers)
     name: AI 标题 + 硬件实现
     requires: [x/ai_t, x/hwbuilt]
     excludes: [x/ai4eda_t, area/test, area/security, x/circarea]
 
-# ───────────────────────────── 领域 area ─────────────────────────────
+# ───────────────────────────── areas ─────────────────────────────
   - id: area/snn
     dim: area
     name: SNN/神经形态
@@ -213,9 +213,9 @@ tags:
     dim: area
     name: AI 加速器
     desc: '为跑神经网络做的硬件：加速器、处理器、NPU、存算宏、忆阻器/光子神经网络、FPGA 实现，SNN/神经形态硬件也算（同时也算 SNN/神经形态）。也包括研究 AI 硬件平台、自己不做硬件的工作：在加速器、NPU、GPU、PIM 上的调度、编译、映射、设计空间搜索、仿真、负载分析、推理服务'
-    requires_any: [x/aihw_t, x/aiacc, x/aiimpl, x/aititle_built, x/aiacc_hw, x/snnhw, x/aisys]   # 或 AI 模型 + 标题是计算引擎 + 有硬件实现；或标题点名神经网络 + 有实测/FPGA 等实现； 标题里同时有 AI 词和硬件词，或标题/摘要明确说是"AI 加速器/处理器"
-    excludes: [x/nndyn]   # 混沌、同步、时滞稳定性里的"神经网络"是动力系统，不是 AI 硬件
-    # 2026-11-27 起不再排除 SNN：SNN 加速器两个领域都算。方向档不受影响：这个领域属于 tiers 的 hw 组，SNN 论文先落到 B 档
+    requires_any: [x/aihw_t, x/aiacc, x/aiimpl, x/aititle_built, x/aiacc_hw, x/snnhw, x/aisys]   # AI model + engine title + hardware implementation; or a network named in the title + measurements/FPGA; or AI and hardware words in the title, or "AI accelerator/processor" said outright
+    excludes: [x/nndyn]   # "neural networks" in chaos, synchronization and delay stability are dynamical systems, not AI hardware
+    # since 2026-11-27 SNN is no longer excluded: SNN accelerators count in both areas. Tiers are unaffected: this area is in the tiers' hw group, so SNN papers land in B first
 
   - id: x/accel_t
     name: 加速用词(标题)
@@ -223,7 +223,7 @@ tags:
     ci:
       - 'accelerat\w*'
 
-  - id: x/aiacc_v                   # 摘要里"DNN 加速""加速 LLM"这类说法：软件加速也这么说，要有硬件设计证据才算
+  - id: x/aiacc_v                   # "DNN acceleration", "accelerating LLMs" in the abstract: software speedups say this too, so hardware design evidence is required
     name: AI 加速说法(动词)
     ci:
       - '(?:dnn|cnn|neural network|transformer|llm|deep learning|ai|machine learning|inference|gnn|recommendation) accelerat\w*|accelerat\w* (?:for|of) (?:\w+ ){0,2}(?:dnns?|cnns?|neural|transformers?|llms?|deep|ai|machine learning|gnns?|vision models?|language models?)'
@@ -236,37 +236,37 @@ tags:
     name: 加速 + 硬件设计证据(成立)
     requires: [x/accel_hw, x/hwevid]
 
-  - id: x/snnhw                     # SNN/神经形态 + 真实的硬件实现（流片、FPGA、存算、混合信号、光子、实测，或 SNN 加速器架构）
+  - id: x/snnhw                     # SNN/neuromorphic + a real hardware implementation (tape-out, FPGA, compute-in-memory, mixed-signal, photonics, measurements, or an SNN accelerator architecture)
     name: 神经形态硬件
     requires: [area/snn]
     requires_any: [hw/asic, hw/fpga, hw/cim, hw/mixed, hw/photonic, eval/silicon, eval/fpga, hw/snnacc]
 
-  - id: x/sysword                   # 系统工作：调度、编译、映射、设计空间搜索、仿真、负载分析、推理服务
+  - id: x/sysword                   # systems work: scheduling, compilation, mapping, design-space search, simulation, workload analysis, inference serving
     name: 系统工作用词
     ci:
       - 'schedul\w*|compil\w*|code generation|autotun\w*|operator fusion|kernel (?:fusion|optimi[sz]ation|librar\w*)|mapping|mapped (?:onto|to)|design space exploration|\bdse\b|simulators?\b|simulation framework|workload characteri[sz]\w*|characteri[sz]ation|benchmark(?:ing|s)?\b|profil\w*|serving|runtime systems?|parallelism|partition\w*|offload\w*|memory management|resource (?:allocation|management)|load balanc\w*'
       - 'retrospective|performance (?:analysis|characteri[sz]ation|model(?:ing|s)?)|\bkernels\b'
 
-  - id: x/plat                      # AI 硬件平台：加速器、NPU、TPU、GPU、PIM、FPGA、神经形态芯片
+  - id: x/plat                      # AI hardware platforms: accelerators, NPUs, TPUs, GPUs, PIM, FPGAs, neuromorphic chips
     name: AI 硬件平台用词
     ci:
       - 'accelerators?\b|\bnpus?\b|\btpus?\b|\bgpus?\b|processing[- ]in[- ]memory|\bpim\b|\bfpgas?\b|systolic arrays?|dataflow (?:accelerators?|architectures?)|spatial (?:accelerators?|architectures?)|neuromorphic (?:chips?|hardware|processors?)|tensor cores?|edge tpus?|jetson|heterogeneous (?:socs?|platforms?|processors?|hardware|systems?)'
       # the same platform word with the word before it: one mention of the platform is enough (it scores twice)
       - '\b\w+[ -](?:accelerators?|npus?|tpus?|gpus?|pim|fpgas?)\b'
 
-  - id: x/modelside_t               # 标题是模型侧的工作（量化、剪枝、压缩、蒸馏、NAS、训练方法）：仍算 AI 算法
+  - id: x/modelside_t               # the title is model-side work (quantization, pruning, compression, distillation, NAS, training methods): still AI algorithms
     name: 模型侧工作(标题)
     title_only: true
     ci:
       - 'quantiz\w*|prun\w*|compress\w*|distill\w*|neural architecture search|binariz\w*|sparsif\w*|low-rank|\blora\b|fine-tun\w*|training (?:methods?|algorithms?|framework)|early exit\w*|speculative'
 
-  - id: x/ai4eda_t                  # 用 AI 做的 EDA 任务（标题）：这类仍算 AI 算法/应用
+  - id: x/ai4eda_t                  # EDA tasks done with AI (title): these still count as AI algorithms/applications
     name: AI 做 EDA(标题)
     title_only: true
     ci:
       - 'floorplan\w*|placement|routing|routability|sizing|\bsizers?\b|layout|yield|surrogate(?! (?:gradient|function|derivative))|uncertainty quantification|litho\w*|\bopc\b|hotspot|timing (?:prediction|analysis|closure)|ir drop|congestion|netlists?|logic synthesis|verilog|\brtl\b|verification|analog (?:circuits?|ics?|design)\b|circuit (?:design|synthesis|optimi[sz]ation)'
 
-  - id: x/aisys                     # AI 模型 + 系统工作 + AI 硬件平台：研究 AI 硬件平台、自己不做硬件
+  - id: x/aisys                     # AI model + systems work + AI hardware platform: studies AI hardware platforms without designing hardware
     name: AI 硬件平台上的系统工作
     requires: [x/ai, x/sysword, x/plat]
     excludes: [x/ai4eda_t, x/modelside_t]
@@ -277,7 +277,7 @@ tags:
 
   - id: x/hwword2
     name: AI 硬件用词(标题,含"加速")
-    requires_any: [x/hwword, x/accel_t]   # 召回优先：AI 标题里出现"加速"就算（软件加速的论文会同时进 AI 算法，可以重叠）
+    requires_any: [x/hwword, x/accel_t]   # recall first: "accelerat*" in an AI title is enough (software speedup papers also land in AI algorithms; overlap is fine)
 
   - id: x/aihw_t
     name: 标题里同时有 AI 词和硬件词（用 AI 做设计、布局的除外）
@@ -286,10 +286,10 @@ tags:
 
   - id: area/aisw
     dim: area
-    name: AI 算法/应用(无硬件设计)
+    name: AI 算法/应用
     desc: 'AI 模型本身的工作：新模型、训练、压缩/量化/剪枝算法、神经架构搜索，以及 AI 在其他领域的应用（含用 AI 做 EDA、安全）。论文本身没有设计硬件；只在现成的 GPU、MCU 上部署演示的也算这一类。研究 AI 硬件平台的系统工作（调度、编译、负载分析等）算 AI 加速器；电路论文里只把 AI 当工具用的不算'
     requires: [x/ai]
-    excludes: [x/hwimpl_ne, x/hwarea, x/nndyn]   # 和 AI 加速器、SNN、存算可以重叠（2026-11-27）
+    excludes: [x/hwimpl_ne, x/hwarea, x/nndyn]   # may overlap with AI accelerators, SNN and compute-in-memory (2026-11-27)
 
   - id: area/biomed
     dim: area
@@ -343,7 +343,7 @@ tags:
     desc: 'ADC、DAC、TDC 等数据转换器'
     ci:
       - '\badcs?\b|analog-to-digital|digital-to-analog|\btdcs?\b|time-to-digital|delta-sigma|sigma-delta|successive[- ]approximation|\bsar\b|noise[- ]shaping|\bsndr\b|\benob\b|quantizers?\b|sampling rate'
-      - {re: '\bdsms?\b', unless: 'shared memory|memory|\bcxl\b|coheren\w*|distributed|dynamic spectrum'}   # DSM 也是 distributed shared memory
+      - {re: '\bdsms?\b', unless: 'shared memory|memory|\bcxl\b|coheren\w*|distributed|dynamic spectrum'}   # DSM is also distributed shared memory
       - {re: '\badcs?\b|analog-to-digital|digital-to-analog|\btdcs?\b|time-to-digital', title_only: true}
       - {re: 'successive[- ]approximation|delta-sigma|sigma-delta|noise[- ]shaping|pipelined[- ](?:adc|sar)|flash adc|time-interleaved|incremental (?:adc|converter)', title_only: true}
       - {re: 'quantizers?\b|\benob\b|\bsndr\b', title_only: true}
@@ -353,7 +353,7 @@ tags:
   - id: area/analog
     dim: area
     name: 模拟电路
-    any_of_tags: [area/dataconv]       # 数据转换器也算模拟电路这一大类
+    any_of_tags: [area/dataconv]       # data converters belong to the analog circuits family too
     desc: '放大器、基准源、比较器、模拟滤波器'
     ci:
       - 'operational (?:trans)?conductance amplifiers?|\bop-?amps?\b|bandgap|voltage references?|current references?|comparators?\b|transimpedance|instrumentation amplifiers?|chopp(?:er|ing)'
@@ -373,7 +373,7 @@ tags:
       - 'low-noise amplifiers?|power amplifiers?|\blnas?\b|mixers?\b|mm-?wave|millimeter[- ]wave|\bthz\b|terahertz|phased[- ]arrays?|beamform\w*|radar|\b5g\b|\b6g\b|wi-?fi|bluetooth|\bble\b|ultra-wideband|\buwb\b'
       - 'antennas?\b|rf front-?ends?|wireless (?:transceivers?|receivers?|transmitters?|links?|communication)|\bdbm\b|noise figure|\beirp\b|backscatter|baluns?\b|n-path|duplexers?|diplexers?|bandpass filters?|\bsp\d+t\b|\bspdt\b|rf switch\w*'
       - {re: 'radio|low-noise amplifiers?|\blnas?\b|power amplifiers?|mixers?\b|doherty|balun|n-path', title_only: true}
-      - {re: 'load-modulated|balanced amplifiers?|\blmbas?\b|back-?off efficiency|\d+(?:\.\d+)?[- ]?ghz (?:[\w-]+ ){0,5}amplifiers?', title_only: true}   # 写了 GHz 的放大器、PA 用语
+      - {re: 'load-modulated|balanced amplifiers?|\blmbas?\b|back-?off efficiency|\d+(?:\.\d+)?[- ]?ghz (?:[\w-]+ ){0,5}amplifiers?', title_only: true}   # amplifiers with a GHz figure, PA wording
       - {re: 'transceivers?|receivers?\b|transmitters?\b', unless: 'gb/s|serdes|wireline|optical|\bpam-?\d|\bnrz\b|ethernet|die-to-die', title_only: true}
       - {re: 'mm-?wave|millimeter[- ]wave|\bthz\b|terahertz|phased[- ]array|beamform\w*|antennas?\b|steerable arrays?|\beirp\b|phase shifters?|switch matrix|single-sideband|time-modulat\w*', title_only: true}
       - {re: '\b[a-z]{1,2}-band\b|frequency (?:doubler|tripler|quadrupler|octupler)s?|(?:doubler|tripler|octupler)s?\b|gilbert[- ]cell', title_only: true}
@@ -449,7 +449,7 @@ tags:
   - id: area/arch
     dim: area
     name: 体系结构/系统
-    any_of_tags: [venue/arch]          # 体系结构刊会（ISCA、MICRO、HPCA、ASPLOS、TC、TACO、CAL、IEEE Micro、TECS）的论文默认算
+    any_of_tags: [venue/arch]          # papers in architecture venues (ISCA, MICRO, HPCA, ASPLOS, TC, TACO, CAL, IEEE Micro, TECS) count by default
     desc: '缓存与存储系统、GPU、片上网络、调度、云与分布式系统'
     ci:
       - 'caches?\b|memory hierarch\w*|memory (?:systems?|bandwidth|access\w*|controllers?|wall|disaggregat\w*|tiering)|prefetch\w*|\bgpus?\b|network-on-chip|\bnocs?\b|interconnection networks?|datacenters?|data centers?|\bcloud\b|serverless'
@@ -469,7 +469,7 @@ tags:
   - id: area/eda
     dim: area
     name: EDA/设计自动化
-    any_of_tags: [venue/eda]           # TCAD、ICCAD 的论文默认算 EDA
+    any_of_tags: [venue/eda]           # TCAD and ICCAD papers count as EDA by default
     desc: '布局布线、逻辑综合、时序分析、验证、电路尺寸优化'
     ci:
       - 'placement|routing|routability|logic synthesis|high-level synthesis|technology mapping|physical design|timing (?:analysis|closure|optimi[sz]ation|prediction)|static timing|design automation|\beda\b|netlists?'
@@ -583,7 +583,7 @@ tags:
     dim: area
     name: FPGA/可重构计算
     desc: 'FPGA 架构与 CAD、FPGA 上的加速器与系统、HLS、CGRA 等可重构计算'
-    any_of_tags: [venue/fpga]          # FPL、FCCM、FPGA、TRETS 的论文默认算
+    any_of_tags: [venue/fpga]          # FPL, FCCM, FPGA and TRETS papers count by default
     ci:
       - {re: 'fpgas?\b|field-programmable|reconfigurable|\bcgras?\b|coarse-grained reconfigurable|high-level synthesis|overlays?\b|partial reconfiguration|\bluts?\b|lookup tables?', title_only: true}
       - 'fpgas?\b|field-programmable gate arrays?|reconfigurable (?:computing|architectures?|fabrics?|hardware|logic)|\bcgras?\b|partial reconfiguration|\bluts?\b|soft (?:processors?|cores?)|xilinx|altera|vivado|vitis|\bhls\b|high-level synthesis|bitstreams?'
@@ -604,7 +604,7 @@ tags:
       - {re: 'displays?\b|amoled|\boled|micro-?leds?|pixel circuits?|source drivers?|gate drivers? (?:on array|in panel)|\bgoa\b|\bltps\b|tft-lcd|backplanes?', title_only: true}
       - 'amoled|\boled|micro-?leds?|pixel circuits?|display (?:drivers?|panels?|driving)|source drivers?|gate driver on array|\bgoa\b|\bltps\b|tft-lcd|luminance|threshold voltage compensation|mura'
 
-# ───────────────────────────── 信号 signal ─────────────────────────────
+# ───────────────────────────── signal ─────────────────────────────
   - id: signal/ecg
     dim: signal
     name: ECG
@@ -690,7 +690,7 @@ tags:
     cs:
       - '\bIMUs?\b|\bHAR\b'
 
-# ───────────────────────────── 任务 task ─────────────────────────────
+# ───────────────────────────── task ─────────────────────────────
   - id: task/arrhythmia
     dim: task
     name: 心律失常/心拍分类
@@ -812,14 +812,14 @@ tags:
     ci:
       - 'large language|language models?|\bllms?\b|text generation|speculative decoding|kv[- ]cache|chatbot|natural language'
 
-# ───────────────────────────── 硬件 hw ─────────────────────────────
+# ───────────────────────────── hardware hw ─────────────────────────────
   - id: x/plenary
     name: ISSCC 大会报告(标题以 1.x 开头)
     title_only: true
     ci:
       - '^1\.\d+ '
 
-  - id: x/silicon_venue             # 只收有流片实测论文的刊会（venues.yaml 里 flags 带 silicon：JSSC、ISSCC），综述和大会报告除外
+  - id: x/silicon_venue             # venues that only take papers with measured silicon (flags: silicon in venues.yaml: JSSC, ISSCC), except reviews and plenary talks
     name: 流片刊会
     any_of_tags: [venue/silicon]
     excludes: [kind/review, x/plenary]
@@ -928,7 +928,7 @@ tags:
     ci:
       - 'photonic\w*|optoelectronic|optical (?:neural|comput\w*|accelerat\w*|interconnects?|matrix)|silicon photonics'
 
-# ───────────────────────────── 方法 method ─────────────────────────────
+# ───────────────────────────── method ─────────────────────────────
   - id: method/encoding
     dim: method
     name: 脉冲编码(delta/rate/时序/LC等)
@@ -1089,9 +1089,9 @@ tags:
     dim: method
     name: AI辅助设计(AI for EDA)
     requires: [x/ai, area/eda]
-    excludes: [area/aihw]   # TCAD、ICCAD 里的 AI 硬件论文也在 EDA 领域（刊会先验），它们不是用 AI 做设计
+    excludes: [area/aihw]   # AI hardware papers in TCAD and ICCAD are also in the EDA area (venue prior); they do not use AI for design
 
-# ───────────────────────────── 学习方式 learn ─────────────────────────────
+# ───────────────────────────── learning learn ─────────────────────────────
   - id: learn/onchip
     dim: learn
     name: on-chip learning
@@ -1129,7 +1129,7 @@ tags:
     ci:
       - 'patient-specific|personali[sz]\w*|subject-specific|user-specific|intra-patient'
 
-# ───────────────────────────── 类型 kind / 验证 eval ─────────────────────────────
+# ───────────────────────────── type kind / evaluation eval ─────────────────────────────
   - id: kind/review
     dim: kind
     name: 综述/观点
@@ -1161,9 +1161,9 @@ tags:
     ci:
       - 'in[- ]vivo|clinical (?:trials?|validation|study|studies|evaluation)|animal (?:models?|experiments?|studies?)|\brats?\b|non-human primates?|monkeys?|human subjects?|patients? (?:study|recruited|trial)'
 
-# ───────────────────────────── 方向档（规则自动判定）─────────────────────────────
-# 只在网站上用来排序和筛选；导出 RIS 时不写成 Zotero 的 tier: 标签，免得和人工判定的档混在一起。
-# 自上而下，命中第一条为止。venue/hw、venue/biomed 来自 venues.yaml 里期刊的 flags。
+# ───────────────────────────── tiers (decided by rules) ─────────────────────────────
+# Used only for sorting and filtering on the site; RIS exports do not write them as Zotero tier: tags, so they never mix with tiers set by hand.
+# Top to bottom, the first match wins. venue/hw and venue/biomed come from the venue flags in venues.yaml.
 tiers:
   sets:
     snn:  [area/snn]

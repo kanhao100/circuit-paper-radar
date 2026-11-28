@@ -1,16 +1,16 @@
-# RSS 订阅。生成网站时（python -m radar.run build，每周自动运行）写到 site/feeds/，每次覆盖，不进仓库。
-# 每个订阅出中文和英文两个文件：feeds/<slug>.xml 和 feeds/<slug>.en.xml。
+# RSS feeds. Written to site/feeds/ by the site build (python -m radar.run build, run weekly), overwritten each time, not committed.
+# Each feed has a Chinese and an English file: feeds/<slug>.xml and feeds/<slug>.en.xml.
 
-site_url: https://kanhao100.github.io/circuit-paper-radar/   # 网站公开地址，订阅里的链接都以它开头
-window_days: 28          # 订阅文件里保留最近 4 周进入订阅的条目（同一个文件每周覆盖，不会越积越多）
-max_age_days: 60         # 只收上线不超过 60 天的论文：回填进来的旧论文不算"新论文"
-grace_days: 14           # 没有摘要的论文先不推，等补到摘要；14 天还没补到就带着"摘要待补"推出去
-max_items: 500           # 每个订阅最多 500 条
-conference_years_back: 1 # 会议不逐篇推送，每届一条"已收录 N 篇"；只给今年和去年的届次发
-ttl_minutes: 1440        # 建议阅读器每天查一次
+site_url: https://kanhao100.github.io/circuit-paper-radar/   # public site address; every link in the feeds starts with it
+window_days: 28          # keep entries that entered the feed in the last 4 weeks (the same file is overwritten weekly, so it does not grow)
+max_age_days: 60         # only papers online for at most 60 days: backfilled old papers are not "new"
+grace_days: 14           # hold papers without an abstract until one arrives; after 14 days publish them marked as awaiting an abstract
+max_items: 500           # at most 500 entries per feed
+conference_years_back: 1 # conferences get one entry per edition ("N papers added"), only for this year's and last year's editions
+ttl_minutes: 1440        # readers are asked to check once a day
 
-# 订阅列表。group：按方向组（venues.yaml 的 group）；areas：按本站领域，跨所有期刊会议；venues：只收这几本期刊、会议（简称）。
-# 不写条件的就是全部。name 是中文名；英文名取 config/en.yaml，那里没有的写 name_en。
+# Feeds. group: by venue group (group in venues.yaml); areas: by site area, across all venues; venues: only these venues (short names).
+# No condition means everything. name is the Chinese name; the English one comes from config/en.yaml, or name_en when it is not there.
 feeds:
   - {slug: all,      name: 全部新论文, name_en: All new papers}
   - {slug: watch,    name: 重点关注（JSSC、ISSCC）, name_en: Watch list (JSSC and ISSCC), venues: [JSSC, ISSCC]}
@@ -21,7 +21,7 @@ feeds:
   - {slug: fpga,     name: FPGA 与可重构, group: FPGA 与可重构}
   - {slug: emerging, name: 新兴计算与神经形态, group: 新兴计算与神经形态}
   - {slug: general,  name: 综合期刊（关键词筛入）, group: 综合期刊（关键词筛入）}
-  # 按领域订阅（跨所有期刊会议），领域名见 config/rules.yaml 或概览页
+  # by area (across all venues); area names are in config/rules.yaml or on the overview page
   - {slug: snn,      name: SNN/神经形态, areas: [SNN/神经形态]}
   - {slug: cim,      name: 存算一体/近存计算, areas: [存算一体/近存计算]}
   - {slug: ai-hw,    name: AI 加速器, areas: [AI 加速器]}

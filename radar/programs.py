@@ -242,7 +242,32 @@ def iccad_pdf(ed, log):
     log(f"{len(rows)} papers")
     return rows
 
-PARSERS = {"epapers": epapers, "isscc_pdf": isscc_pdf, "micro_html": micro_html, "easychair": easychair, "iccad_pdf": iccad_pdf}
+# ---------- WordPress "list of accepted papers": <h2> per track, <li>"#ID, Long Paper, Title (Authors: A, B)" ----------
+def wp_list(ed, log):
+    """ed["tracks"]: the <h2> track headings to keep (others, e.g. a journal track, are skipped)."""
+    page = get(ed["url"])
+    keep = [k.lower() for k in ed.get("tracks") or []]
+    rows, n = [], 0
+    for blk in re.split(r"<h2[^>]*>", page)[1:]:
+        head = text(blk.split("</h2>", 1)[0])
+        if keep and not any(k in head.lower() for k in keep):
+            continue
+        for li in re.findall(r"<li[^>]*>(.*?)</li>", blk, re.S):
+            s = text(li)
+            m = re.match(r"(?:#(\d+),\s*)?(?:(?:Long|Short) Paper,\s*)?(.*?)\s*\(Authors?:\s*(.*)\)\s*$", s)
+            if not m:
+                continue
+            n += 1
+            au = [x.strip() for x in re.split(r",\s*|\s+and\s+", m.group(3)) if x.strip()]
+            rows.append({"id": m.group(1) or f"{head.split()[0].lower()}{n}", "title": m.group(2), "authors": au,
+                         "affiliations": [], "session": head, "session_code": head.split()[0],
+                         "abstract": None, "keywords": [], "url": ed["url"]})
+    log(f"{len(rows)} papers")
+    return rows
+
+
+PARSERS = {"epapers": epapers, "isscc_pdf": isscc_pdf, "micro_html": micro_html, "easychair": easychair, "iccad_pdf": iccad_pdf,
+           "wp_list": wp_list}
 
 
 
