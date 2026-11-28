@@ -415,7 +415,7 @@ function setLang(to) {
   LANG = to;
   try { sessionStorage.setItem("cpr.lang", to); } catch (e) { /* private mode */ }   // this visit only; a new visit follows the browser
   const u = new URL(location.href);
-  if (u.searchParams.has("lang")) { u.searchParams.set("lang", to); history.replaceState(null, "", u); }
+  if (u.searchParams.has("lang")) { u.searchParams.set("lang", to); history.replaceState(history.state, "", u); }
   applyStatic();
   LANG_LISTENERS.forEach(f => f());
 }
@@ -537,10 +537,12 @@ const gradeCls = g => "g-" + String(g).replace("+", "p");
 (() => {
   const nav = document.querySelector(".nav"), canon = document.querySelector('link[rel="canonical"]');
   if (!nav || !canon) return;
+  // the list shares its filters (the address); the overview and the help share just themselves
   const shareUrl = () => {
     const u = new URL(canon.href), here = new URLSearchParams(location.search);
+    const view = document.documentElement.dataset.view || "list";
     ["lang", "tiers"].forEach(k => here.delete(k));
-    u.search = here.toString();
+    if (view === "list") u.search = here.toString(); else u.hash = view;
     return u.toString();
   };
   const text = () => t("电路论文雷达：每周更新的集成电路、体系结构、EDA、FPGA 论文目录，可检索、可导出到 Zotero");

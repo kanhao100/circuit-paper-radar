@@ -1,10 +1,9 @@
-/* Passive speed log: the list page notes how long loading and updating took, the overview how long it took to
-   open; the help page shows both.
+/* Passive speed log: the paper list notes how long loading and updating took, the overview how long its first
+   opening took; the help shows both.
    Kept in this browser only (localStorage); nothing is sent anywhere. */
 "use strict";
 const Perf = (() => {
   const KEY = "cpr.perf", KEEP = 10;   // per group, so typing in the search box cannot push the load records out
-  const TAP = "cpr.tap";               // sessionStorage: when the link to the overview was tapped
   const read = () => {
     let d = null;
     try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) { /* unreadable: start over */ }
@@ -17,43 +16,28 @@ const Perf = (() => {
     const bytes = es.reduce((s, e) => s + (e.transferSize || 0), 0), full = es.reduce((s, e) => s + (e.encodedBodySize || 0), 0);
     return { files: es.length, bytes, cache: !es.length ? "none" : !full ? "unknown" : bytes < full * 0.1 ? "yes" : bytes < full * 0.9 ? "part" : "no" };
   };
-  // a page opened in the background is drawn only when looked at: its times would say nothing
-  let hiddenAt = document.visibilityState === "hidden" ? 0 : null;   // when it first went to the background
-  document.addEventListener("visibilitychange", () => { if (hiddenAt === null && document.visibilityState === "hidden") hiddenAt = performance.now(); });
-  // The tap is noted on the page being left: if that page is busy, the overview only starts later, and its own
-  // clock cannot see that wait.
-  const onOverview = /overview\.html$/.test(location.pathname);
-  if (!onOverview) document.addEventListener("click", e => {
-    const a = e.target.closest && e.target.closest("a[href]");
-    if (!a || e.button || e.metaKey || e.ctrlKey || e.shiftKey || a.target === "_blank" || !/overview\.html$/.test(a.pathname)) return;
-    try { sessionStorage.setItem(TAP, String(performance.timeOrigin + e.timeStamp)); } catch (err) { /* private mode */ }
-  }, true);
-  // ms between that tap and the start of this page; null when it was not opened by one (address bar, reload, back)
-  let tapWait = null;
-  if (onOverview) try {
-    const at = +sessionStorage.getItem(TAP), nav = performance.getEntriesByType("navigation")[0];
-    sessionStorage.removeItem(TAP);
-    const d = performance.timeOrigin - at;
-    if (at && nav && nav.type === "navigate" && d > -100 && d < 60000) tapWait = Math.max(0, d);
-  } catch (e) { /* private mode */ }
-  // The overview may also never finish: one request that does not arrive keeps the loading text on screen, and that
-  // is the slowest case of all. So a record is also written after 10 s, and when the reader gives up and leaves,
-  // naming the files still missing. One record per page load: a later one replaces the earlier.
-  const NEEDED = ["style.css", "i18n.js", "overview.js", "data/meta.json", "data/stats.json"];
-  let opened = false;
+  let hiddenAt = null;                 // when the page last went to the background
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") hiddenAt = performance.now(); });
+  // The first opening of the overview, from the click on. It may also never finish: one request that does not arrive
+  // keeps the loading text on screen, and that is the slowest case of all. So a record is also written after 10 s,
+  // and when the reader leaves the page, naming the files still missing. A later record replaces the earlier.
+  const NEEDED = ["data/meta.json", "data/stats.json"];
+  let opening = null;                  // { start, done }
+  const wentAway = () => document.visibilityState === "hidden" || (hiddenAt !== null && hiddenAt >= opening.start);
   const saveOpening = rec => {
-    const d = read(), id = performance.timeOrigin;
+    const d = read(), id = performance.timeOrigin + opening.start;
     d.overview = [Object.assign({ at: new Date().toISOString(), id }, rec), ...d.overview.filter(r => r.id !== id)].slice(0, KEEP);
     try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) { /* private mode or full: no log */ }
   };
-  const unfinished = () => {
-    if (opened || performance.now() < 2000) return;       // gone within 2 s: the reader was just passing through
+  const unfinished = leaving => {
+    if (!opening || opening.done || performance.now() - opening.start < 2000) return;   // under 2 s: just passing
     const got = performance.getEntriesByType("resource").map(e => e.name.split("?")[0]);
-    saveOpening({ tap: tapWait, total: (tapWait || 0) + performance.now(), unfinished: true,
-      hidden: hiddenAt !== null && performance.now() - hiddenAt > 500,   // leaving the page hides it too: that does not count
+    saveOpening({ total: performance.now() - opening.start, unfinished: true,
+      // leaving the page hides it too: that does not count as having been in the background
+      hidden: !!(hiddenAt !== null && hiddenAt >= opening.start && !(leaving && performance.now() - hiddenAt < 500)),
       waiting: NEEDED.filter(f => !got.some(n => n.endsWith("/" + f))) });
   };
-  if (onOverview) { setTimeout(unfinished, 10000); addEventListener("pagehide", unfinished); }
+  addEventListener("pagehide", () => unfinished(true));
   let cpu = 0;                         // ms spent turning downloaded text into rows, since the page opened
   if (window.performance && performance.setResourceTimingBufferSize) performance.setResourceTimingBufferSize(2000);
   return {
@@ -62,19 +46,25 @@ const Perf = (() => {
     cpu: () => cpu,
     // data files requested since t0: bytes that went over the network, and whether the browser cache answered
     net: t0 => traffic(performance.getEntriesByType("resource").filter(e => e.startTime >= t0 && /\/data\//.test(e.name))),
-    // the overview calls this once it is built. asked: when its script asked for the data; arrived: when it was there.
-    // The times run from the start of this page: the HTML, then scripts and style, the data, drawing.
-    overviewOpened(asked, arrived) {
+    // the overview calls these when it starts to fetch its data (its first opening), and once it has built itself
+    overviewStart() {
+      const mine = opening = { start: performance.now(), done: false };
+      setTimeout(() => { if (opening === mine) unfinished(false); }, 10000);
+    },
+    overviewFailed(message) {
+      if (!opening || opening.done) return;
+      saveOpening({ total: performance.now() - opening.start, failed: String(message || "") });
+      opening.done = true;
+    },
+    overviewDone(arrived) {
       this.painted(() => {
-        const done = performance.now(), nav = performance.getEntriesByType("navigation")[0];
-        if (!nav) return;
-        opened = true;
-        const wasHidden = hiddenAt !== null;
-        const net = traffic([nav, ...performance.getEntriesByType("resource")].filter(e => e.name.startsWith(location.origin + "/")));
+        if (!opening || opening.done) return;
+        const done = performance.now(), away = wentAway();
+        const net = traffic(performance.getEntriesByType("resource").filter(e => e.startTime >= opening.start && /\/data\//.test(e.name)));
         // a page that went to the background is drawn only when looked at again: the drawing time is left out then
-        saveOpening({ tap: tapWait, page: nav.responseEnd, scripts: Math.max(0, asked - nav.responseEnd), data: arrived - asked,
-          show: wasHidden ? null : done - arrived, total: (tapWait || 0) + (wasHidden ? arrived : done), hidden: wasHidden,
-          bytes: net.bytes, cache: net.cache });
+        saveOpening({ data: arrived - opening.start, show: away ? null : done - arrived,
+          total: (away ? arrived : done) - opening.start, hidden: away, bytes: net.bytes, cache: net.cache });
+        opening.done = true;
       });
     },
     // runs f once the screen has been redrawn, so the time includes showing the list; not at all in a hidden tab
@@ -89,7 +79,7 @@ const Perf = (() => {
   };
 })();
 
-// ---- help page ----
+// ---- the table in the help ----
 (() => {
   const box = document.getElementById("perfBox");
   if (!box) return;
@@ -100,14 +90,14 @@ const Perf = (() => {
   const pick = (m, k) => (m[k] ? L(m[k][0], m[k][1]) : k || "-");
   const sec = ms => (ms === undefined || ms === null ? "-" : (ms / 1000).toFixed(2) + " s");
   const when = iso => new Date(iso).toLocaleString(L("zh-CN", "en-GB"), { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" });
-  const note = r => [!r.unfinished ? "" : r.waiting && r.waiting.length ? L("没载完，还缺 ", "Not finished, missing ") + r.waiting.join(", ") : L("没载完（文件都到了）", "Not finished (all files had arrived)"),
+  const note = r => [r.failed !== undefined ? L("载入失败：", "Failed: ") + r.failed : "", !r.unfinished ? "" : r.waiting && r.waiting.length ? L("没载完，还缺 ", "Not finished, missing ") + r.waiting.join(", ") : L("没载完（文件都到了）", "Not finished (all files had arrived)"),
     r.hidden ? L("中途切到过后台", "Went to the background meanwhile") : ""].filter(Boolean).join(L("；", "; "));
   const tables = () => {
     const d = Perf.read();
     return [
-      { title: L("打开概览页", "Opening the overview"), rows: d.overview,
-        head: [L("时间", "Time"), L("点击到跳转", "Tap to navigation"), L("等页面返回", "Waiting for the page"), L("载入脚本样式", "Scripts and style"), L("下载数据", "Data"), L("画出页面", "Drawing"), L("合计", "Total"), L("传输", "Transferred"), L("用了缓存", "From cache"), L("说明", "Note")],
-        row: r => [when(r.at), sec(r.tap), sec(r.page), sec(r.scripts), sec(r.data), sec(r.show), sec(r.total), r.bytes === undefined ? "-" : (r.bytes / 1e6).toFixed(2) + " MB", pick(CACHE, r.cache), note(r)] },
+      { title: L("第一次打开概览", "First opening of the overview"), rows: d.overview,
+        head: [L("时间", "Time"), L("下载数据", "Data"), L("画出页面", "Drawing"), L("合计", "Total"), L("传输", "Transferred"), L("用了缓存", "From cache"), L("说明", "Note")],
+        row: r => [when(r.at), sec(r.data), sec(r.show), sec(r.total), r.bytes === undefined ? "-" : (r.bytes / 1e6).toFixed(2) + " MB", pick(CACHE, r.cache), note(r)] },
       { title: L("载入论文列表", "Loading the paper list"), rows: d.loads,
         head: [L("时间", "Time"), L("操作", "What"), L("范围", "Years"), L("论文数", "Papers"), L("下载等待", "Download"), L("处理数据", "Processing"), L("显示", "Display"), L("传输", "Transferred"), L("用了缓存", "From cache")],
         row: r => [when(r.at), pick(WHAT, r.what), r.years === "recent" ? L("最近 12 个月", "last 12 months") : r.years === "col" ? L("收藏夹", "favorites") : r.years, r.n,
@@ -143,7 +133,11 @@ const Perf = (() => {
     });
     const dev = el("p", L("复制时会带上：", "The copy also includes: ") + device(), box); dev.className = "hint";
   }
-  render();
-  if (typeof onLang === "function") onLang(render);
+  // help.js calls this each time the help is shown: by then the language code (i18n.js) is there
+  let followsLanguage = false;
+  Perf.showTable = () => {
+    if (!followsLanguage && typeof onLang === "function") { onLang(render); followsLanguage = true; }
+    render();
+  };
   window.addEventListener("storage", e => { if (e.key === "cpr.perf") render(); });
 })();

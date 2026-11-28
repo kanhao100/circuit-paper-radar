@@ -28,6 +28,8 @@ body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--fo
 .wrap { max-width: 1040px; margin: 0 auto; padding-block: 14px 48px;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
   display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }   /* a wide child cannot widen the whole page */
+.view { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }   /* list, overview, help (views.js) */
+.view[hidden] { display: none; }
 .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 8px 20px; }
 h1 { font-size: 1.55rem; font-weight: 600; margin: 0; letter-spacing: -0.01em; }
 h2 { font-size: 1.05rem; font-weight: 600; margin: 0; }

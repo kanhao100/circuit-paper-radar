@@ -1,5 +1,17 @@
-/* Overview page: monthly stacked chart, journal table, area cards, tier explanations. */
+/* The overview (one of the three views of index.html): monthly stacked chart, journal table, area cards, tier
+   explanations. Everything is wrapped so its short names stay apart from the list's (app.js). */
 "use strict";
+(() => {
+// A browser can still hold the page from before it had views (cached for ten minutes, longer in a restored tab) and
+// run this newer script with it. That page lacks views.js and would stay on the loading text: load it again, once,
+// to get the page that matches.
+if (typeof Views === "undefined") {
+  let tried = true;       // without storage there is no telling whether this was tried: do not risk a reload loop
+  try { tried = !!sessionStorage.getItem("cpr.reload"); sessionStorage.setItem("cpr.reload", "1"); } catch (e) { /* private mode */ }
+  if (!tried) location.reload();
+  else document.getElementById("sub").textContent = "页面有新版本，请刷新页面。 A new version of this page is out: please reload.";
+  return;
+}
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const SERIES = ["--s1", "--s2", "--s3", "--s4", "--s5", "--s6"];
@@ -104,7 +116,7 @@ function setGroup(tr, open) {
 }
 function syncFoldAll() {
   const all = [...document.querySelectorAll("#venueRows tr.grp")];
-  $("venueAll").textContent = all.length && all.every(r => r.getAttribute("aria-expanded") === "true") ? t("全部收起") : t("全部展开");
+  $("ovVenueAll").textContent = all.length && all.every(r => r.getAttribute("aria-expanded") === "true") ? t("全部收起") : t("全部展开");
 }
 $("venueRows").addEventListener("click", e => {
   const tr = e.target.closest("tr.grp");
@@ -119,7 +131,7 @@ $("venueRows").addEventListener("keydown", e => {
   setGroup(tr, tr.getAttribute("aria-expanded") !== "true");
   syncFoldAll();
 });
-$("venueAll").addEventListener("click", () => {
+$("ovVenueAll").addEventListener("click", () => {
   const all = [...document.querySelectorAll("#venueRows tr.grp")];
   const open = !all.every(r => r.getAttribute("aria-expanded") === "true");
   all.forEach(r => setGroup(r, open));
@@ -169,9 +181,10 @@ function moveGrade(short, grade) {
   saveMyGrades();
   RATE.picked = null;
   renderRatings();
+  dispatchEvent(new Event("cpr:grades"));
 }
 $("gradeEdit").addEventListener("click", () => { RATE.edit = !RATE.edit; RATE.picked = null; renderRatings(); });
-$("gradeReset").addEventListener("click", () => { MY_GRADES = {}; saveMyGrades(); RATE.picked = null; renderRatings(); });
+$("gradeReset").addEventListener("click", () => { MY_GRADES = {}; saveMyGrades(); RATE.picked = null; renderRatings(); dispatchEvent(new Event("cpr:grades")); });
 $("ratingRows").addEventListener("dragstart", e => {
   const p = e.target.closest(".rpill");
   if (!p) return;
@@ -212,7 +225,7 @@ function setArea(card, open) {
 }
 function syncAreaAll() {
   const all = [...document.querySelectorAll("#areaCards .card")];
-  $("areaAll").textContent = all.length && all.every(c => openAreas.has(c.dataset.name)) ? t("全部收起") : t("全部展开");
+  $("ovAreaAll").textContent = all.length && all.every(c => openAreas.has(c.dataset.name)) ? t("全部收起") : t("全部展开");
 }
 const areaToggle = e => {
   const h = e.target.closest("h3.fold");
@@ -224,7 +237,7 @@ const areaToggle = e => {
 };
 $("areaCards").addEventListener("click", areaToggle);
 $("areaCards").addEventListener("keydown", areaToggle);
-$("areaAll").addEventListener("click", () => {
+$("ovAreaAll").addEventListener("click", () => {
   const all = [...document.querySelectorAll("#areaCards .card")];
   const open = !all.every(c => openAreas.has(c.dataset.name));
   all.forEach(c => setArea(c, open));
@@ -289,7 +302,7 @@ function render(meta, stats) {
   const ok = Object.values(stats.venue_totals).reduce((s, v) => s + v.ok, 0);
   const months = stats.months;
   const nj = meta.venues.filter(v => v.kind !== "conference").length, nc = meta.venues.length - nj;
-  $("sub").textContent = t("{nj} 本期刊", { nj }) + (nc ? t("、{nc} 个会议", { nc }) : "")
+  $("ovSub").textContent = t("{nj} 本期刊", { nj }) + (nc ? t("、{nc} 个会议", { nc }) : "")
     + t(" · {n} 篇论文 · {p}% 有摘要 · {a} 到 {b} · 数据更新于 {g}", { n: total, p: Math.round(ok / Math.max(total, 1) * 100), a: months[0], b: months[months.length - 1], g: meta.generated });
 
   const groups = stats.groups;
@@ -413,20 +426,27 @@ function renderConfs(meta, stats) {
     + "</tbody>";
 }
 
-// the speed log (perf.js) times the opening; a browser still holding an older overview.html does not load it
-const timed = typeof Perf !== "undefined";
-const askedAt = timed ? Perf.now() : 0;
-Promise.all([fetch("data/meta.json", {cache: "no-cache"}).then(r => r.json()), fetch("data/stats.json", {cache: "no-cache"}).then(r => r.json())])
-  .then(([m, s]) => {
-    const arrivedAt = timed ? Perf.now() : 0;
-    $("monthView").addEventListener("change", () => draw());
-    $("grain").addEventListener("change", () => draw());
-    render(m, s);
-    if (timed) Perf.overviewOpened(askedAt, arrivedAt);
-    onLang(() => render(m, s));
-  })
-  .catch(e => { $("sub").textContent = t("数据没有载入（{e}）。", { e: e.message }); });
-// the log loads on its own; an old build without it simply hides the section
-fetch("data/changelog.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : Promise.reject())
-  .then(log => { renderLog(log); onLang(() => renderLog(log)); })
-  .catch(() => { $("log").hidden = true; });
+// the data is fetched when the overview is first shown
+function load() {
+  const timed = typeof Perf !== "undefined";
+  if (timed) Perf.overviewStart();
+  // meta.json was already asked for by every view (i18n.js); only if that failed is it asked for again
+  const meta = SITE_META.catch(() => fetchRows("data/meta.json"));
+  Promise.all([meta, fetchRows("data/stats.json")])
+    .then(([m, s]) => {
+      const arrivedAt = timed ? Perf.now() : 0;
+      $("monthView").addEventListener("change", () => draw());
+      $("grain").addEventListener("change", () => draw());
+      render(m, s);
+      Views.drawn("overview");
+      if (timed) Perf.overviewDone(arrivedAt);
+      onLang(() => render(m, s));
+      // the log loads on its own; an old build without it simply hides the section
+      fetch("data/changelog.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : Promise.reject())
+        .then(log => { renderLog(log); Views.drawn("overview"); onLang(() => renderLog(log)); })
+        .catch(() => { $("log").hidden = true; });
+    })
+    .catch(e => { $("ovSub").textContent = t("数据没有载入（{e}）。", { e: e.message }); if (timed) Perf.overviewFailed(e.message); Views.again("overview", load); });
+}
+Views.whenFirstShown("overview", load);
+})();

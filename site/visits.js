@@ -18,20 +18,20 @@
       .catch(() => { /* blocked or offline: the page works the same */ });
   }
 
-  // one page view: the path and the page the reader came from, both without query strings
-  const view = () => {
-    const f = { p: location.pathname };
-    const from = bare(document.referrer);
+  // The three views of the page count as the pages they used to be, each the first time it is opened: the path, and
+  // for the first one the page the reader came from, both without query strings.
+  const folder = location.pathname.replace(/[^/]*$/, "");
+  const seen = new Set();
+  const count = () => {
+    const view = document.documentElement.dataset.view || "list";
+    if (document.visibilityState !== "visible" || seen.has(view)) return;
+    const f = { p: view === "list" ? location.pathname : folder + view + ".html" };
+    const from = seen.size ? "" : bare(document.referrer);
     if (from) f.r = from;
+    seen.add(view);
     send(f);
   };
-  if (document.visibilityState === "visible") view();
-  else {
-    const later = () => {
-      if (document.visibilityState !== "visible") return;
-      document.removeEventListener("visibilitychange", later);
-      view();
-    };
-    document.addEventListener("visibilitychange", later);
-  }
+  count();
+  addEventListener("cpr:view", count);
+  document.addEventListener("visibilitychange", count);
 })();

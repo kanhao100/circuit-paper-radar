@@ -1,5 +1,15 @@
-/* List page: filters, selection, favorites (browser-local), export to Zotero as RIS. */
+/* The paper list (one of the three views of index.html): filters, selection, favorites (browser-local), export to
+   Zotero as RIS. */
 "use strict";
+// A browser can still hold the page from before it had views (cached for ten minutes, longer in a restored tab) and
+// run this newer script with it. That page lacks views.js and would stay on the loading text: load it again, once,
+// to get the page that matches.
+if (typeof Views === "undefined") {
+  let tried = true;       // without storage there is no telling whether this was tried: do not risk a reload loop
+  try { tried = !!sessionStorage.getItem("cpr.reload"); sessionStorage.setItem("cpr.reload", "1"); } catch (e) { /* private mode */ }
+  if (!tried) location.reload();
+  else document.getElementById("sub").textContent = "页面有新版本，请刷新页面。 A new version of this page is out: please reload.";
+}
 const DIMS = [["signal", "信号"], ["task", "任务"], ["hw", "硬件"], ["method", "方法"], ["learn", "学习"], ["kind", "类型"], ["eval", "验证"]];   // labels go through t()
 // [dimension, RIS tag prefix, label, checked by default]
 const EXP_DIMS = [["signal", "signal", "信号", true], ["task", "task", "任务", true], ["hw", "hw", "硬件", true],
@@ -62,13 +72,13 @@ function setInCol(id, on) {
 function saveVenues() {
   LS.set("cpr.venues", [...st.venues]);
   const u = new URL(location.href);
-  if (u.searchParams.has("venue")) { u.searchParams.delete("venue"); history.replaceState(null, "", u); }
+  if (u.searchParams.has("venue")) { u.searchParams.delete("venue"); history.replaceState(history.state, "", u); Views.addressChanged(); }
 }
 // Not applied when following a link that says what to show (an overview link, say): its counts must stay complete.
-// A reload or going back is the reader's own page, so the selection comes back.
-function restoreVenues(p) {
+// A reload or going back is the reader's own page, so the selection comes back. inPage: a link clicked in this page.
+function restoreVenues(p, inPage) {
   const nav = performance.getEntriesByType("navigation")[0];
-  if ((!nav || nav.type === "navigate") && ["area", "tier", "years", "q"].some(k => p.has(k))) return;
+  if ((inPage || !nav || nav.type === "navigate") && ["area", "tier", "years", "q"].some(k => p.has(k))) return;
   const saved = LS.get("cpr.venues", []);
   if (Array.isArray(saved)) saved.filter(v => VENUE[v]).forEach(v => st.venues.add(v));
 }
@@ -83,10 +93,10 @@ function renderVenueSave() {
 }
 
 // ---------- URL parameters (links from the overview page) ----------
-function readParams() {
+function readParams(inPage) {
   const p = new URLSearchParams(location.search);
   if (p.get("venue")) p.get("venue").split(",").forEach(v => st.venues.add(v));
-  else restoreVenues(p);
+  else restoreVenues(p, inPage);
   if (p.get("area")) p.get("area").split(",").forEach(a => st.areas.add(a));
   if (p.get("tier") && SHOW_TIERS) st.tier = p.get("tier");   // tiers are hidden unless ?tiers=1 turned them on
   if (p.get("abs") === "1") st.absSearch = true;
@@ -101,6 +111,52 @@ function readParams() {
   if (st.venues.size) $("venuePanel").open = true;
   if (st.areas.size) $("areaPanel").open = true;
 }
+
+// ---------- the list as one view of the page (views.js) ----------
+const SETS = ["venues", "areas", "years"];
+const CHOICES = ["run", "abs", "hideExp", "tier", "venues", "areas", "q", "onlyCol", "recent", "years", "absSearch", "sort", "grade", "days"];
+function resetChoices() {
+  Object.assign(st, { run: "all", abs: "all", hideExp: false, tier: "all", q: "", onlyCol: false, shown: PAGE,
+    recent: true, absSearch: false, sort: "new", grade: "", days: 0 });
+  SETS.forEach(k => st[k].clear());
+  ABS_DECLINED = false;
+}
+// the boxes that are not redrawn from st by renderControls() and render()
+function syncControls() {
+  $("q").value = st.q;
+  compileQuery();
+  $("absSearch").checked = st.absSearch;
+  $("venuePanel").open = st.venues.size > 0;
+  $("areaPanel").open = st.areas.size > 0;
+}
+// what the list shows now, so that "back" after a link into the list can put it back. Ticked papers are not part
+// of it: they stay whatever the list shows.
+Views.list.snapshot = () => ({
+  choices: Object.fromEntries(CHOICES.map(k => [k, SETS.includes(k) ? [...st[k]] : st[k]])),
+  shown: st.shown, y: scrollY,
+  open: [...$("list").querySelectorAll("details[open][data-id]")].map(d => d.dataset.id),
+});
+Views.list.restore = async snap => {
+  CHOICES.forEach(k => { if (SETS.includes(k)) st[k] = new Set(snap.choices[k]); else st[k] = snap.choices[k]; });
+  syncControls();
+  await setView();
+  st.shown = snap.shown;
+  render();
+  // The abstracts that were open are filled before scrolling: text arriving afterwards would move the position.
+  const reopen = [...$("list").querySelectorAll("details[data-id]")].filter(d => snap.open.includes(d.dataset.id));
+  await Promise.all(reopen.map(d => { d.open = true; return fillAbstract(d); }));
+  if (Views.current() === "list") scrollTo(0, snap.y);
+};
+// a link into the list clicked in this page: what a fresh page at that address would show. Favorites and ticked
+// papers stay. Before the data is there, the start-up code reads the same address.
+Views.list.apply = () => {
+  if (!META) return;
+  resetChoices();
+  readParams(true);
+  syncControls();
+  if (LISTED) setView();
+};
+let LISTED = false;   // the list has been shown once; its papers are fetched then, not when the page opens elsewhere
 
 // ---------- per-year data files ----------
 function decode(e, y) {
@@ -314,7 +370,8 @@ function syncUrl() {
   st.sort !== "new" ? u.searchParams.set("sort", st.sort) : u.searchParams.delete("sort");
   st.grade ? u.searchParams.set("grade", st.grade) : u.searchParams.delete("grade");
   st.days ? u.searchParams.set("days", st.days) : u.searchParams.delete("days");
-  history.replaceState(null, "", u);
+  history.replaceState(history.state, "", u);
+  Views.addressChanged();
 }
 async function searchChanged() {
   compileQuery();
@@ -520,6 +577,14 @@ function refresh(what = "filter") {
 }
 
 // ---------- detail shards (full authors, abstract, volume/issue/pages) ----------
+// the text of an opened abstract
+async function fillAbstract(d) {
+  if (d.dataset.loaded) return;
+  d.dataset.loaded = "1";
+  const p = d.querySelector("p");
+  try { OPENED.add(d.dataset.m); const shard = await loadDetail(d.dataset.m); const ab = (shard[d.dataset.id] || {}).ab; p.innerHTML = ab ? hlText(ab) : esc(t("这篇的摘要没有找到。")); }
+  catch (err) { delete d.dataset.loaded; p.textContent = t("摘要没有载入（{e}），请再点一次。", { e: err.message }); }
+}
 function loadDetail(m) {
   if (!DETAIL[m]) DETAIL[m] = fetchRows(`data/detail/${m}.json`)
     .catch(e => { delete DETAIL[m]; throw e; });
@@ -716,13 +781,8 @@ function wire() {
     const s = e.target.closest(".star");
     if (s) { const on = s.getAttribute("aria-pressed") !== "true"; setInCol(s.dataset.id, on); s.setAttribute("aria-pressed", on); s.textContent = on ? "★" : "☆"; renderControls(); }
   });
-  $("list").addEventListener("toggle", async e => {
-    const d = e.target;
-    if (d.tagName !== "DETAILS" || !d.open || d.dataset.loaded) return;
-    d.dataset.loaded = "1";
-    const p = d.querySelector("p");
-    try { OPENED.add(d.dataset.m); const shard = await loadDetail(d.dataset.m); const ab = (shard[d.dataset.id] || {}).ab; p.innerHTML = ab ? hlText(ab) : esc(t("这篇的摘要没有找到。")); }
-    catch (err) { delete d.dataset.loaded; p.textContent = t("摘要没有载入（{e}），请再点一次。", { e: err.message }); }
+  $("list").addEventListener("toggle", e => {
+    if (e.target.tagName === "DETAILS" && e.target.open) fillAbstract(e.target);
   }, true);
   $("selAll").addEventListener("click", () => { filtered().forEach(r => SEL.add(r.id)); render(); });
   $("selClear").addEventListener("click", () => { SEL.clear(); render(); });
@@ -744,7 +804,7 @@ function wire() {
     // The reader's own choice replaces the years an opened link asked for. Left in the address, those came back on
     // reload or "back" (years=all: every year loaded again).
     const u = new URL(location.href);
-    if (u.searchParams.has("years")) { u.searchParams.delete("years"); history.replaceState(null, "", u); }
+    if (u.searchParams.has("years")) { u.searchParams.delete("years"); history.replaceState(history.state, "", u); Views.addressChanged(); }
     syncUrl();
     setView();
   });
@@ -769,9 +829,10 @@ fetchRows("data/meta.json")
     CUTOFF = g.toISOString().slice(0, 10);
     renderSub();
     readParams(); wire();
-    await setView();
-    renderLatest();
-    onLang(() => { renderSub(); compileQuery(); renderControls(); render(); renderLatest(); });
+    onLang(() => { renderSub(); if (!LISTED) return; compileQuery(); renderControls(); render(); renderLatest(); });
+    // the reader moved venues between grades on the overview: the grade shown, filtered or sorted by follows
+    addEventListener("cpr:grades", () => { if (LISTED && DATA.length && (SHOW_GRADES || st.grade || st.sort === "grade")) { renderControls(); render(); } });
+    Views.whenFirstShown("list", async () => { LISTED = true; await setView(); renderLatest(); });
   })
   .catch(e => { $("sub").textContent = t("数据没有载入（{e}）。第一次运行完成前这里是空的。", { e: e.message }); });
 

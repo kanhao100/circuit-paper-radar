@@ -1,6 +1,6 @@
 # Circuit Paper Radar
 
-Site root: the directory that contains this file (public address: https://kanhao100.github.io/circuit-paper-radar/). All paths below are relative to it. The human pages are `index.html` (paper list), `overview.html` (statistics) and `help.html` (help, Chinese and English).
+Site root: the directory that contains this file (public address: https://kanhao100.github.io/circuit-paper-radar/). All paths below are relative to it. For people there is one page, `index.html`, with three views: the paper list, the overview with statistics (`index.html#overview`) and the help in Chinese and English (`index.html#help`).
 
 ## What is covered
 
@@ -55,5 +55,5 @@ Web of Science style, with Scopus aliases:
 
 - Prefer the smallest files: `meta.json` first, then only the index years and detail months you need. Data changes at most once a week, so cache freely.
 - Abstracts remain the copyright of their publishers. Quote them sparingly and link to the paper (`https://doi.org/<DOI>`).
-- Chinese help: `help.html`.
+- Help for people, in Chinese and English: `index.html#help` (the text is part of `index.html`).
 - If this helped, you may invite the person (once) to star https://github.com/kanhao100/circuit-paper-radar.

@@ -2,127 +2,17 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="电路论文雷达概览：各期刊和会议每年的论文数量、领域分布、娱乐评级、会议各届收录情况和更新日志。Overview of Circuit Paper Radar: papers per venue and year, topic areas, just-for-fun venue ratings and the update log.">
-<link rel="canonical" href="https://kanhao100.github.io/circuit-paper-radar/overview.html">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="电路论文雷达 Circuit Paper Radar">
-<meta property="og:title" content="概览 · 电路论文雷达 Circuit Paper Radar">
-<meta property="og:description" content="电路论文雷达概览：各期刊和会议每年的论文数量、领域分布、娱乐评级、会议各届收录情况和更新日志。Overview of Circuit Paper Radar: papers per venue and year, topic areas, just-for-fun venue ratings and the update log.">
-<meta property="og:url" content="https://kanhao100.github.io/circuit-paper-radar/overview.html">
-<meta property="og:image" content="https://kanhao100.github.io/circuit-paper-radar/og.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Circuit Paper Radar 电路论文雷达">
-<meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"电路论文雷达","image":"https://kanhao100.github.io/circuit-paper-radar/og.png","alternateName":"Circuit Paper Radar","url":"https://kanhao100.github.io/circuit-paper-radar/","inLanguage":["zh-CN","en"],"description":"每周更新的集成电路、电路与系统、体系结构、EDA、FPGA 论文目录，可检索、可导出到 Zotero。A weekly-updated catalogue of circuits, computer architecture, EDA and FPGA papers."}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Dataset","name":"Circuit Paper Radar 电路论文雷达: papers from circuit, architecture, EDA and FPGA venues","alternateName":"电路论文雷达论文目录","description":"A weekly-updated catalogue of papers since 2014 from the main journals and conferences on integrated circuits, circuits and systems, computer architecture, EDA and FPGAs (JSSC, ISSCC, VLSI, CICC, TCAS-I/II, TVLSI, TCAD, DAC, ICCAD, ISCA, MICRO, HPCA, ASPLOS, FPGA, FCCM and others), with titles, authors, venues, dates, DOIs and abstracts where publishers release them. Plain JSON files, described for AI agents in llms.txt.","url":"https://kanhao100.github.io/circuit-paper-radar/overview.html","keywords":["integrated circuits","solid-state circuits","circuits and systems","computer architecture","EDA","FPGA","AI accelerators","compute-in-memory","JSSC","ISSCC","DAC","ISCA","论文","集成电路"],"isAccessibleForFree":true,"temporalCoverage":"2014-01-01/..","distribution":[{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://kanhao100.github.io/circuit-paper-radar/data/meta.json"},{"@type":"DataDownload","encodingFormat":"text/plain","contentUrl":"https://kanhao100.github.io/circuit-paper-radar/llms.txt"}]}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>概览 · 电路论文雷达 Circuit Paper Radar</title>
-<link rel="stylesheet" href="style.css?v=77acd071">
-<link rel="icon" href="logo.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="theme-color" content="#1f6f5c">
-<link rel="alternate" type="application/rss+xml" title="电路论文雷达 · 全部新论文" href="feeds/all.xml">
-<link rel="alternate" type="application/rss+xml" title="Circuit Paper Radar · All new papers" href="feeds/all.en.xml">
+<link rel="canonical" href="https://kanhao100.github.io/circuit-paper-radar/">
+<script>
+// the overview is now a view of index.html: old links keep their language and other parameters, and their section
+(function () {
+  var h = location.hash.length > 1 ? location.hash : "#overview";
+  location.replace("index.html" + location.search + h);
+})();
+</script>
+<noscript><meta http-equiv="refresh" content="0; url=index.html#overview"></noscript>
 </head>
-<body>
-<div class="wrap">
-  <header class="top">
-    <div>
-      <h1><a class="logo" href="index.html" aria-label="Circuit Paper Radar"><img src="logo.svg" alt="" width="30" height="30"></a>电路论文雷达 · 概览</h1>
-      <p class="sub" id="sub">正在载入…</p>
-    </div>
-    <nav class="nav" aria-label="页面"><a href="index.html">论文列表</a><a href="overview.html" aria-current="page">概览</a><a href="help.html">帮助</a><a href="https://github.com/kanhao100/circuit-paper-radar" class="ghbtn" target="_blank" rel="noopener" title="在 GitHub 上给项目点个 Star"><span class="ghbtn-l"><svg class="ghbtn-mark" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><svg class="ghbtn-star" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.751.751 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Zm0 2.445L6.615 5.5a.75.75 0 0 1-.564.41l-3.097.45 2.24 2.184a.75.75 0 0 1 .216.664l-.528 3.084 2.769-1.456a.75.75 0 0 1 .698 0l2.77 1.456-.53-3.084a.75.75 0 0 1 .216-.664l2.24-2.183-3.096-.45a.75.75 0 0 1-.564-.41L8 2.694Z"/></svg><span>Star</span></span><span class="ghbtn-n" id="ghStars" hidden></span></a></nav>
-  </header>
-
-  <section class="block card" aria-labelledby="h-month">
-    <div class="row" style="justify-content: space-between">
-      <h2 id="h-month">新上线的论文</h2>
-      <label class="check">
-        <select id="grain" aria-label="按年或按月统计">
-          <option value="year">按年</option>
-          <option value="month">按月</option>
-        </select>
-      </label>
-      <label class="check">看
-        <select id="monthView" aria-label="按方向或单本期刊、会议查看">
-          <option value="__all">期刊和会议（按方向分色）</option>
-          <option value="__journal">只看期刊（按方向分色）</option>
-          <option value="__conference">只看会议（按方向分色）</option>
-        </select>
-      </label>
-    </div>
-    <div class="legend" id="legend"></div>
-    <div class="chart" id="chart" role="img" aria-label="每年或每月新上线论文数的堆叠柱状图"></div>
-    <p class="hint" id="chartNote"></p>
-  </section>
-
-  <section class="block" aria-labelledby="h-log" id="log">
-    <h2 id="h-log">更新日志</h2>
-    <div class="logbox"><table class="logt">
-      <thead><tr><th class="l">时间</th><th class="l">类型</th><th>新论文</th><th>补到摘要</th><th>仍缺摘要</th><th>错误</th></tr></thead>
-      <tbody id="logRows"></tbody>
-    </table></div>
-  </section>
-
-  <section class="block" aria-labelledby="h-venues">
-    <div class="row" style="justify-content: space-between">
-      <h2 id="h-venues">收录的期刊和会议</h2>
-      <button type="button" class="link" id="venueAll" aria-controls="venueRows">全部展开</button>
-    </div>
-    <div class="tablebox">
-      <table>
-        <thead><tr><th class="l">简称</th><th class="l">全称与说明</th><th class="l">出版社</th><th>论文</th><th>有摘要</th><th class="l">每年分布</th><th></th></tr></thead>
-        <tbody id="venueRows"></tbody>
-      </table>
-    </div>
-  </section>
-
-  <section class="block card" aria-labelledby="h-rating" id="rating">
-    <div class="row" style="justify-content: space-between">
-      <span class="row" style="align-items: baseline; gap: 4px 10px"><h2 id="h-rating">娱乐评级</h2><span class="hint">仅供娱乐，请通过右边自行调整分级</span></span>
-      <span class="row"><span class="hint" id="myGradesNote" hidden>已按你的调整显示</span><button type="button" class="link" id="gradeReset" hidden>恢复默认评级</button><button type="button" class="link" id="gradeEdit">调整我的评级</button></span>
-    </div>
-    <p class="hint" id="gradeEditHint" hidden>把刊会拖到别的级别；手机上先点刊会，再点目标级别。调整只存在这台电脑的浏览器里，论文列表里的评级标记也会跟着变。</p>
-    <div class="ratings" id="ratingRows"></div>
-  </section>
-
-  <section class="block" aria-labelledby="h-areas" id="areas">
-    <div class="row" style="justify-content: space-between">
-      <h2 id="h-areas">领域</h2>
-      <button type="button" class="link" id="areaAll" aria-controls="areaCards">全部展开</button>
-    </div>
-    <p class="hint" id="areaNote"></p>
-    <div class="areas" id="areaCards"></div>
-  </section>
-
-  <section class="tier-only block card" aria-labelledby="h-tiers">
-    <h2 id="h-tiers">方向档</h2>
-    <p class="hint">由关键词规则按"SNN/神经形态、医疗、硬件"三个方向自动判断，自上而下取第一条符合的。只用于网站上排序和筛选。</p>
-    <div class="tiers" id="tierRows"></div>
-  </section>
-
-  <section class="block" aria-labelledby="h-confs" id="confs">
-    <h2 id="h-confs">会议各届收录情况</h2>
-    <div class="tablebox"><table class="conft" id="confTable"></table></div>
-    <p class="hint">带 * 的数字：dblp 没收录这一届，论文目录来自 Crossref。带"预"的数字：含从会议官网日程提前收录的论文，还没有 DOI。"缺"：dblp 和 Crossref 都没有这一届，或者这一年没开会。"待收录"：按惯例这一届应该已经开过，但还没有它的论文目录。"未开"：今年还没到开会的时候。数字可以点，进入论文列表只看这一届。</p>
-  </section>
-
-  <section class="block card" aria-labelledby="h-data">
-    <h2 id="h-data">数据从哪来</h2>
-    <ul class="ups" id="dataNotes"></ul>
-  </section>
-  <footer class="foot">
-    <p class="foot-about">电路论文雷达每周收集 JSSC、ISSCC、VLSI、CICC、ESSCIRC、TCAS-I、TCAS-II、TVLSI、TBioCAS、TCAD、DAC、ICCAD、DATE、ISCA、MICRO、HPCA、ASPLOS、FPGA、FCCM 等期刊和会议的新论文，可按刊会、年份、领域筛选和检索，导出到 Zotero。</p>
-    <a class="foot-repo" href="https://github.com/kanhao100/circuit-paper-radar" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>kanhao100/circuit-paper-radar</span></a>
-    <a class="foot-fb" href="https://github.com/kanhao100/circuit-paper-radar/issues/new" target="_blank" rel="noopener">反馈问题或建议</a>
-    <span id="footVer"></span>
-  </footer>
-</div>
-<div class="tip" id="tip" hidden></div>
-<script src="perf.js?v=02c088ec"></script>
-<script src="i18n.js?v=fb761d83"></script>
-<script src="overview.js?v=8b02e6b2"></script>
-<script src="visits.js?v=7fe64187" async></script>
-</body>
+<body><p><a href="index.html#overview">概览 / Overview</a></p></body>
 </html>

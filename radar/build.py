@@ -63,7 +63,7 @@ def versions_map(store, listed):
     return out
 
 
-ASSETS = ("style.css", "perf.js", "visits.js", "i18n.js", "query.js", "app.js", "overview.js")
+ASSETS = ("style.css", "perf.js", "visits.js", "i18n.js", "query.js", "views.js", "app.js", "overview.js", "help.js")
 
 
 def stamp_assets():
@@ -138,12 +138,11 @@ def readme_coverage(venues, st):
 
 
 def write_sitemap(site_url, day):
-    """site/sitemap.xml for search engines (generated on every build, not in git): the three pages, modified today."""
+    """site/sitemap.xml for search engines (generated on every build, not in git): the page, modified today."""
     if not site_url:
         return
     base = site_url.rstrip("/") + "/"
-    urls = "".join(f"  <url><loc>{u}</loc><lastmod>{day}</lastmod></url>\n"
-                   for u in (base, base + "overview.html", base + "help.html"))
+    urls = f"  <url><loc>{base}</loc><lastmod>{day}</lastmod></url>\n"
     with open(os.path.join(util.SITE, "sitemap.xml"), "w", encoding="utf-8", newline="\n") as fh:
         fh.write('<?xml version="1.0" encoding="UTF-8"?>\n'
                  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + "</urlset>\n")
