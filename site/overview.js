@@ -316,7 +316,7 @@ function render(meta, stats) {
   };
   draw();
   const last = months[months.length - 1];
-  $("chartNote").textContent = t("颜色按方向分，同一方向的期刊和会议同色；右边可以切换只看期刊或只看会议。期刊按论文上线日期统计（Early Access 也算上线），会议按 OpenAlex 记录的发表日期统计。{y} 年只统计到 {last}（最近一次更新）。", { y: last.slice(0, 4), last })
+  $("chartNote").textContent = t("颜色按方向分，同一方向的期刊和会议同色；右边可以切换只看期刊或只看会议。期刊和会议论文都按上线日期统计（期刊的 Early Access 也算上线）。{y} 年只统计到 {last}（最近一次更新）。", { y: last.slice(0, 4), last })
     + (stats.undated ? t("还有 {n} 篇会议论文暂时只有年份、没有具体日期：按年统计时计入当年，按月统计时不计入。", { n: stats.undated }) : "");
 
   // topic groups fold: only the group rows show until one is opened (state kept across language switches)
@@ -367,7 +367,7 @@ function render(meta, stats) {
   $("dataNotes").innerHTML = [
     t("期刊：新论文来自 Crossref（按期刊 ISSN 和 DOI 登记日期查询，包括 Early Access），每周日 22:00 UTC 自动更新。"),
     t("综合期刊（Nature Communications 等 8 本）：每周在 OpenAlex 上按关键词检索最近 30 天，只收命中电路、体系结构、SNN/神经形态等方向的论文。"),
-    t("会议：论文目录来自 dblp，一年一届，需要每年用新的 dblp 全库文件导入一次（见上面的会议表）；dblp 没有收录的届次从 Crossref 补。"),
+    t("会议：论文目录来自 dblp，一年一届；dblp 没有收录的届次从 Crossref 补。"),
     t("摘要：出版社在 Crossref 里提供了就直接用；没有的去 OpenAlex 按 DOI 补拿。首次见到后 8 周内每次更新都重试，之后每月一次，满一年仍没有就只按标题打标签。Springer Nature 订阅刊的摘要出版社不开放，只按标题打标签。"),
     SHOW_TIERS ? t("分类、领域和方向档由关键词规则自动判断。改了规则以后，只重新计算受影响的部分。") : t("分类和领域由关键词规则自动判断。改了规则以后，只重新计算受影响的部分。"),
     esc(t("已运行 {n} 次，最近一次 {d}。", { n: runs.length, d: runs[0] ? runs[0].date : "—" })),
@@ -381,13 +381,7 @@ function renderConfs(meta, stats) {
   const ahead = Object.values(cp).some(ys => ys[String(Y + 1)]);    // next year's program already scraped (e.g. ISSCC in November)
   const years = []; for (let y = 2018; y <= Y + (ahead ? 1 : 0); y++) years.push(y);
   const confs = meta.venues.filter(v => v.kind === "conference");
-  const d = meta.dblp || {}, cr = stats.conf_crossref || {};
-  const nCr = Object.values(cr).reduce((s, ys) => s + ys.length, 0);
-  $("confNote").textContent = t("会议一年一届，论文目录来自 dblp")
-    + (d.imported ? t("（上次导入 {i}，用的是 {d} 的 dblp 全库文件）", { i: d.imported, d: d.dump_date }) : "")
-    + (nCr ? t("；dblp 没收录的 {n} 届从 Crossref 补{p}，表里数字带 * 的就是", { n: nCr, p: meta.procs && meta.procs.imported ? t("（上次 {d}）", { d: meta.procs.imported }) : "" }) : "")
-    + t("；带\"预\"的数字含会议官网日程里抓的论文（python -m radar.programs，网址在 config/programs.yaml）")
-    + t("。dblp 一般在会后 1–3 个月收录。表里出现\"待收录\"，就是该更新了：下载新的 dblp 全库文件（dblp.org/xml/dblp.xml.gz），运行 python -m radar.dblp 文件路径，再推送，GitHub Actions 会自动补摘要。dblp 迟迟不收录的届次（比如 VLSI 2025–26、ESSERC），可以从 Crossref 按论文集名称补：把这一届加进 config/proceedings.yaml，运行 python -m radar.procs，再推送。");
+  const cr = stats.conf_crossref || {};
   const cell = (v, y) => {
     const n = ((stats.conf_year || {})[v.short] || {})[String(y)] || 0;
     const viaCr = (cr[v.short] || []).includes(String(y));

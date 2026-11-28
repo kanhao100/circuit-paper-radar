@@ -56,6 +56,8 @@ const EN = {
   "中文版": "Chinese",
   "复制地址": "Copy address",
   "已复制": "Copied",
+  // footer: feedback link
+  "反馈问题或建议": "Report a problem or suggest an idea",
   // nav: GitHub star link
   "在 GitHub 上给项目点个 Star": "Star the project on GitHub",
   // share
@@ -83,6 +85,7 @@ const EN = {
   "在 Claude 中打开": "Open in Claude",
   "在 ChatGPT 中打开": "Open in ChatGPT",
   "关闭": "Close",
+  "了解详情": "Learn more",
   "（在这里写你的需求）": "(write your request here)",
   "复制这个地址：": "Copy this address:",
   "英文版": "English",
@@ -231,8 +234,8 @@ const EN = {
   "由关键词规则按\"SNN/神经形态、医疗、硬件\"三个方向自动判断，自上而下取第一条符合的。只用于网站上排序和筛选。":
     "Assigned by keyword rules along three directions (SNN/neuromorphic, medical, hardware), taking the first rule that matches from the top. Used only for sorting and filtering on this site.",
   "会议各届收录情况": "Conference editions",
-  "带 * 的数字：dblp 没收录这一届，论文目录来自 Crossref。\"缺\"：dblp 和 Crossref 都没有这一届，或者这一年没开会。\"待收录\"：按惯例这一届应该已经开过，但还没有它的论文目录。\"未开\"：今年还没到开会的时候。数字可以点，进入论文列表只看这一届。":
-    "Numbers with *: dblp lacks the edition and its papers come from Crossref. \"Missing\": neither dblp nor Crossref has the edition, or there was no meeting that year. \"Due\": the edition should be over but its papers are not listed yet. \"Upcoming\": not held yet this year. Click a number to list that edition's papers.",
+  "带 * 的数字：dblp 没收录这一届，论文目录来自 Crossref。带\"预\"的数字：含从会议官网日程提前收录的论文，还没有 DOI。\"缺\"：dblp 和 Crossref 都没有这一届，或者这一年没开会。\"待收录\"：按惯例这一届应该已经开过，但还没有它的论文目录。\"未开\"：今年还没到开会的时候。数字可以点，进入论文列表只看这一届。":
+    "Numbers with *: dblp lacks the edition and its papers come from Crossref. Numbers marked \"pre\" include papers taken early from the conference's own program, which have no DOI yet. \"Missing\": neither dblp nor Crossref has the edition, or there was no meeting that year. \"Due\": the edition should be over but its papers are not listed yet. \"Upcoming\": not held yet this year. Click a number to list that edition's papers.",
   "数据从哪来": "Where the data comes from",
 
   // list page (app.js)
@@ -323,8 +326,8 @@ const EN = {
   " · {n} 篇论文 · {p}% 有摘要 · {a} 到 {b} · 数据更新于 {g}": " · {n} papers · {p}% with abstracts · {a} to {b} · data updated {g}",
   "单本期刊或会议": "Single journal or conference",
   "（会议）": " (conference)",
-  "颜色按方向分，同一方向的期刊和会议同色；右边可以切换只看期刊或只看会议。期刊按论文上线日期统计（Early Access 也算上线），会议按 OpenAlex 记录的发表日期统计。{y} 年只统计到 {last}（最近一次更新）。":
-    "Colors follow topics; journals and conferences of a topic share a color. Switch to journals or conferences only on the right. Journals count by online date (Early Access included), conferences by the publication date OpenAlex records. {y} counts up to {last} (the latest update).",
+  "颜色按方向分，同一方向的期刊和会议同色；右边可以切换只看期刊或只看会议。期刊和会议论文都按上线日期统计（期刊的 Early Access 也算上线）。{y} 年只统计到 {last}（最近一次更新）。":
+    "Colors follow topics; journals and conferences of a topic share a color. Switch to journals or conferences only on the right. Journal and conference papers alike count by online date (Early Access counts for journals). {y} counts up to {last} (the latest update).",
   "还有 {n} 篇会议论文暂时只有年份、没有具体日期：按年统计时计入当年，按月统计时不计入。":
     " {n} conference papers have only a year so far: they count in their year in the yearly view and are left out of the monthly view.",
   "{nj} 本期刊_": "{nj} journals",
@@ -342,19 +345,14 @@ const EN = {
     "Journals: new papers come from Crossref (queried by ISSN and DOI registration date, Early Access included), updated automatically every Sunday 22:00 UTC.",
   "综合期刊（Nature Communications 等 8 本）：每周在 OpenAlex 上按关键词检索最近 30 天，只收命中电路、体系结构、SNN/神经形态等方向的论文。":
     "General journals (Nature Communications and 7 others): each week OpenAlex is searched by keyword over the last 30 days, keeping only papers on circuits, architecture, SNN/neuromorphic and related topics.",
-  "会议：论文目录来自 dblp，一年一届，需要每年用新的 dblp 全库文件导入一次（见上面的会议表）；dblp 没有收录的届次从 Crossref 补。":
-    "Conferences: paper lists come from dblp, one edition a year, imported yearly from a fresh dblp dump (see the conference table above); editions dblp lacks are filled from Crossref.",
+  "会议：论文目录来自 dblp，一年一届；dblp 没有收录的届次从 Crossref 补。":
+    "Conferences: paper lists come from dblp, one edition a year; editions dblp lacks are filled from Crossref.",
   "摘要：出版社在 Crossref 里提供了就直接用；没有的去 OpenAlex 按 DOI 补拿。首次见到后 8 周内每次更新都重试，之后每月一次，满一年仍没有就只按标题打标签。Springer Nature 订阅刊的摘要出版社不开放，只按标题打标签。":
     "Abstracts: taken from Crossref when the publisher deposits them, otherwise fetched by DOI from OpenAlex. Retried at every update for 8 weeks after a paper first appears, then monthly; after a year without one, tags use the title only. Springer Nature subscription journals do not release abstracts, so those are tagged from titles only.",
   "分类、领域和方向档由关键词规则自动判断。改了规则以后，只重新计算受影响的部分。":
     "Tags, areas and tiers come from keyword rules. When the rules change, only the affected parts are recomputed.",
   "已运行 {n} 次，最近一次 {d}。": "{n} runs so far, latest {d}.",
-  "会议一年一届，论文目录来自 dblp": "Conferences meet once a year; paper lists come from dblp",
-  "（上次导入 {i}，用的是 {d} 的 dblp 全库文件）": " (last import {i}, from the dblp dump of {d})",
-  "；dblp 没收录的 {n} 届从 Crossref 补{p}，表里数字带 * 的就是": "; {n} editions dblp lacks are filled from Crossref{p}, marked * in the table",
-  "（上次 {d}）": " (last {d})",
-  "。dblp 一般在会后 1–3 个月收录。表里出现\"待收录\"，就是该更新了：下载新的 dblp 全库文件（dblp.org/xml/dblp.xml.gz），运行 python -m radar.dblp 文件路径，再推送，GitHub Actions 会自动补摘要。dblp 迟迟不收录的届次（比如 VLSI 2025–26、ESSERC），可以从 Crossref 按论文集名称补：把这一届加进 config/proceedings.yaml，运行 python -m radar.procs，再推送。":
-    ". dblp usually lists an edition 1–3 months after the meeting. \"Due\" in the table means it is time to update: download a fresh dblp dump (dblp.org/xml/dblp.xml.gz), run python -m radar.dblp <path>, and push; GitHub Actions fills in the abstracts. Editions dblp is slow to list (such as VLSI 2025–26 or ESSERC) can be filled from Crossref by proceedings title: add the edition to config/proceedings.yaml, run python -m radar.procs, and push.",
+  "预": "pre",
   "dblp 没收录这一届，论文目录来自 Crossref": "dblp lacks this edition; its papers come from Crossref",
   "按惯例 {mon}开会，现在应该开完了，但还没有这一届的论文目录": "Usually held in {mon}; it should be over, but its paper list is not out yet",
   "待收录": "Due",
@@ -437,12 +435,15 @@ function setLang(to) {
   applyStatic();
 })();
 
+// data/meta.json, fetched once for the two blocks that need it on every page: the footer and the popup notice
+const SITE_META = fetch("data/meta.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : Promise.reject(r.status));
+
 // page footer on every page: the repository link is in the HTML; the commit the site was built from comes from
 // data/meta.json (build: GITHUB_SHA on GitHub Actions, git HEAD locally)
 (() => {
   const el = document.getElementById("footVer");
   if (!el) return;
-  fetch("data/meta.json", { cache: "no-cache" }).then(r => r.json()).then(m => {
+  SITE_META.then(m => {
     if (!m.commit || !m.repo) return;
     const show = () => {
       el.innerHTML = `· ${t("版本")} <a href="https://github.com/${m.repo}/commit/${m.commit}" target="_blank" rel="noopener"><code>${m.commit}</code></a>`
@@ -452,6 +453,46 @@ function setLang(to) {
     onLang(show);
   }).catch(() => {});
 })();
+
+// ---- popup (every page) ----
+// showPopup({ title, body, link, linkText }, onClose) opens the site's one popup dialog and returns it. All fields
+// are optional plain text (no HTML); title, body and linkText are a string or { zh, en }. onClose runs once the
+// reader closes it (button, Esc or a click outside). Nothing is added to a page until the first call.
+const POPUP = { dlg: null, data: null, onClose: null };
+function showPopup(data, onClose) {
+  const pick = s => (s && typeof s === "object" ? s[LANG] || s.zh || s.en : s) || "";
+  const render = () => {
+    const make = (tag, text, props) => Object.assign(document.createElement(tag), { textContent: text }, props);
+    const form = make("form", "", { method: "dialog" }), row = make("div", "", { className: "row end" });
+    const { title, body, link, linkText } = POPUP.data;
+    if (pick(title)) form.append(make("h2", pick(title)));
+    if (pick(body)) form.append(make("p", pick(body)));
+    if (link) row.append(make("a", pick(linkText) || t("了解详情"), { className: "btn primary", href: link, target: "_blank", rel: "noopener" }));
+    row.append(make("button", t("关闭"), { className: "btn", value: "cancel" }));
+    form.append(row);
+    POPUP.dlg.replaceChildren(form);
+  };
+  if (!POPUP.dlg) {
+    const d = POPUP.dlg = document.createElement("dialog");
+    d.className = "popupdlg"; d.id = "popupDlg";
+    document.body.appendChild(d);
+    d.addEventListener("click", ev => { if (ev.target === d) d.close(); });
+    d.addEventListener("close", () => { const f = POPUP.onClose; POPUP.onClose = null; if (f) f(); });
+    onLang(() => { if (d.open) POPUP.render(); });
+  }
+  Object.assign(POPUP, { data, onClose, render });
+  render();
+  if (!POPUP.dlg.open) POPUP.dlg.showModal();
+  return POPUP.dlg;
+}
+
+// the notice from config/notice.yaml (meta.notice, normally null): shown until the reader closes it, once per id
+SITE_META.then(m => {
+  const n = m.notice;
+  if (!n || !n.id) return;
+  try { if (localStorage.getItem("cpr.notice") === n.id) return; } catch (e) { /* private mode */ }
+  showPopup(n, () => { try { localStorage.setItem("cpr.notice", n.id); } catch (e) { /* private mode */ } });
+}).catch(() => {});
 
 // GitHub star button (all pages): the live star count from the GitHub API, cached for an hour in this browser.
 // While the repository is private the API answers 404 and only "Star" shows; failures are cached too, so a reader

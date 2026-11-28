@@ -1,0 +1,14 @@
+# A popup notice shown to readers when a page of the site opens. It is off while `id` is empty (the normal state).
+# To show one: fill in id and the text, commit and push; the push rebuilds and republishes the site.
+# A reader who closes it does not see it again until id changes. To turn it off, empty id.
+
+id:              # any short text, a new one for each notice, e.g. 2027-01-maintenance
+zh:
+  title:
+  body:          # plain text, no HTML; for several lines write  body: |  and indent the lines below it
+  link_text:     # optional: the label of the link button
+en:              # optional: a field left empty here shows the Chinese text
+  title:
+  body:
+  link_text:
+link:            # optional: an address the link button opens in a new tab

@@ -2,7 +2,8 @@
 
 OpenAlex has no abstract for some IEEE and ACM papers (and does not know some conference DOIs at all); Semantic Scholar
 often does (a 2026-11-27 sample: 10 of 10). openalex.fill_abstracts() sends whatever it could not fill here, up to
-500 DOIs per request. Missing dates of conference papers are filled from Semantic Scholar's publicationDate too.
+500 DOIs per request. Missing dates of conference papers are filled from Semantic Scholar's publicationDate too, except
+when it may be a preprint's date (see confdates.py).
 
 python -m radar.s2      fill every pending paper now (ignores the retry schedule), then save the archive
 """
@@ -12,7 +13,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-from . import util
+from . import confdates, util
 
 API = "https://api.semanticscholar.org/graph/v1/paper/batch"
 BATCH = 500
@@ -46,13 +47,14 @@ def post_json(url, params, body, delay=2.0):
     raise util.HttpError(f"giving up after retries: {last}: Semantic Scholar batch")
 
 
-def fill(recs, store, log):
-    """Try Semantic Scholar for these pending records. Returns the DOIs that got an abstract."""
+def fill(recs, store, log, held):
+    """Try Semantic Scholar for these pending records. Returns the DOIs that got an abstract. Papers whose date must
+    come from the publisher are added to held ({doi: record}) for the caller to pass to confdates.resolve()."""
     filled = []
     for i in range(0, len(recs), BATCH):
         batch = recs[i:i + BATCH]
         try:
-            data = post_json(API, {"fields": "abstract,publicationDate"}, {"ids": ["DOI:" + r["doi"] for r in batch]})
+            data = post_json(API, {"fields": "abstract,publicationDate,externalIds"}, {"ids": ["DOI:" + r["doi"] for r in batch]})
         except util.HttpError as e:          # rate limit or outage: the papers stay pending for the next run
             log["errors"].append(f"Semantic Scholar: {e}")
             break
@@ -63,10 +65,13 @@ def fill(recs, store, log):
             if len(ab) >= 80 and r.get("abstract_status") != "ok":
                 r["abstract"], r["abstract_source"], r["abstract_status"] = ab, "s2", "ok"
                 filled.append(r["doi"])
-            if not r.get("online_date") and p.get("publicationDate"):
-                store.remove(r["doi"])          # moves from the per-year shard to its month shard
-                r["online_date"] = p["publicationDate"]
-                store.put(r)
+            d = p.get("publicationDate")
+            if not r.get("online_date") and d and r["doi"] not in held:
+                if confdates.doubtful(r, d, arxiv="ArXiv" in (p.get("externalIds") or {})):
+                    held[r["doi"]] = r
+                    store.touch(r)
+                else:
+                    confdates.set_date(store, r, d)          # moves from the per-year shard to its month shard
             else:
                 store.touch(r)
     return filled
@@ -77,7 +82,9 @@ def main():
     store = Store()
     todo = [r for r in store.records() if r.get("abstract_status") == "pending"]
     log = {"errors": []}
-    filled = fill(todo, store, log)
+    held = {}
+    filled = fill(todo, store, log, held)
+    confdates.resolve(held.values(), store, log)
     store.save()
     util.log_event("abstracts", store, filled=filled, errors=log["errors"], note="Semantic Scholar")
     left = sum(1 for r in store.records() if r.get("abstract_status") == "pending")

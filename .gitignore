@@ -5,3 +5,5 @@ site/data/
 .cache/
 site/feeds/
 site/sitemap.xml
+# maintainer notes: kept on this machine only
+docs/maintainer.md

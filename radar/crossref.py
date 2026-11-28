@@ -43,6 +43,35 @@ def iter_works(issn, date_filter):
             break
 
 
+BATCH = 50          # DOIs per request in publisher_dates()
+
+
+def publisher_dates(dois, errors=None):
+    """{doi: {"date", "field", "created"}} as the publisher registered it, asking for BATCH DOIs per request.
+    date is a full YYYY-MM-DD: published, else published-online, else the day the DOI was registered. published comes
+    first (unlike to_record for journals): it is the date the rest of a proceedings carries, while published-online
+    can be months later for single papers. Partial dates are never padded. DOIs Crossref does not know are left out."""
+    dois = [d for d in dois if not d.startswith("prog:") and "," not in d]
+    out = {}
+    for i in range(0, len(dois), BATCH):
+        part = dois[i:i + BATCH]
+        params = {"filter": ",".join("doi:" + d for d in part), "select": "DOI,published-online,published,created",
+                  "rows": len(part)}
+        try:
+            items = util.get_json(API, params)["message"]["items"]
+        except util.HttpError as e:        # outage: stop asking; the papers simply stay as they are
+            if errors is not None:
+                errors.append(f"Crossref dates: {e}")
+            break
+        for it in items:
+            created = (it.get("created") or {}).get("date-time", "")[:10]
+            choices = ((f, util.date_parts(it.get(f))) for f in ("published", "published-online"))
+            field, date = next(((f, d) for f, d in choices if d and len(d) == 10), ("created", created))
+            if len(date) == 10:
+                out[it["DOI"].lower()] = {"date": date, "field": field, "created": created or date}
+    return out
+
+
 def to_record(item, venue):
     """Crossref item -> archive fields (no bookkeeping fields)."""
     created = (item.get("created") or {}).get("date-time", "")[:10] or None

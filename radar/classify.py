@@ -18,6 +18,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 CONFIG = os.path.join(os.path.dirname(HERE), "config")
 
 _DASHES = dict.fromkeys(map(ord, "‐‑‒–—―−﹘﹣－"), "-")
+# a real tag only (name, then name="value" attributes): "<1 mW ... >90%" is text and must survive
+_TAG = re.compile(r"""<\?[^<>]*\?>|<!--.*?-->|</?[A-Za-z][\w:.-]*(?:\s+[\w:.-]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s<>"']+))*\s*/?>""")
 
 
 def _sha(obj):
@@ -28,9 +30,10 @@ def normalize(text):
     """Strip markup and unify the spellings the rules rely on."""
     if not text:
         return ""
-    s = re.sub(r"<[^>]+>", " ", text)
+    s = _TAG.sub(" ", text)
     s = html.unescape(html.unescape(s))
     s = s.translate(_DASHES)
+    s = re.sub(r"(?<=[A-Za-z]{2})×(?=[A-Za-z])", " x ", s)       # LUTs×s must not become the word "LUTsxs"
     s = s.replace("µ", "u").replace("μ", "u").replace("×", "x")
     s = re.sub(r"Δ\s*-?\s*Σ", "delta-sigma", s)
     s = re.sub(r"Σ\s*-?\s*Δ", "sigma-delta", s)

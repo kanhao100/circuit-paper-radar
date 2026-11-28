@@ -15,7 +15,7 @@ import json
 import os
 import re
 
-from . import changelog, classcache, feeds, util
+from . import changelog, classcache, feeds, textfix, util
 from .classify import Rules
 from .store import Store, shard_of
 
@@ -78,10 +78,28 @@ def stamp_assets():
                 fh.write(s2)
 
 
+def popup_notice():
+    """meta.json's popup notice from config/notice.yaml, or None while it is off (no id, or no text)."""
+    n = util.load_yaml("notice.yaml") if os.path.exists(os.path.join(util.CONFIG, "notice.yaml")) else None
+    if not n or not n.get("id"):
+        return None
+    zh, en = n.get("zh") or {}, n.get("en") or {}
+
+    def both(k):          # a language left empty shows the other one's text
+        a, b = (str(x.get(k) or "").strip() for x in (zh, en))
+        return {"zh": a or b, "en": b or a}
+    title, body = both("title"), both("body")
+    if not (title["zh"] or body["zh"]):
+        return None
+    return {"id": str(n["id"]), "title": title, "body": body, "link": str(n.get("link") or ""),
+            "linkText": both("link_text")}
+
+
 def readme_coverage(venues, st):
-    """Rewrite the coverage tables in README.md (between the coverage markers): papers per year for every venue,
-    one table per topic group, journals by the year papers went online, conferences by edition (upcoming editions
-    from the conference program included). Runs on every build, so the weekly run keeps README current."""
+    """Rewrite the coverage tables in README.md (between the coverage markers): short name, full name and number of
+    papers for every venue, one table per topic group. No column per year: that many columns read badly on GitHub.
+    Counted from 2018, conferences by edition (upcoming editions from the conference program included).
+    Runs on every build, so the weekly run keeps README current."""
     p = os.path.join(util.ROOT, "README.md")
     start, end = "<!-- coverage:start -->", "<!-- coverage:end -->"
     if not os.path.exists(p):
@@ -92,20 +110,16 @@ def readme_coverage(venues, st):
         return
     en = (util.load_yaml("en.yaml") or {}).get("names", {}) if os.path.exists(os.path.join(util.CONFIG, "en.yaml")) else {}
     per = {v["short"]: (st["conf_year"] if v["kind"] == "conference" else st["venue_year"]).get(v["short"], {}) for v in venues}
-    years = sorted({y for d in per.values() for y in d if y.isdigit() and int(y) >= 2018})
-    total = sum(sum(d.get(y, 0) for y in years) for d in per.values())
-    out = [f"**{len(venues)} venues · {total:,} papers.** Journals are counted by the year papers went online, "
-           "conferences by edition; upcoming editions come from the conference program. Updated automatically every week.", ""]
+    papers = {s: sum(n for y, n in d.items() if y.isdigit() and int(y) >= 2018) for s, d in per.items()}
+    out = [f"**{len(venues)} venues · {sum(papers.values()):,} papers** since 2018, including upcoming conference "
+           "papers already listed in the program. Updated automatically every week.", ""]
     for g in dict.fromkeys(v["group"] for v in venues):
         out += [f"#### {en.get(g, g)}", "",
-                "| Venue | " + " | ".join(years) + " | Total |",
-                "|:--|" + "--:|" * (len(years) + 1)]
+                "| Venue | Full name | Papers |",
+                "|:--|:--|--:|"]
         for v in (x for x in venues if x["group"] == g):
-            d = per[v["short"]]
-            cells = [f"{d[y]:,}" if d.get(y) else "–" for y in years]
             kind = " *(conference)*" if v["kind"] == "conference" else ""
-            name = "" if v["name"] == v["short"] else " " + v["name"]   # Nature, Science: the short name is the full name
-            out.append(f"| **{v['short']}**{name}{kind} | " + " | ".join(cells) + f" | {sum(d.get(y, 0) for y in years):,} |")
+            out.append(f"| **{v['short']}** | {v['name']}{kind} | {papers[v['short']]:,} |")
         out.append("")
     new = s[:s.index(start) + len(start)] + "\n" + "\n".join(out) + s[s.index(end):]
     if new != s:
@@ -153,6 +167,9 @@ def build(verify=False):
     index, details = [], {}
     listed = {v["short"] for v in venues}
     recs = [r for r in store.records() if r.get("venue") in listed]   # venues removed from venues.yaml are not shown
+    # publisher TeX in titles and abstracts -> plain text (radar/textfix.py). Copies: the archive keeps the original.
+    # Everything below reads these, so tagging, the site, the RIS export and the feeds all get the same text.
+    recs = [textfix.clean_record(r) for r in recs]
     closed = set(util.load_yaml("general.yaml").get("abstract_closed") or []) if os.path.exists(os.path.join(util.CONFIG, "general.yaml")) else set()
     results = classcache.run(rules, recs, verify=verify)
     ver = versions_map(store, listed)
@@ -264,6 +281,7 @@ def build(verify=False):
             "venues": [dict({k: v.get(k, "") for k in ("short", "name", "group", "publisher", "desc", "kind", "general", "month", "note")},
                             **rated.get(v["short"], {})) for v in venues],
             "ratings": grades, "rating_extra": rating_extra,
+            "notice": popup_notice(),   # config/notice.yaml; null while no notice is on
             # public address (config/feeds.yaml site_url): the list page's "Ask AI" prompt points agents at its llms.txt
             "site_url": (util.load_yaml("feeds.yaml").get("site_url") or "") if os.path.exists(os.path.join(util.CONFIG, "feeds.yaml")) else "",
             "repo": util.SETTINGS.get("repo", ""), "commit": commit_id(),   # shown at the bottom of the overview

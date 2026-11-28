@@ -42,6 +42,8 @@ names:
   FPGA/可重构计算: FPGA / reconfigurable computing
   器件/工艺: Devices / process technology
   显示驱动: Display drivers
+  Chiplet/先进封装/3D IC: Chiplets / advanced packaging / 3D IC
+  具身智能与机器人: Embodied AI and robotics
   # signal
   ECoG/颅内EEG: ECoG / intracranial EEG
   神经电生理(侵入式): Invasive neural recording
@@ -178,6 +180,9 @@ area_desc:
   FPGA/可重构计算: FPGA architecture and CAD, accelerators and systems on FPGAs, HLS, CGRAs and other reconfigurable computing
   器件/工艺: Transistor and process technology (FinFET, GAA, CFET, FD-SOI), device modeling, back-end interconnect, layout effects, 3D, wafer-scale and heterogeneous integration
   显示驱动: 'Display driver and pixel circuits: AMOLED, micro-LED and LCD driving and compensation'
+  LLM/大模型: 'Work on large language models: chips, accelerators, architecture, inference and training systems for them, the models and algorithms themselves, LLMs for RTL, verification and EDA, and evaluations of LLMs on hardware tasks. Passing mentions in an introduction are not meant to count'
+  Chiplet/先进封装/3D IC: 'Chiplets, 2.5D/3D integration and advanced packaging: interposers, die-to-die links (UCIe etc.), hybrid bonding, TSVs, wafer-scale integration, and their thermal, signal-integrity, test, cost and design-automation work'
+  具身智能与机器人: 'Research serving robots and autonomous machines: embodied AI, VLA (vision-language-action) models, robotics, SLAM and visual odometry, motion planning, and the perception, navigation, control and computing of self-driving cars and drones. Hardware is not required; drones used only as communication nodes or data collectors do not count'
 
 venue_desc:
   JSSC: Top chip-design journal; often extended ISSCC papers

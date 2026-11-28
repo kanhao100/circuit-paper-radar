@@ -15,12 +15,16 @@ What triggers what:
   anything else (tag names, descriptions, dimensions, site code)
       -> nothing is re-run; names are looked up at build time
 
+The regex pass runs in several processes when many papers need it (from scratch, or after a tag's patterns change).
+Set RADAR_JOBS=1 to force a single process.
+
 `verify=True` also classifies every paper from scratch and reports any difference (should be none).
 """
 import hashlib
 import json
 import os
 import time
+from concurrent.futures import ProcessPoolExecutor
 
 from . import classify as C
 from . import util
@@ -29,6 +33,45 @@ DIR = os.path.join(util.ROOT, ".cache")
 PATH = os.path.join(DIR, "classify.json")
 CHANGES = os.path.join(DIR, "last-changes.json")
 VERSION = 1
+PARALLEL_MIN = 2000          # fewer papers than this: one process (starting workers costs more than it saves)
+MAX_JOBS = 16
+
+
+def _jobs():
+    env = os.environ.get("RADAR_JOBS", "")
+    if env.isdigit():
+        return max(1, int(env))
+    return min(MAX_JOBS, os.cpu_count() or 1)
+
+
+_worker_rules = None
+
+
+def _init_worker(rules):
+    global _worker_rules
+    _worker_rules = rules
+
+
+def _scan(task, rules=None):
+    """The expensive part for one paper. only=None: all tags plus process nodes; else just those tags."""
+    title, abstract, only = task
+    rules = rules or _worker_rules
+    tn, an = C.normalize(title), C.normalize(abstract or "")
+    if only is None:
+        return rules.base(tn, an), rules.tech_nodes(tn + " . " + an)
+    return rules.base(tn, an, only=only), None
+
+
+def _scan_all(rules, tasks):
+    """(_scan() of every task in task order, number of processes used)."""
+    jobs = _jobs()
+    if jobs > 1 and len(tasks) >= PARALLEL_MIN:
+        try:
+            with ProcessPoolExecutor(max_workers=jobs, initializer=_init_worker, initargs=(rules,)) as pool:
+                return list(pool.map(_scan, tasks, chunksize=max(1, len(tasks) // (jobs * 20)))), jobs
+        except Exception as e:   # e.g. a script piped through stdin cannot start workers on Windows
+            print(f"classify: parallel run failed ({type(e).__name__}: {e}); using one process", flush=True)
+    return [_scan(t, rules) for t in tasks], 1
 
 
 def _code_key():
@@ -67,21 +110,29 @@ def run(rules, records, verify=False):
     recombine_all = (old.get("composite") != ckey) and not why
     n = {"reused": 0, "recombined": 0, "tag_rerun": 0, "new": 0, "text": 0}
     out, keep, changes = {}, {}, []
-    for r in records:
-        doi, h = r["doi"], paper_key(r)
+    records = list(records)
+    hashes = [paper_key(r) for r in records]
+    todo, tasks = [], []                                 # which papers need the regex pass, and what to run on each
+    for i, (r, h) in enumerate(zip(records, hashes)):
+        c = cached.get(r["doi"])
+        full = c is None or c["h"] != h
+        if full or rerun:
+            todo.append(i)
+            tasks.append((r.get("title"), r.get("abstract"), None if full else rerun))
+    results, jobs = _scan_all(rules, tasks)
+    scanned = dict(zip(todo, results))
+    for i, (r, h) in enumerate(zip(records, hashes)):
+        doi = r["doi"]
         c = cached.get(doi)
         if c is None or c["h"] != h:
-            tn, an = C.normalize(r.get("title")), C.normalize(r.get("abstract") or "")
-            base = rules.base(tn, an)
-            nodes = rules.tech_nodes(tn + " . " + an)
+            base, nodes = scanned[i]
             tags, tier = rules.resolve(base, r.get("venue"))
             n["new" if c is None else "text"] += 1
         else:
             base = set(c["b"]) & pkeys.keys()
             nodes = c["n"]
             if rerun:
-                tn, an = C.normalize(r.get("title")), C.normalize(r.get("abstract") or "")
-                base = (base - rerun) | rules.base(tn, an, only=rerun)
+                base = (base - rerun) | scanned[i][0]
                 n["tag_rerun"] += 1
             if recombine_all or base != set(c["b"]):
                 tags, tier = rules.resolve(base, r.get("venue"))
@@ -112,6 +163,8 @@ def run(rules, records, verify=False):
         msg = (f"{n['reused']} reused, {n['new']} new, {n['text']} with changed title/abstract"
                + (f", {len(rerun)} changed tag(s) re-run on {n['tag_rerun']} papers" if rerun else "")
                + (f", combine step redone for {n['recombined']}" if n["recombined"] else ""))
+    if jobs > 1:
+        msg += f" ({len(tasks)} papers scanned by {jobs} processes)"
     print(f"classify: {msg}; results changed for {len(changes)} papers "
           f"(tier {sum(1 for c in changes if c['tier_from'] != c['tier_to'])}) [{time.time() - t0:.1f}s]", flush=True)
     if rerun:

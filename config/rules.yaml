@@ -604,6 +604,33 @@ tags:
       - {re: 'displays?\b|amoled|\boled|micro-?leds?|pixel circuits?|source drivers?|gate drivers? (?:on array|in panel)|\bgoa\b|\bltps\b|tft-lcd|backplanes?', title_only: true}
       - 'amoled|\boled|micro-?leds?|pixel circuits?|display (?:drivers?|panels?|driving)|source drivers?|gate driver on array|\bgoa\b|\bltps\b|tft-lcd|luminance|threshold voltage compensation|mura'
 
+  - id: area/llm
+    dim: area
+    name: LLM/大模型
+    desc: '和大语言模型有关的研究：为大模型做的芯片、加速器、体系结构、推理和训练系统，模型和算法本身，用大模型做 RTL、验证和 EDA，以及评测大模型做硬件任务的能力。只在引言里提一句的不算'
+    ci:
+      - {re: '\bllms?\b|large[- ]language[- ]models?|language models?\b|\bvlms?\b|vision[- ]language models?|multimodal large|\bgpt\b|\b\w+llms?\b|\bllm4\w+|retrieval[- ]augmented generation|\bqwen|deepseek', title_only: true}
+      - 'chatgpt|\bgpt-?[2-5]\b|\bllama[- ]?(?:\d|models?)|speculative decoding|kv[- ]cache|\bqwen|deepseek-?(?:v\d|r\d|moe)'
+      - 'llms?[- ](?:inference|training|serving|decoding|accelerat\w*|workloads?|agents?|applications?|deployments?|fine-?tuning|quantization|pruning|compression|execution|generat\w*|based|driven|aided|assisted|powered|guided|enabled|empowered|generated)|large[- ]language[- ]model(?: \(llms?\))?[- ](?:inference|training|serving|decoding|accelerat\w*|workloads?|agents?|based|driven|aided|assisted|powered|guided|enabled|empowered|generated)|(?:leverag\w+|utili[sz]\w+|using|employ\w+|harness\w+|fine-?tun\w+|prompt\w+|serv\w+|accelerat\w+|quantiz\w+|train\w+|deploy\w+|run(?:ning)?) (?:an? |the )?(?:\w+ ){0,2}?(?:llms?\b|large[- ]language[- ]models?)|inference (?:of|for) (?:\w+ ){0,2}?(?:llms?\b|large[- ]language[- ]models?)'
+      - {re: '\bllms?\b|large[- ]language[- ]models?', only_if: 'llms?[- ](?:inference|training|serving|decoding|accelerat\w*|workloads?|agents?|applications?|deployments?|fine-?tuning|quantization|pruning|compression|execution|generat\w*|based|driven|aided|assisted|powered|guided|enabled|empowered|generated)|large[- ]language[- ]model(?: \(llms?\))?[- ](?:inference|training|serving|decoding|accelerat\w*|workloads?|agents?|based|driven|aided|assisted|powered|guided|enabled|empowered|generated)|(?:leverag\w+|utili[sz]\w+|using|employ\w+|harness\w+|fine-?tun\w+|prompt\w+|serv\w+|accelerat\w+|quantiz\w+|train\w+|deploy\w+|run(?:ning)?) (?:an? |the )?(?:\w+ ){0,2}?(?:llms?\b|large[- ]language[- ]models?)|inference (?:of|for) (?:\w+ ){0,2}?(?:llms?\b|large[- ]language[- ]models?)|chatgpt|\bgpt-?[2-5]\b|\bllama[- ]?(?:\d|models?)|speculative decoding|kv[- ]cache|\bqwen|deepseek-?(?:v\d|r\d|moe)'}
+
+  - id: area/chiplet
+    dim: area
+    name: Chiplet/先进封装/3D IC
+    desc: 'Chiplet、2.5D/3D 集成与先进封装：interposer、die-to-die 互连（UCIe 等）、混合键合、TSV、晶圆级集成，以及它们的热、信号完整性、测试、成本和设计自动化'
+    ci:
+      - 'chiplets?\b|2\.5-?d (?:ics?|integrat\w*|packag\w*|systems?|interposers?)|3-?d[- ]?ics?\b|3-?d integrated circuits?|interposers?\b|die-to-die(?! (?:process )?(?:variations?|mismatch|spread|variability|fluctuations?))|\bd2d (?:interfaces?|links?|interconnects?|transceivers?|phy)\b|\bucie\b|hybrid bonding|through-silicon[- ]vias?|\btsvs?\b|advanced packaging|wafer[- ]scale (?:chips?|processors?|engines?|systems?|comput\w*|architectures?|ai|accelerat\w*|switch\w*)|face-to-face (?:bond\w*|stack\w*|3-?d)|monolithic 3-?d (?:ics?|integrat\w*)|multi-die|2\.5-?d/3-?d|3-?d stack(?:ed|ing) (?:ics?|dies?|chips?|logic|dram|sram|memor\w*|processors?|accelerat\w*)'
+      - {re: '2\.5-?d\b|wafer[- ]scale packag\w*|die-to-wafer|wafer-to-wafer|systems?-in-packages?|foveros|\bntsvs?\b|heterogeneous integration|monolithic 3-?d|3-?d integration|3-?d stack\w*', title_only: true}
+
+  - id: area/embodied
+    dim: area
+    name: 具身智能与机器人
+    desc: '服务于机器人和自主移动机器的研究：具身智能、VLA（视觉-语言-动作）模型、机器人、SLAM 和视觉里程计、运动规划，以及自动驾驶和无人机自身的感知、导航、控制与计算。不要求做硬件；无人机只当通信节点或数据采集工具的不算'
+    ci:
+      - {re: '\bembodied\b(?! (?:carbon|emissions?|energy|footprint|by|in\b))|\b(?:neuro|micro|bio)?robot(?:s|ic|ics)?\b|\bv-?slam\b|\bslam\b|humanoid|(?:robot|redundant|mobile|continuum|parallel|flexible) manipulators?\b|manipulators? (?:control|kinematics?|motion)|(?:control|kinematics?) of (?:\w+[- ]){0,3}manipulators?\b|quadruped\w*|\bvlas?\b(?=.*(?:robot|embodied|action))|\bvla (?:models?|inference|accelerat\w*)', title_only: true}
+      - {re: '\buavs?\b|\bdrones?\b', unless: 'uav[- ](?:assisted|aided|enabled|mounted|relay\w*)|base stations?|crowdsens\w*|data (?:collection|harvesting)|air-to-ground|wireless (?:communication|network)s?|mobile edge computing', title_only: true}
+      - {re: 'vision[- ]language[- ]action|embodied (?:ai\b|artificial intelligence|agents?|intelligen\w*|systems?|comput\w*|tasks?)|\bslam\b|simultaneous localization and mapping|visual(?:[- ]inertial)? odometry|motion planning|path planning|autonomous (?:driving|vehicles?|navigation|robots?|machines?)|self-driving|robot(?:ic)? (?:control|manipulat\w*|perception|navigation|tasks?|arms?|policy|policies|localization|motion|learning)|humanoid robots?|quadruped\w* robots?|legged robots?|mobile robots?', unless: '\buavs?\b.*(?:uav[- ](?:assisted|aided|enabled|mounted|relay\w*)|base stations?|crowdsens\w*|data (?:collection|harvesting)|air-to-ground|wireless (?:communication|network)s?|mobile edge computing)'}
+
 # ───────────────────────────── signal ─────────────────────────────
   - id: signal/ecg
     dim: signal
