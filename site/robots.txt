@@ -1,0 +1,8 @@
+# Circuit Paper Radar welcomes search engines and AI crawlers.
+# Note: crawlers read robots.txt only at the root of a host, so on kanhao100.github.io/circuit-paper-radar/ this file
+# is not consulted (no robots.txt at the host root means everything may be crawled). It takes effect if the site
+# moves to its own domain.
+User-agent: *
+Allow: /
+
+Sitemap: https://kanhao100.github.io/circuit-paper-radar/sitemap.xml

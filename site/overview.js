@@ -126,27 +126,79 @@ $("venueAll").addEventListener("click", () => {
 });
 
 // this site's venue ratings (config/ratings.yaml via meta.ratings and venue.rating / rnote): one row per grade
-function renderRatings(meta, stats) {
+// Ratings: this site's grades, overridden by the reader's own adjustments (MY_GRADES in i18n.js, kept in this browser).
+// "调整我的评级" switches the pills from links to movable items: drag them to another grade, or tap a pill and then a grade.
+let RATE = { meta: null, stats: null, edit: false, picked: null };
+function renderRatings(meta = RATE.meta, stats = RATE.stats) {
+  RATE.meta = meta; RATE.stats = stats;
   const grades = meta.ratings || [];
   if (!grades.length) { $("rating").hidden = true; return; }
-  const en = LANG === "en";
+  const en = LANG === "en", edit = RATE.edit;
   const note = v => (en ? v.rnote_en : v.rnote) || "";
-  const pill = v => `<a class="chip" href="index.html?venue=${encodeURIComponent(v.short)}&${ALL}" title="${esc(v.name + (note(v) ? "\n" + note(v) : ""))}">${esc(v.short)}<span class="n">${(stats.venue_totals[v.short] || {}).n || 0}</span></a>`;
+  const tip = v => v.name + (note(v) ? "\n" + note(v) : "") + (MY_GRADES[v.short] ? "\n" + t("你调整过（默认：{s}）", { s: v.rating }) : "");
+  const cls = v => (MY_GRADES[v.short] ? " mine" : "") + (RATE.picked === v.short ? " picked" : "");
+  const n = v => `<span class="n">${(stats.venue_totals[v.short] || {}).n || 0}</span>`;
+  const pill = v => edit
+    ? `<span class="chip rpill${cls(v)}" draggable="true" data-short="${esc(v.short)}" title="${esc(tip(v))}">${esc(v.short)}${n(v)}</span>`
+    : `<a class="chip${cls(v)}" href="index.html?venue=${encodeURIComponent(v.short)}&${ALL}" title="${esc(tip(v))}">${esc(v.short)}${n(v)}</a>`;
   // venues this site does not collect (meta.rating_extra): reference only, no link or count
-  const xpill = v => `<span class="chip ext" title="${esc(v.name + (note(v) ? "\n" + note(v) : ""))}">${esc(v.short)}</span>`;
+  const xpill = v => `<span class="chip ext${edit ? " rpill" : ""}${cls(v)}"${edit ? ` draggable="true" data-short="${esc(v.short)}"` : ""} title="${esc(tip(v))}">${esc(v.short)}</span>`;
   const part = (label, vs, f = pill) => vs.length ? `<span class="vkind">${label}</span>${vs.map(f).join("")}` : "";
   // compact: badge (its description on hover) + pills (each venue's reason on hover)
-  const row = (badge, desc, vs, xs = []) => `<div class="rrow"><span class="grade g-${esc(badge.replace("+", "p"))}" title="${esc(desc)}">${esc(badge)}</span>
+  const row = (badge, desc, vs, xs = []) => `<div class="rrow${edit ? " droppable" : ""}" data-grade="${esc(badge)}"><span class="grade ${gradeCls(badge)}" title="${esc(desc)}">${esc(badge)}</span>
       <div class="vchips">${part(t("期刊"), vs.filter(v => v.kind !== "conference"))}${part(t("会议"), vs.filter(v => v.kind === "conference"))}${part(t("本站不收录"), xs, xpill)}</div></div>`;
   const known = new Set(grades.map(g => g.grade));
-  const unrated = meta.venues.filter(v => !known.has(v.rating));
+  const unrated = meta.venues.filter(v => !known.has(gradeOf(v)));
   const extra = meta.rating_extra || [];
   // within a grade, the order of config/ratings.yaml
   const byOrder = (a, b) => (a.rorder ?? 1e9) - (b.rorder ?? 1e9);
-  $("ratingRows").innerHTML = grades.map(g => row(g.grade, en ? g.desc_en : g.desc, meta.venues.filter(v => v.rating === g.grade).sort(byOrder),
-                                                  extra.filter(v => v.rating === g.grade).sort(byOrder))).join("")
+  $("ratingRows").innerHTML = grades.map(g => row(g.grade, en ? g.desc_en : g.desc, meta.venues.filter(v => gradeOf(v) === g.grade).sort(byOrder),
+                                                  extra.filter(v => gradeOf(v) === g.grade).sort(byOrder))).join("")
     + (unrated.length ? row("—", t("未评级"), unrated) : "");
+  const mine = Object.keys(MY_GRADES).length > 0;
+  $("myGradesNote").hidden = $("gradeReset").hidden = !mine;
+  $("gradeEdit").textContent = edit ? t("完成") : t("调整我的评级");
+  $("gradeEditHint").hidden = !edit;
+  $("ratingRows").classList.toggle("editing", edit);
 }
+function moveGrade(short, grade) {
+  const v = RATE.meta.venues.find(x => x.short === short) || (RATE.meta.rating_extra || []).find(x => x.short === short);
+  if (!v || !grade || grade === "—") return;
+  if (grade === v.rating) delete MY_GRADES[short]; else MY_GRADES[short] = grade;
+  saveMyGrades();
+  RATE.picked = null;
+  renderRatings();
+}
+$("gradeEdit").addEventListener("click", () => { RATE.edit = !RATE.edit; RATE.picked = null; renderRatings(); });
+$("gradeReset").addEventListener("click", () => { MY_GRADES = {}; saveMyGrades(); RATE.picked = null; renderRatings(); });
+$("ratingRows").addEventListener("dragstart", e => {
+  const p = e.target.closest(".rpill");
+  if (!p) return;
+  e.dataTransfer.setData("text/plain", p.dataset.short);
+  e.dataTransfer.effectAllowed = "move";
+});
+$("ratingRows").addEventListener("dragover", e => {
+  const r = RATE.edit && e.target.closest(".rrow");
+  if (!r) return;
+  e.preventDefault();
+  document.querySelectorAll("#ratingRows .rrow.over").forEach(x => x !== r && x.classList.remove("over"));
+  r.classList.add("over");
+});
+$("ratingRows").addEventListener("dragleave", e => { const r = e.target.closest(".rrow"); if (r && !r.contains(e.relatedTarget)) r.classList.remove("over"); });
+$("ratingRows").addEventListener("drop", e => {
+  const r = RATE.edit && e.target.closest(".rrow");
+  if (!r) return;
+  e.preventDefault();
+  moveGrade(e.dataTransfer.getData("text/plain"), r.dataset.grade);
+});
+// tap to pick a venue, tap a grade to put it there (touch screens have no drag and drop)
+$("ratingRows").addEventListener("click", e => {
+  if (!RATE.edit) return;
+  const p = e.target.closest(".rpill");
+  if (p) { RATE.picked = RATE.picked === p.dataset.short ? null : p.dataset.short; renderRatings(); return; }
+  const r = e.target.closest(".rrow");
+  if (r && RATE.picked) moveGrade(RATE.picked, r.dataset.grade);
+});
 
 // area cards: start folded, same pattern as the venue groups
 const openAreas = new Set();
@@ -188,7 +240,14 @@ const fmtTime = s => {   // UTC "2026-11-27T14:28Z" -> reader's local "2026-11-2
   const p = n => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
 };
+// the reader's time zone, e.g. "UTC+8", shown in the log's time column header (times are converted to local time)
+const tzLabel = () => {
+  const m = -new Date().getTimezoneOffset(), h = Math.floor(Math.abs(m) / 60), mm = Math.abs(m) % 60;
+  return "UTC" + (m ? (m > 0 ? "+" : "−") + h + (mm ? ":" + String(mm).padStart(2, "0") : "") : "");
+};
 function renderLog(log) {
+  const th = document.querySelector(".logt thead th");
+  if (th) th.textContent = `${t("时间")}（${tzLabel()}）`;
   if (!log.length) { $("logRows").innerHTML = `<tr><td class="l hint" colspan="6">${t("还没有更新记录。")}</td></tr>`; return; }
   $("logRows").innerHTML = log.map((e, i) => {
     const per = Object.entries(e.per_venue || {});
@@ -310,7 +369,7 @@ function render(meta, stats) {
     t("综合期刊（Nature Communications 等 8 本）：每周在 OpenAlex 上按关键词检索最近 30 天，只收命中电路、体系结构、SNN/神经形态等方向的论文。"),
     t("会议：论文目录来自 dblp，一年一届，需要每年用新的 dblp 全库文件导入一次（见上面的会议表）；dblp 没有收录的届次从 Crossref 补。"),
     t("摘要：出版社在 Crossref 里提供了就直接用；没有的去 OpenAlex 按 DOI 补拿。首次见到后 8 周内每次更新都重试，之后每月一次，满一年仍没有就只按标题打标签。Springer Nature 订阅刊的摘要出版社不开放，只按标题打标签。"),
-    t("分类、领域和方向档由关键词规则自动判断。改了规则以后，只重新计算受影响的部分。"),
+    SHOW_TIERS ? t("分类、领域和方向档由关键词规则自动判断。改了规则以后，只重新计算受影响的部分。") : t("分类和领域由关键词规则自动判断。改了规则以后，只重新计算受影响的部分。"),
     esc(t("已运行 {n} 次，最近一次 {d}。", { n: runs.length, d: runs[0] ? runs[0].date : "—" })),
   ].map(x => `<li>${x}</li>`).join("");
 }

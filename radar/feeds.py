@@ -60,12 +60,12 @@ def entered(x, r, today, grace):
 
 
 LABELS = {
-    "zh": {"online": "上线", "authors": "作者", "more": "等 {n} 人", "tier": "方向档", "ab_wait": "摘要还没有取到（两周内没补到），请看出版社页面。",
+    "zh": {"online": "上线", "authors": "作者", "more": "等 {n} 人", "ab_wait": "摘要还没有取到（两周内没补到），请看出版社页面。",
            "ab_closed": "出版社没有开放这篇的摘要，请看出版社页面。", "view": "在电路论文雷达里查看", "doi": "出版社页面",
            "matched": "筛入", "site": "电路论文雷达", "edition": "{v} {y}：已收录 {n} 篇",
            "edition_desc": "{name} {y} 的论文目录已经收录，共 {n} 篇。", "edition_link": "在电路论文雷达里看这一届的论文",
            "desc": "每周更新的电路、体系结构、EDA 与 FPGA 新论文（{name}）。没有摘要的论文会等补到摘要再推送，最多等两周。"},
-    "en": {"online": "Online", "authors": "Authors", "more": "et al. ({n} authors)", "tier": "Tier", "ab_wait": "Abstract not available yet (none within two weeks); see the publisher's page.",
+    "en": {"online": "Online", "authors": "Authors", "more": "et al. ({n} authors)", "ab_wait": "Abstract not available yet (none within two weeks); see the publisher's page.",
            "ab_closed": "The publisher does not release this abstract; see the publisher's page.", "view": "View in Circuit Paper Radar", "doi": "Publisher's page",
            "matched": "Matched", "site": "Circuit Paper Radar", "edition": "{v} {y}: {n} papers listed",
            "edition_desc": "The paper list of {name} {y} is now in the catalogue: {n} papers.", "edition_link": "See this edition's papers in Circuit Paper Radar",
@@ -197,7 +197,7 @@ def _feed(f, lang, name, papers, editions, site, today, cfg, by_doi, vmap, en, d
             ab = f"<p><i>{_x(L['ab_wait'])}</i></p>"
         meta = [f"<b>{_x(x['v'])}</b>", _x(ven.get("name", "")), f"{L['online']} {_x(x.get('d'))}"] + ([_x(x["vi"])] if x.get("vi") else [])
         parts = [f"<p>{' · '.join(m for m in meta if m)}</p>", f"<p>{_x(L['authors'])}: {_x(shown)}</p>"]
-        tagline = " · ".join(s for s in (f"{_x(L['tier'])} {_x(nm(x['tier']))}" if x.get("tier") and x["tier"] != "其他" else "", _x(areas)) if s)
+        tagline = _x(areas)   # 方向档 (tiers) are the owner's own priorities: never in the feeds
         if tagline:
             parts.append(f"<p>{tagline}</p>")
         if dims:

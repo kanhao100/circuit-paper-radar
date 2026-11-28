@@ -54,6 +54,89 @@ def versions_map(store, listed):
     return out
 
 
+ASSETS = ("style.css", "i18n.js", "query.js", "app.js", "overview.js")
+
+
+def stamp_assets():
+    """Write ?v=<content hash> after the site's own CSS/JS in the HTML pages. A browser then fetches a file again
+    exactly when it changed, instead of pairing a new page with a cached old script. Run on every build, so the
+    stamps in git match the committed files; a page edit with no asset change leaves the HTML untouched."""
+    import hashlib
+    ver = {}
+    for a in ASSETS:
+        p = os.path.join(util.SITE, a)
+        if os.path.exists(p):
+            with open(p, "rb") as fh:
+                ver[a] = hashlib.sha1(fh.read()).hexdigest()[:8]
+    pat = re.compile(r'(src|href)="(' + "|".join(re.escape(a) for a in ver) + r')(?:\?v=[0-9a-f]+)?"')
+    for page in glob.glob(os.path.join(util.SITE, "*.html")):
+        with open(page, encoding="utf-8") as fh:
+            s = fh.read()
+        s2 = pat.sub(lambda m: f'{m[1]}="{m[2]}?v={ver[m[2]]}"', s)
+        if s2 != s:
+            with open(page, "w", encoding="utf-8", newline="\n") as fh:
+                fh.write(s2)
+
+
+def readme_coverage(venues, st):
+    """Rewrite the coverage tables in README.md (between the coverage markers): papers per year for every venue,
+    one table per topic group, journals by the year papers went online, conferences by edition (upcoming editions
+    from the conference program included). Runs on every build, so the weekly run keeps README current."""
+    p = os.path.join(util.ROOT, "README.md")
+    start, end = "<!-- coverage:start -->", "<!-- coverage:end -->"
+    if not os.path.exists(p):
+        return
+    with open(p, encoding="utf-8") as fh:
+        s = fh.read()
+    if start not in s or end not in s:
+        return
+    en = (util.load_yaml("en.yaml") or {}).get("names", {}) if os.path.exists(os.path.join(util.CONFIG, "en.yaml")) else {}
+    per = {v["short"]: (st["conf_year"] if v["kind"] == "conference" else st["venue_year"]).get(v["short"], {}) for v in venues}
+    years = sorted({y for d in per.values() for y in d if y.isdigit() and int(y) >= 2018})
+    total = sum(sum(d.get(y, 0) for y in years) for d in per.values())
+    out = [f"**{len(venues)} venues · {total:,} papers.** Journals are counted by the year papers went online, "
+           "conferences by edition; upcoming editions come from the conference program. Updated automatically every week.", ""]
+    for g in dict.fromkeys(v["group"] for v in venues):
+        out += [f"#### {en.get(g, g)}", "",
+                "| Venue | " + " | ".join(years) + " | Total |",
+                "|:--|" + "--:|" * (len(years) + 1)]
+        for v in (x for x in venues if x["group"] == g):
+            d = per[v["short"]]
+            cells = [f"{d[y]:,}" if d.get(y) else "–" for y in years]
+            kind = " *(conference)*" if v["kind"] == "conference" else ""
+            name = "" if v["name"] == v["short"] else " " + v["name"]   # Nature, Science: the short name is the full name
+            out.append(f"| **{v['short']}**{name}{kind} | " + " | ".join(cells) + f" | {sum(d.get(y, 0) for y in years):,} |")
+        out.append("")
+    new = s[:s.index(start) + len(start)] + "\n" + "\n".join(out) + s[s.index(end):]
+    if new != s:
+        with open(p, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(new)
+
+
+def write_sitemap(site_url, day):
+    """site/sitemap.xml for search engines (generated on every build, not in git): the three pages, modified today."""
+    if not site_url:
+        return
+    base = site_url.rstrip("/") + "/"
+    urls = "".join(f"  <url><loc>{u}</loc><lastmod>{day}</lastmod></url>\n"
+                   for u in (base, base + "overview.html", base + "help.html"))
+    with open(os.path.join(util.SITE, "sitemap.xml"), "w", encoding="utf-8", newline="\n") as fh:
+        fh.write('<?xml version="1.0" encoding="UTF-8"?>\n'
+                 '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + "</urlset>\n")
+
+
+def commit_id():
+    """Short id of the commit the site is built from (GitHub Actions: GITHUB_SHA; locally: git HEAD), or ''."""
+    if os.environ.get("GITHUB_SHA"):
+        return os.environ["GITHUB_SHA"][:7]
+    try:
+        import subprocess
+        return subprocess.run(["git", "rev-parse", "--short=7", "HEAD"], cwd=util.ROOT, capture_output=True,
+                              text=True, check=True).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return ""
+
+
 def build(verify=False):
     rules, store = Rules(), Store()
     vy = util.load_yaml("venues.yaml")
@@ -181,6 +264,9 @@ def build(verify=False):
             "venues": [dict({k: v.get(k, "") for k in ("short", "name", "group", "publisher", "desc", "kind", "general", "month", "note")},
                             **rated.get(v["short"], {})) for v in venues],
             "ratings": grades, "rating_extra": rating_extra,
+            # public address (config/feeds.yaml site_url): the list page's "Ask AI" prompt points agents at its llms.txt
+            "site_url": (util.load_yaml("feeds.yaml").get("site_url") or "") if os.path.exists(os.path.join(util.CONFIG, "feeds.yaml")) else "",
+            "repo": util.SETTINGS.get("repo", ""), "commit": commit_id(),   # shown at the bottom of the overview
             "runs": runs, "backfill_from": str(util.SETTINGS["backfill_from"]), "dblp": dblp_info, "procs": procs_info,
             "en": english_names(tagnames, tiers, rules, venues)}
     with open(os.path.join(OUT, "meta.json"), "w", encoding="utf-8", newline="\n") as fh:
@@ -191,8 +277,11 @@ def build(verify=False):
         st["conf_prog"] = conf_prog
         st["conf_listyears"] = {v: {y: ",".join(sorted(s)) for y, s in d.items()} for v, d in conf_listyears.items()}
         json.dump(st, fh, ensure_ascii=False)
+    readme_coverage(venues, st)
     print(f"build: {len(index)} papers, {sum(1 for d in details.values() for x in d.values() if x.get('ab'))} abstracts in {len(details)} month files")
     changelog.export(OUT)
+    stamp_assets()
+    write_sitemap(meta["site_url"], util.today().isoformat())
     feeds.write(index, {r["doi"]: r for r in recs}, venues, rules)
 
 

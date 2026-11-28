@@ -8,7 +8,10 @@ const EXP_DIMS = [["signal", "signal", "信号", true], ["task", "task", "任务
 const PAGE = 100;
 // recent: last 12 months (default); otherwise the years in `years`
 const st = { run: "all", abs: "all", hideExp: false, tier: "all", venues: new Set(), areas: new Set(), q: "", onlyCol: false, shown: PAGE,
-  recent: true, years: new Set(), absSearch: false };
+  recent: true, years: new Set(), absSearch: false,
+  sort: "new",       // new | old | grade | rel | venue
+  grade: "",         // "" or a grade: only venues rated this grade or higher (the reader's own adjustments count)
+  days: 0 };         // 7 or 30: only papers online in the last days before the data update
 let QF = null;          // compiled search query (query.js), null when the box is empty or the query has an error
 const ABM = new Set();  // months whose abstract file has been read into the rows (for "also search abstracts")
 let ABGEN = 0;
@@ -33,6 +36,7 @@ const LS = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode: keep in memory only */ } },
 };
+let SHOW_GRADES = LS.get("cpr.showgrades", false);   // venue grade after the venue name in the list (off by default)
 let COLS = LS.get("cpr.collections", null);
 if (!COLS || !COLS.lists || !Object.keys(COLS.lists).length) COLS = { active: t("默认收藏夹"), lists: { [t("默认收藏夹")]: [] } };
 if (!COLS.lists[COLS.active]) COLS.active = Object.keys(COLS.lists)[0];
@@ -55,8 +59,11 @@ function readParams() {
   const p = new URLSearchParams(location.search);
   if (p.get("venue")) p.get("venue").split(",").forEach(v => st.venues.add(v));
   if (p.get("area")) p.get("area").split(",").forEach(a => st.areas.add(a));
-  if (p.get("tier")) st.tier = p.get("tier");
+  if (p.get("tier") && SHOW_TIERS) st.tier = p.get("tier");   // tiers are hidden unless ?tiers=1 turned them on
   if (p.get("abs") === "1") st.absSearch = true;
+  if (["old", "grade", "rel", "venue"].includes(p.get("sort"))) st.sort = p.get("sort");
+  if (GRANK[p.get("grade")] !== undefined) st.grade = p.get("grade");
+  if (["7", "30"].includes(p.get("days"))) { st.days = +p.get("days"); st.recent = true; }
   if (p.get("q")) { st.q = p.get("q"); $("q").value = st.q; compileQuery(); }
   if (p.get("years")) {
     const ys = p.get("years") === "all" ? META.years.map(x => x.y) : p.get("years").split(",").filter(y => META.years.some(x => x.y === y));
@@ -209,6 +216,9 @@ function syncUrl() {
   const u = new URL(location.href);
   st.q ? u.searchParams.set("q", st.q) : u.searchParams.delete("q");
   st.absSearch ? u.searchParams.set("abs", "1") : u.searchParams.delete("abs");
+  st.sort !== "new" ? u.searchParams.set("sort", st.sort) : u.searchParams.delete("sort");
+  st.grade ? u.searchParams.set("grade", st.grade) : u.searchParams.delete("grade");
+  st.days ? u.searchParams.set("days", st.days) : u.searchParams.delete("days");
   history.replaceState(null, "", u);
 }
 async function searchChanged() {
@@ -219,7 +229,8 @@ async function searchChanged() {
 }
 function renderYears() {
   const chip = (attr, label, n, on, title) => `<button class="chip" ${attr} aria-pressed="${on}" title="${esc(title)}">${esc(label)}${n === "" ? "" : `<span class="n">${n}</span>`}</button>`;
-  $("yearChips").innerHTML = chip(`data-year="__recent"`, t("最近 12 个月"), "", st.recent && !st.onlyCol, t("{c} 以后上线的论文", { c: CUTOFF }))
+  $("yearChips").innerHTML = [7, 30].map(n => chip(`data-year="__d${n}"`, t("近 {n} 天", { n }), "", st.days === n && !st.onlyCol, t("数据更新前 {n} 天内上线的论文（{c} 起）", { n, c: dayCut(n) }))).join("")
+    + chip(`data-year="__recent"`, t("最近 12 个月"), "", st.recent && !st.days && !st.onlyCol, t("{c} 以后上线的论文", { c: CUTOFF }))
     + META.years.map(x => chip(`data-year="${esc(x.y)}"`, x.y, x.n, !st.recent && !st.onlyCol && st.years.has(x.y), t("{y} 年上线的论文；可多选", { y: x.y }))).join("")
     + chip(`data-year="__all"`, t("全部年份"), "", !st.recent && !st.onlyCol && st.years.size === META.years.length, t("载入全部年份，数据较大"));
   const ys = viewYears();
@@ -239,6 +250,8 @@ function match(r, ignore) {
     if (!a.some(x => st.areas.has(x)) && !(st.areas.has("__none") && !a.length)) return false;
   }
   if (st.onlyCol && !colSet().has(r.id)) return false;
+  if (st.days && !st.onlyCol && !(r.d && r.d >= dayCut(st.days))) return false;
+  if (ignore !== "grade" && st.grade && grank(r.v) > GRANK[st.grade]) return false;
   if (QF) { if (r._qg !== QGEN) { r._qg = QGEN; r._qr = QF.test(r); } if (!r._qr) return false; }
   return true;
 }
@@ -248,13 +261,13 @@ const filtered = () => DATA.filter(r => match(r));
 function renderLatest() {
   const run = META.runs[0];
   if (!run) return;
-  const ups = run.tier_changes.slice(0, 30).map(c => {
+  const ups = (SHOW_TIERS ? run.tier_changes : []).slice(0, 30).map(c => {
     const r = BYID[c.doi];
     return `<li><a href="https://doi.org/${esc(c.doi)}" target="_blank" rel="noopener">${esc(r ? r.t : c.doi)}</a>${t("：")}${esc(tierShort(c.from))} → ${esc(tierShort(c.to))}</li>`;
   }).join("");
   $("latest").innerHTML = `<h2>${esc(t("最近一次更新 {d}", { d: run.date }))}${run.backfill ? t("（首次回填）") : ""}</h2>
     <div class="stats"><span>${t("新增 <b>{n}</b> 篇", { n: run.new })}</span><span>${t("补到摘要 <b>{n}</b> 篇", { n: run.filled })}</span>
-    <span>${t("仍待补摘要 <b>{n}</b> 篇", { n: run.pending ?? "-" })}</span><span>${t("补到摘要后换档 <b>{n}</b> 篇", { n: run.tier_changes.length })}</span></div>
+    <span>${t("仍待补摘要 <b>{n}</b> 篇", { n: run.pending ?? "-" })}</span><span class="tier-only">${t("补到摘要后换档 <b>{n}</b> 篇", { n: run.tier_changes.length })}</span></div>
     ${ups ? `<ul class="ups">${ups}</ul>` : ""}
     ${run.errors.length ? `<p class="err">${t("本次有 {n} 处抓取出错，下次运行会自动重试：", { n: run.errors.length })}${esc(run.errors[0])}</p>` : ""}`;
   $("latest").hidden = false;
@@ -284,6 +297,10 @@ function renderControls() {
   }
   $("venueSummary").textContent = !st.venues.size ? t("全部 {n} 个", { n: META.venues.length }) : same(allJ) ? t("只看期刊（{n} 本）", { n: allJ.length })
     : same(allC) ? t("只看会议（{n} 个）", { n: allC.length }) : [...st.venues].join(t("、"));
+  if (st.grade) $("venueSummary").textContent += " · " + (st.grade === "SS" ? t("刊会评级 SS") : t("刊会评级 {g} 及以上", { g: st.grade }));
+  $("gradeRow").hidden = !SHOW_GRADES;        // the grade filter only shows with "在论文里显示刊会评级" on
+  $("gradeChips").innerHTML = [["", t("不限")], ["SS", "SS"], ["S", t("{g} 及以上", { g: "S" })], ["A+", t("{g} 及以上", { g: "A+" })], ["A", t("{g} 及以上", { g: "A" })], ["B", t("{g} 及以上", { g: "B" })]]
+    .map(([g, l]) => `<button class="chip" data-grade="${esc(g)}" aria-pressed="${st.grade === g}">${esc(l)}</button>`).join("");
 
   const forArea = DATA.filter(r => match(r, "area"));
   const ac = {}; let none = 0;
@@ -302,6 +319,14 @@ function renderControls() {
 // ---------- list ----------
 // papers from a conference program site have no DOI yet ("prog:..." ids): link to the program page instead
 const link = r => r.url || `https://doi.org/${r.id}`;
+// venue name in the meta line; with grades switched on, name and grade form one tag tinted in the grade's colour
+function venueTag(r, v) {
+  const name = `<span class="venue" title="${esc(v.name || "")}${r.cy ? " " + r.cy : ""}">${esc(r.v)}${r.cy ? `<span class="ed">'${String(r.cy).slice(2)}</span>` : ""}</span>`;
+  const g = SHOW_GRADES && gradeOf(v);
+  if (!g) return name;
+  const tip = MY_GRADES[r.v] ? t("你的评级 {g}（默认：{s}）", { g, s: v.rating }) : t("刊会评级 {g}", { g });
+  return `<span class="vtag ${gradeCls(g)}" title="${esc(tip)}">${name}<span class="vg">${esc(g)}</span></span>`;
+}
 function item(r) {
   const code = tcode(r.tier);
   const areas = (r.tags.area || []).map(a => `<span class="area">${esc(nm(a))}</span>`).join("") + (r.node || []).map(n => `<span class="node">${esc(n)}</span>`).join("")
@@ -323,17 +348,57 @@ function item(r) {
     <button class="star" data-id="${esc(r.id)}" aria-pressed="${inCol}" title="${esc(t(inCol ? "从收藏夹「{c}」移除" : "加入收藏夹「{c}」", { c: colLabel(COLS.active) }))}">${inCol ? "★" : "☆"}</button>
     <span class="tier ${code}" title="${esc(r.tier)}">${esc(tierShort(r.tier))}</span>
     <div class="body">
-      <div class="t"><a href="${esc(link(r))}" target="_blank" rel="noopener">${esc(r.t)}</a></div>
+      <div class="t"><a href="${esc(link(r))}" target="_blank" rel="noopener">${hlText(r.t)}</a></div>
       ${areas ? `<div class="tags">${areas}</div>` : ""}${dims ? `<div class="tags">${dims}</div>` : ""}
-      <div class="meta"><span class="venue" title="${esc(v.name || "")}${r.cy ? " " + r.cy : ""}">${esc(r.v)}${r.cy ? `<span class="ed">'${String(r.cy).slice(2)}</span>` : ""}</span>${r.d ? `<span class="mono">${esc(t("上线 {d}", { d: r.d }))}</span>` : ""}<span>${esc(au)}</span>${r.vi ? `<span class="mono">${esc(r.vi)}</span>` : ""}${r.kw ? `<span class="kwtag" title="${t("综合期刊里按关键词筛进来的论文，后面是命中的关键词组")}">${esc(t("筛入：{k}", { k: r.kw.map(nm).join(t("、")) }))}</span>` : ""}</div>
+      <div class="meta">${venueTag(r, v)}${r.d ? `<span class="mono">${esc(t("上线 {d}", { d: r.d }))}</span>` : ""}<span>${esc(au)}</span>${r.vi ? `<span class="mono">${esc(r.vi)}</span>` : ""}${r.kw ? `<span class="kwtag" title="${t("综合期刊里按关键词筛进来的论文，后面是命中的关键词组")}">${esc(t("筛入：{k}", { k: r.kw.map(nm).join(t("、")) }))}</span>` : ""}</div>
       ${abs}
     </div></div>`;
 }
 
+// ---------- sorting ----------
+const GRANK = { SS: 0, S: 1, "A+": 2, A: 3, B: 4, C: 5, D: 6 };
+const grank = short => GRANK[gradeOf(VENUE[short])] ?? 9;
+let VIDX = {};          // venue short name -> position in the venue list (topic groups, then rating order)
+const dayCut = n => { const g = new Date((META ? META.generated : today()).slice(0, 10) + "T00:00:00Z"); g.setUTCDate(g.getUTCDate() - n); return g.toISOString().slice(0, 10); };
+// relevance: each search term found in the title counts 3, found only in the abstract (when loaded) 1
+function relScore(r) {
+  if (r._sg === QGEN) return r._sc;
+  let s = 0;
+  for (const re of QF.terms) { if (re.test(r.t)) s += 3; else if (r._ab && re.test(r._ab)) s += 1; }
+  r._sg = QGEN; r._sc = s;
+  return s;
+}
+// rows arrive newest first; the sorts are stable, so ties stay newest first
+function sortRows(rows) {
+  const s = st.sort === "rel" && !(QF && QF.terms.length) ? "new" : st.sort;
+  if (s === "old") return rows.slice().reverse();
+  if (s === "grade") return rows.slice().sort((a, b) => grank(a.v) - grank(b.v));
+  if (s === "venue") return rows.slice().sort((a, b) => (VIDX[a.v] ?? 999) - (VIDX[b.v] ?? 999));
+  if (s === "rel") return rows.slice().sort((a, b) => relScore(b) - relScore(a));
+  return rows;
+}
+// text with the matched search words marked
+function hlText(s) {
+  const re = QF && QF.mark;
+  s = String(s ?? "");
+  if (!re) return esc(s);
+  re.lastIndex = 0;
+  let out = "", i = 0, m;
+  while ((m = re.exec(s))) {
+    if (!m[0]) { re.lastIndex++; continue; }
+    out += esc(s.slice(i, m.index)) + "<mark>" + esc(m[0]) + "</mark>";
+    i = m.index + m[0].length;
+  }
+  return out + esc(s.slice(i));
+}
+
 function render() {
-  const rows = filtered();
+  const rows = sortRows(filtered());
+  const rel = $("sortSel").querySelector('option[value="rel"]');
+  rel.disabled = !(QF && QF.terms.length);
+  $("sortSel").value = st.sort === "rel" && rel.disabled ? "new" : st.sort;
   $("count").textContent = t("{n} 篇", { n: rows.length });
-  $("list").innerHTML = rows.length ? rows.slice(0, st.shown).map(item).join("") : `<p class="empty">${t("没有符合条件的论文。换个期次、期刊、方向档、领域或搜索词试试。")}</p>`;
+  $("list").innerHTML = rows.length ? rows.slice(0, st.shown).map(item).join("") : `<p class="empty">${(SHOW_TIERS ? t("没有符合条件的论文。换个期次、期刊、方向档、领域或搜索词试试。") : t("没有符合条件的论文。换个期刊、领域或搜索词试试。"))}</p>`;
   $("more").hidden = rows.length <= st.shown;
   $("more").textContent = t("再显示 {a} 篇（共 {n}）", { a: Math.min(PAGE, rows.length - st.shown), n: rows.length });
   updateSel();
@@ -382,7 +447,8 @@ function risRecord(r, d, o) {
   if (o.abs && d && d.ab) add("AB", d.ab);
   o.dims.forEach(([dim, prefix]) => (r.tags[dim] || []).forEach(x => add("KW", `${prefix}: ${nm(x)}`)));
   if (o.src) add("KW", o.src);
-  if (o.note) add("N1", t("电路论文雷达（规则自动判断）方向档：{t}；领域：{a}", { t: nm(r.tier), a: (r.tags.area || []).map(nm).join(t("、")) || t("无") }));
+  const areasTxt = (r.tags.area || []).map(nm).join(t("、")) || t("无");
+  if (o.note) add("N1", SHOW_TIERS ? t("电路论文雷达（规则自动判断）方向档：{t}；领域：{a}", { t: nm(r.tier), a: areasTxt }) : t("电路论文雷达（规则自动判断）领域：{a}", { a: areasTxt }));
   L.push("ER  - ");
   return L.join("\r\n");
 }
@@ -507,6 +573,15 @@ function wire() {
     if (b) { const v = b.dataset.venue; st.venues.has(v) ? st.venues.delete(v) : st.venues.add(v); refresh(); }
   });
   $("venueAll").addEventListener("click", () => { st.venues.clear(); refresh(); });
+  $("sortSel").addEventListener("change", e => { st.sort = e.target.value; st.shown = PAGE; syncUrl(); render(); });
+  $("gradeChips").addEventListener("click", e => { const b = e.target.closest("[data-grade]"); if (b) { st.grade = b.dataset.grade; syncUrl(); refresh(); } });
+  if (st.grade && !SHOW_GRADES) SHOW_GRADES = true;   // a shared link with grade= shows its filter (not saved)
+  $("showGrades").checked = SHOW_GRADES;
+  $("showGrades").addEventListener("change", e => {
+    SHOW_GRADES = e.target.checked; LS.set("cpr.showgrades", SHOW_GRADES);
+    if (!SHOW_GRADES && st.grade) { st.grade = ""; syncUrl(); }   // a hidden filter would silently keep acting
+    refresh();
+  });
   document.querySelectorAll("[data-vkind]").forEach(b => b.addEventListener("click", () => {
     st.venues = new Set(META.venues.filter(v => (v.kind === "conference") === (b.dataset.vkind === "conference")).map(v => v.short));
     refresh();
@@ -530,7 +605,7 @@ function wire() {
     if (d.tagName !== "DETAILS" || !d.open || d.dataset.loaded) return;
     d.dataset.loaded = "1";
     const p = d.querySelector("p");
-    try { OPENED.add(d.dataset.m); const shard = await loadDetail(d.dataset.m); p.textContent = (shard[d.dataset.id] || {}).ab || t("这篇的摘要没有找到。"); }
+    try { OPENED.add(d.dataset.m); const shard = await loadDetail(d.dataset.m); const ab = (shard[d.dataset.id] || {}).ab; p.innerHTML = ab ? hlText(ab) : esc(t("这篇的摘要没有找到。")); }
     catch (err) { delete d.dataset.loaded; p.textContent = t("摘要没有载入（{e}），请再点一次。", { e: err.message }); }
   }, true);
   $("selAll").addEventListener("click", () => { filtered().forEach(r => SEL.add(r.id)); render(); });
@@ -544,10 +619,13 @@ function wire() {
     const b = e.target.closest("[data-year]"); if (!b) return;
     const y = b.dataset.year;
     st.onlyCol = false;
-    if (y === "__recent") { st.recent = true; st.years.clear(); }
+    st.days = 0;
+    if (y === "__d7" || y === "__d30") { st.days = y === "__d7" ? 7 : 30; st.recent = true; st.years.clear(); }
+    else if (y === "__recent") { st.recent = true; st.years.clear(); }
     else if (y === "__all") { st.recent = false; st.years = new Set(allYears()); }
     else if (st.recent) { st.recent = false; st.years = new Set([y]); }
     else { st.years.has(y) ? st.years.delete(y) : st.years.add(y); if (!st.years.size) st.recent = true; }
+    syncUrl();
     setView();
   });
   $("openExport").addEventListener("click", openExport);
@@ -557,12 +635,13 @@ function wire() {
 
 function renderSub() {
   const nj = META.venues.filter(v => v.kind !== "conference").length, nc = META.venues.length - nj;
-  $("sub").textContent = t("{nj} 本期刊", { nj }) + (nc ? t("、{nc} 个会议", { nc }) : "") + t(" · 共 {n} 篇 · 数据更新于 {g} · 标签由关键词规则自动判断", { n: META.total, g: META.generated });
+  $("sub").textContent = t("{nj} 本期刊", { nj }) + (nc ? t("、{nc} 个会议", { nc }) : "") + t(" · 共 {n} 篇 · 数据更新于 {g}", { n: META.total, g: META.generated });
 }
 
 fetch("data/meta.json", {cache: "no-cache"}).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
   .then(async m => {
     META = m;
+    VIDX = Object.fromEntries(m.venues.map((v, i) => [v.short, i]));
     setNames(META);
     META.venues.forEach(v => VENUE[v.short] = v);
     const g = new Date(META.generated.slice(0, 10) + "T00:00:00Z");
@@ -575,3 +654,36 @@ fetch("data/meta.json", {cache: "no-cache"}).then(r => { if (!r.ok) throw new Er
     onLang(() => { renderSub(); compileQuery(); renderControls(); render(); renderLatest(); });
   })
   .catch(e => { $("sub").textContent = t("数据没有载入（{e}）。第一次运行完成前这里是空的。", { e: e.message }); });
+
+// ---- natural-language search through an AI agent ----
+// The dialog writes a prompt that sends the agent to this site's llms.txt (data files, fields, query syntax) on the
+// public address (meta.site_url), with the reader's request; it can be copied or opened in Claude or ChatGPT.
+(() => {
+  const siteUrl = () => ((META && META.site_url) || location.href.replace(/[^/]*([?#].*)?$/, "")).replace(/\/?$/, "/");
+  const prompt = need => {
+    const s = siteUrl(), n = need.trim() || t("（在这里写你的需求）");
+    return LANG === "en"
+      ? `Please search "Circuit Paper Radar" for papers. My request: ${n}\n\nUsage guide: ${s}llms.txt (data files, fields, tags and query syntax).`
+      : `请帮我在"电路论文雷达"里检索论文。我的需求是${n}\n\n这是使用说明 ${s}llms.txt（数据文件、字段、标签和检索式语法都在里面）。`;
+  };
+  const links = () => {
+    const q = encodeURIComponent($("aiPrompt").value);
+    $("aiClaude").href = "https://claude.ai/new?q=" + q;
+    $("aiGPT").href = "https://chatgpt.com/?q=" + q;
+  };
+  const update = () => { $("aiPrompt").value = prompt($("aiNeed").value); links(); $("aiMsg").textContent = ""; };
+  $("aiBtn").addEventListener("click", () => {
+    $("aiNeed").value = $("q").value.trim();          // whatever is already in the search box becomes the request
+    update();
+    $("aiDlg").showModal();
+    $("aiNeed").focus();
+  });
+  $("aiNeed").addEventListener("input", update);
+  $("aiPrompt").addEventListener("input", links);       // the prompt can also be edited by hand
+  $("aiCopy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText($("aiPrompt").value); }
+    catch (e) { $("aiPrompt").select(); document.execCommand("copy"); }
+    $("aiMsg").textContent = t("已复制");
+  });
+  onLang(() => { if ($("aiDlg").open) update(); });
+})();

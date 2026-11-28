@@ -5,16 +5,32 @@
 "use strict";
 let LANG = (() => {
   const p = new URLSearchParams(location.search).get("lang");
-  if (p === "en" || p === "zh") { try { localStorage.setItem("cpr.lang", p); } catch (e) { /* private mode */ } return p; }
-  let s = null; try { s = localStorage.getItem("cpr.lang"); } catch (e) { /* private mode */ }
+  try { localStorage.removeItem("cpr.lang"); } catch (e) { /* private mode */ }   // older versions remembered the choice for good
+  if (p === "en" || p === "zh") { try { sessionStorage.setItem("cpr.lang", p); } catch (e) { /* private mode */ } return p; }
+  let s = null; try { s = sessionStorage.getItem("cpr.lang"); } catch (e) { /* private mode */ }
   return s === "en" || s === "zh" ? s : /^zh/i.test(navigator.language || "") ? "zh" : "en";
 })();
+// 方向档 (tiers: the site owner's own research priorities) are hidden from the public. ?tiers=1 shows them in this
+// browser from then on, ?tiers=0 hides them again. The class on <html> drives the CSS (.tier-only / .no-tiers).
+const SHOW_TIERS = (() => {
+  const p = new URLSearchParams(location.search).get("tiers");
+  try {
+    if (p === "1") localStorage.setItem("cpr.tiers", "1"); else if (p === "0") localStorage.removeItem("cpr.tiers");
+    return localStorage.getItem("cpr.tiers") === "1";
+  } catch (e) { return p === "1"; }
+})();
+document.documentElement.classList.toggle("tiers-on", SHOW_TIERS);
 const EN_MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 const EN = {
   // page frame and static text
   "电路论文雷达": "Circuit Paper Radar",
   "电路论文雷达 · 概览": "Circuit Paper Radar · Overview",
+  "电路论文雷达 Circuit Paper Radar · 每周更新的电路、体系结构、EDA、FPGA 论文": "Circuit Paper Radar 电路论文雷达 · Weekly circuits, architecture, EDA and FPGA papers",
+  "概览 · 电路论文雷达 Circuit Paper Radar": "Overview · Circuit Paper Radar 电路论文雷达",
+  "帮助 · 电路论文雷达 Circuit Paper Radar": "Help · Circuit Paper Radar 电路论文雷达",
+  "电路论文雷达每周收集 JSSC、ISSCC、VLSI、CICC、ESSCIRC、TCAS-I、TCAS-II、TVLSI、TBioCAS、TCAD、DAC、ICCAD、DATE、ISCA、MICRO、HPCA、ASPLOS、FPGA、FCCM 等期刊和会议的新论文，可按刊会、年份、领域筛选和检索，导出到 Zotero。":
+    "Circuit Paper Radar collects new papers each week from JSSC, ISSCC, VLSI, CICC, ESSCIRC, TCAS-I, TCAS-II, TVLSI, TBioCAS, TCAD, DAC, ICCAD, DATE, ISCA, MICRO, HPCA, ASPLOS, FPGA, FCCM and other journals and conferences; filter and search by venue, year and area, and export to Zotero.",
   "正在载入…": "Loading…",
   "日程预告": "Program preview",
   "从会议官网的日程/录用名单抓取，还没有 DOI；dblp 或出版社收录后自动换成正式条目": "Taken from the conference's own program or accepted-paper list; no DOI yet. Replaced by the published record once dblp or the publisher lists it",
@@ -40,6 +56,34 @@ const EN = {
   "中文版": "Chinese",
   "复制地址": "Copy address",
   "已复制": "Copied",
+  // nav: GitHub star link
+  "在 GitHub 上给项目点个 Star": "Star the project on GitHub",
+  // share
+  "分享": "Share",
+  "把这个网站分享出去": "Share this site",
+  "分享电路论文雷达": "Share Circuit Paper Radar",
+  "分享的网址": "Address to share",
+  "复制链接": "Copy link",
+  "系统分享…": "Share via…",
+  "邮件": "Email",
+  "电路论文雷达：每周更新的集成电路、体系结构、EDA、FPGA 论文目录，可检索、可导出到 Zotero": "Circuit Paper Radar: a weekly-updated catalogue of circuits, computer architecture, EDA and FPGA papers, searchable and exportable to Zotero",
+  "微信、知乎、小红书等没有网页分享入口：复制链接后粘贴，或在手机上用系统分享。": "Some apps (WeChat, for example) have no web share link: copy the link and paste it, or use your phone's share sheet.",
+  "版本": "Version",
+  "数据更新于 {g}": "data updated {g}",
+  // list page: natural-language search through an AI agent
+  "✦ 交给 AI 搜索": "✦ Ask AI",
+  "用自然语言描述需求，交给 AI 助手按本站数据检索": "Describe what you need in plain words and let an AI assistant search this site's data",
+  "交给 AI 用自然语言搜索": "Search in plain words with an AI assistant",
+  "把下面这段提示词交给能上网的 AI 助手（如 Claude、ChatGPT），它会按本站的使用说明 llms.txt 读数据、找论文。":
+    "Give the prompt below to an AI assistant that can browse the web (Claude, ChatGPT, …); it follows this site's usage guide, llms.txt, to read the data and find papers.",
+  "我的需求": "My request",
+  "例如：近三年 ISSCC、JSSC 上的端侧 NPU 芯片，要有能效数据": "e.g. edge NPU chips at ISSCC and JSSC in the last three years, with energy-efficiency figures",
+  "提示词": "Prompt",
+  "复制提示词": "Copy prompt",
+  "在 Claude 中打开": "Open in Claude",
+  "在 ChatGPT 中打开": "Open in ChatGPT",
+  "关闭": "Close",
+  "（在这里写你的需求）": "(write your request here)",
   "复制这个地址：": "Copy this address:",
   "英文版": "English",
   "现有条数": "Items now",
@@ -50,7 +94,7 @@ const EN = {
   "同时搜摘要": "Also search abstracts",
   "平时只搜标题、作者、标签和期刊；勾上后再载入所选年份的摘要一起搜": "Normally only titles, authors, tags and venues are searched; tick to load the abstracts of the selected years and search them too",
   "检索式帮助": "Query help",
-  "搜索标题、作者、标签、期刊，或写检索式：TS=(spiking AND ECG)": "Search titles, authors, tags, venues, or a query: TS=(spiking AND ECG)",
+  "搜索标题、作者、标签、期刊，或写检索式：TS=(NPU AND transformer)": "Search titles, authors, tags, venues, or a query: TS=(NPU AND transformer)",
   "检索式有误：{e}。先不按搜索框筛选。": "Query error: {e}. The search box is ignored for now.",
   "检索式用到了摘要（TS=、AB= 等），已自动勾选\"同时搜摘要\"。": "The query uses abstracts (TS=, AB= …), so \"Also search abstracts\" was switched on.",
   "同时搜摘要要下载 {k} 个月的摘要文件（约 {mb} MB），可能要等一阵。继续吗？": "Searching abstracts needs {k} monthly abstract files (about {mb} MB), which may take a while. Continue?",
@@ -101,7 +145,11 @@ const EN = {
   "」": "”: ",
   "写入内容": "Contents",
   "把方向档和领域写进笔记（不作为 tier: 标签）": "Write tier and areas into a note (not as tier: tags)",
-  "标签（沿用你库里的前缀写法）": "Tags (prefix style of your library)",
+  "把领域写进笔记": "Write the areas into a note",
+  "电路论文雷达（规则自动判断）领域：{a}": "Circuit Paper Radar (rule-based) areas: {a}",
+  "没有符合条件的论文。换个期刊、领域或搜索词试试。": "No papers match. Try another venue, area or search.",
+  "分类和领域由关键词规则自动判断。改了规则以后，只重新计算受影响的部分。": "Tags and areas come from keyword rules. When the rules change, only the affected parts are recomputed.",
+  "标签": "Tags",
   "来源标签": "Source tag",
   "导出后标记为\"已导出\"（只记在这台电脑的浏览器里）": "Mark as exported afterwards (kept in this browser only)",
   "下载 .ris 文件后：Zotero → 文件 → 导入… → 选这个文件。导入时勾选\"放入新分类\"，就会单独成为一个分类。":
@@ -119,20 +167,38 @@ const EN = {
   "只看会议（按方向分色）": "Conferences only (colored by topic)",
   "每年或每月新上线论文数的堆叠柱状图": "Stacked bar chart of new papers per year or month",
   "收录的期刊和会议": "Journals and conferences covered",
-  "按方向分组，每组先期刊后会议；点组名展开或收起。\"每年分布\"一列的小柱从左到右是 2018 年起各年的篇数；点\"看论文\"进入论文列表并只显示这本刊或这个会议。":
-    "Grouped by topic, journals first; click a group to open or close it. The small bars under \"Per year\" are papers per year from 2018 on; \"Papers\" opens the list with only that journal or conference.",
   "全部展开": "Expand all",
   "全部收起": "Collapse all",
   // venue ratings
-  "本站期刊评级": "This site's venue ratings",
-  "从本站读者的角度（电路、体系结构、EDA、神经形态硬件）给每本期刊、每个会议定一个级别，参考各学会的定位、CCF 推荐目录和领域内的一般看法。鼠标停在级别上看说明、停在简称上看理由，点简称看它的论文。":
-    "A grade for every journal and conference from this site's point of view (circuits, architecture, EDA, neuromorphic hardware), based on each society's positioning, the CCF list and common opinion in the field. Hover a grade for what it means and a name for the reason; click a name for its papers.",
+  "娱乐评级": "Just-for-fun ratings",
+  "仅供娱乐，请通过右边自行调整分级": "Just for fun: adjust the grades yourself with the button on the right",
   "未评级": "Not rated yet",
   "本站不收录": "Not on this site",
+  "在论文里显示刊会评级": "Show venue ratings in the list",
+  "排序方式": "Sort order",
+  "最新上线": "Newest first",
+  "最早上线": "Oldest first",
+  "刊会评级优先": "Highest rated first",
+  "刊会评级": "Venue rating",
+  "相关度": "Relevance",
+  "按期刊/会议": "By venue",
+  "不限": "Any",
+  "{g} 及以上": "{g} and up",
+  "刊会评级 SS": "rated SS",
+  "刊会评级 {g} 及以上": "rated {g} and up",
+  "近 {n} 天": "Last {n} days",
+  "数据更新前 {n} 天内上线的论文（{c} 起）": "Papers online in the {n} days before the data update (from {c})",
+  "已按你的调整显示": "Showing your adjustments",
+  "恢复默认评级": "Reset to the default ratings",
+  "调整我的评级": "Adjust my ratings",
+  "把刊会拖到别的级别；手机上先点刊会，再点目标级别。调整只存在这台电脑的浏览器里，论文列表里的评级标记也会跟着变。":
+    "Drag a venue to another grade; on a phone, tap the venue, then the grade. Your adjustments stay in this browser, and the rating badges in the paper list follow them.",
+  "你调整过（默认：{s}）": "Adjusted by you (default: {s})",
+  "你的评级 {g}（默认：{s}）": "Your rating {g} (default: {s})",
+  "刊会评级 {g}": "Venue rating {g}",
+  "完成": "Done",
   // update log
   "更新日志": "Update log",
-  "每次抓取新论文、导入会议或补摘要记一行，最新的在上面。点一行看各期刊、会议的数字。标\"重建\"的几行是日志功能上线前的记录，按 git 提交历史补出。":
-    "One line per fetch, conference import or abstract fill, newest first. Click a line for the numbers per journal or conference. Lines marked \"reconstructed\" predate the log and were rebuilt from the git history.",
   "时间": "Time",
   "类型": "Type",
   "新论文": "New papers",
@@ -239,7 +305,7 @@ const EN = {
   "摘要没有载入（{e}），请再点一次。": "Abstract failed to load ({e}); click again.",
   "{nj} 本期刊": "{nj} journals",
   "、{nc} 个会议": ", {nc} conferences",
-  " · 共 {n} 篇 · 数据更新于 {g} · 标签由关键词规则自动判断": " · {n} papers · data updated {g} · tags assigned by keyword rules",
+  " · 共 {n} 篇 · 数据更新于 {g}": " · {n} papers · data updated {g}",
   "数据没有载入（{e}）。第一次运行完成前这里是空的。": "Data failed to load ({e}). This page is empty until the first run finishes.",
 
   // overview page (overview.js)
@@ -344,7 +410,7 @@ function applyStatic() {
 function setLang(to) {
   if (to === LANG) return;
   LANG = to;
-  try { localStorage.setItem("cpr.lang", to); } catch (e) { /* private mode */ }
+  try { sessionStorage.setItem("cpr.lang", to); } catch (e) { /* private mode */ }   // this visit only; a new visit follows the browser
   const u = new URL(location.href);
   if (u.searchParams.has("lang")) { u.searchParams.set("lang", to); history.replaceState(null, "", u); }
   applyStatic();
@@ -369,4 +435,111 @@ function setLang(to) {
     STATIC.btn = b;
   }
   applyStatic();
+})();
+
+// page footer on every page: the repository link is in the HTML; the commit the site was built from comes from
+// data/meta.json (build: GITHUB_SHA on GitHub Actions, git HEAD locally)
+(() => {
+  const el = document.getElementById("footVer");
+  if (!el) return;
+  fetch("data/meta.json", { cache: "no-cache" }).then(r => r.json()).then(m => {
+    if (!m.commit || !m.repo) return;
+    const show = () => {
+      el.innerHTML = `· ${t("版本")} <a href="https://github.com/${m.repo}/commit/${m.commit}" target="_blank" rel="noopener"><code>${m.commit}</code></a>`
+        + (m.generated ? ` · ${t("数据更新于 {g}", { g: m.generated })}` : "");
+    };
+    show();
+    onLang(show);
+  }).catch(() => {});
+})();
+
+// GitHub star button (all pages): the live star count from the GitHub API, cached for an hour in this browser.
+// While the repository is private the API answers 404 and only "Star" shows; failures are cached too, so a reader
+// makes at most one request an hour (the unauthenticated limit is 60 an hour per IP).
+(() => {
+  const a = document.querySelector("a.ghbtn"), n = document.getElementById("ghStars");
+  if (!a || !n) return;
+  const repo = new URL(a.href).pathname.replace(/^\/|\/$/g, "");
+  const show = c => {
+    if (typeof c !== "number") return;
+    n.textContent = c >= 1000 ? (c / 1000).toFixed(c >= 10000 ? 0 : 1).replace(/\.0$/, "") + "k" : String(c);
+    n.hidden = false;
+  };
+  let cached = null;
+  try { cached = JSON.parse(localStorage.getItem("cpr.ghstars") || "null"); } catch (e) { /* private mode */ }
+  if (cached && cached.repo === repo && Date.now() - cached.t < 3600e3) return show(cached.n);
+  const save = c => { try { localStorage.setItem("cpr.ghstars", JSON.stringify({ repo, n: c, t: Date.now() })); } catch (e) { /* private mode */ } };
+  fetch("https://api.github.com/repos/" + repo, { headers: { Accept: "application/vnd.github+json" } })
+    .then(r => r.ok ? r.json() : Promise.reject(r.status))
+    .then(d => { show(d.stargazers_count); save(d.stargazers_count); })
+    .catch(() => save(null));
+})();
+
+// ---- venue ratings: this site's grade (meta.venues[].rating), overridden by the reader's own adjustments
+//      (overview page, "调整我的评级"); the adjustments stay in this browser ----
+let MY_GRADES = (() => { try { return JSON.parse(localStorage.getItem("cpr.mygrades") || "{}") || {}; } catch (e) { return {}; } })();
+const saveMyGrades = () => {
+  try { Object.keys(MY_GRADES).length ? localStorage.setItem("cpr.mygrades", JSON.stringify(MY_GRADES)) : localStorage.removeItem("cpr.mygrades"); }
+  catch (e) { /* private mode: keep in memory only */ }
+};
+const gradeOf = v => (v && (MY_GRADES[v.short] || v.rating)) || "";
+const gradeCls = g => "g-" + String(g).replace("+", "p");
+
+// ---- share (every page): a button in the nav opening plain share links, no third-party scripts ----
+// The shared address is the page's public one (<link rel="canonical">) with the current search, without the
+// reader's own settings (lang, tiers); the system share sheet is offered where the browser has one.
+(() => {
+  const nav = document.querySelector(".nav"), canon = document.querySelector('link[rel="canonical"]');
+  if (!nav || !canon) return;
+  const shareUrl = () => {
+    const u = new URL(canon.href), here = new URLSearchParams(location.search);
+    ["lang", "tiers"].forEach(k => here.delete(k));
+    u.search = here.toString();
+    return u.toString();
+  };
+  const text = () => t("电路论文雷达：每周更新的集成电路、体系结构、EDA、FPGA 论文目录，可检索、可导出到 Zotero");
+  const e = encodeURIComponent;
+  const targets = () => {
+    const u = shareUrl(), s = text();
+    return [
+      ["X", `https://twitter.com/intent/tweet?text=${e(s)}&url=${e(u)}`],
+      ["LinkedIn", `https://www.linkedin.com/sharing/share-offsite/?url=${e(u)}`],
+      ["Reddit", `https://www.reddit.com/submit?url=${e(u)}&title=${e(s)}`],
+      ["Telegram", `https://t.me/share/url?url=${e(u)}&text=${e(s)}`],
+      [t("邮件"), `mailto:?subject=${e(s)}&body=${e(s + "\n" + u)}`],
+    ];
+  };
+  const btn = document.createElement("button");
+  btn.type = "button"; btn.className = "sharebtn"; btn.id = "shareBtn";
+  nav.insertBefore(btn, STATIC.btn || null);
+  const dlg = document.createElement("dialog");
+  dlg.className = "sharedlg"; dlg.id = "shareDlg";
+  document.body.appendChild(dlg);
+  const label = () => {
+    btn.innerHTML = `<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 10.5a2.5 2.5 0 0 0-1.9.88L5.92 9.2a2.5 2.5 0 0 0 0-2.4l4.18-2.18A2.5 2.5 0 1 0 9.5 3c0 .2.02.39.07.57L5.4 5.75a2.5 2.5 0 1 0 0 4.5l4.17 2.18A2.5 2.5 0 1 0 12 10.5Z"/></svg><span>${t("分享")}</span>`;
+    btn.title = t("把这个网站分享出去");
+  };
+  const render = () => {
+    const u = shareUrl();
+    dlg.innerHTML = `<form method="dialog">
+      <h2>${t("分享电路论文雷达")}</h2>
+      <div class="share-url"><input type="text" readonly value="${u.replace(/"/g, "&quot;")}" aria-label="${t("分享的网址")}"><button type="button" class="btn primary" data-copy>${t("复制链接")}</button></div>
+      <div class="share-grid">${navigator.share ? `<button type="button" class="btn" data-native>${t("系统分享…")}</button>` : ""}${targets().map(([n, href]) => `<a class="btn" href="${href.replace(/"/g, "&quot;")}" target="_blank" rel="noopener">${n}</a>`).join("")}</div>
+      <p class="hint">${t("微信、知乎、小红书等没有网页分享入口：复制链接后粘贴，或在手机上用系统分享。")}</p>
+      <div class="row end"><span class="hint" data-msg></span><button class="btn" value="cancel" formnovalidate>${t("关闭")}</button></div>
+    </form>`;
+  };
+  label();
+  onLang(() => { label(); if (dlg.open) render(); });
+  btn.addEventListener("click", () => { render(); dlg.showModal(); });
+  dlg.addEventListener("click", async ev => {
+    const msg = dlg.querySelector("[data-msg]");
+    if (ev.target.closest("[data-copy]")) {
+      const inp = dlg.querySelector(".share-url input");
+      try { await navigator.clipboard.writeText(inp.value); } catch (err) { inp.select(); document.execCommand("copy"); }
+      msg.textContent = t("已复制");
+    } else if (ev.target.closest("[data-native]")) {
+      try { await navigator.share({ title: document.title, text: text(), url: shareUrl() }); } catch (err) { /* cancelled */ }
+    } else if (ev.target === dlg) dlg.close();     // a click on the backdrop closes it
+  });
 })();

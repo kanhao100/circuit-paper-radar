@@ -5,8 +5,8 @@
    AUTHOR() SRCTITLE() PUBYEAR >), this site's AREA= TAG= TIER=, AND / OR / NOT, NEAR/n, parentheses, "phrases",
    wildcards * ? $. Precedence as in Web of Science: NEAR, then NOT, then AND, then OR.
    Matching: text is lowercased and punctuation becomes spaces (so compute-in-memory = "compute in memory");
-   a plain word matches inside words (spik finds spiking); Latin words of 1-3 letters match whole words, plural s
-   allowed (AI, SNN/SNNs, ECG/ECGs); Chinese always matches inside text. Operators AND/OR/NOT in any case, NEAR only in
+   a plain word matches inside words (accel finds accelerator); Latin words of 1-3 letters match whole words, plural s
+   allowed (AI, NPU/NPUs, GPU/GPUs); Chinese always matches inside text. Operators AND/OR/NOT in any case, NEAR only in
    capitals or as near/n. Full-width （）＝：from Chinese input methods are accepted. */
 "use strict";
 const Query = (() => {
@@ -71,7 +71,7 @@ const Query = (() => {
   function makeTest(kind, q) {
     if (kind === "wild") { const re = wildRe(q, false); return s => re.test(s); }
     if (kind === "phrase") return s => (" " + s).includes(" " + q);
-    if (q.length <= 3 && /^[a-z0-9]+$/.test(q)) { const re = new RegExp("(?:^| )" + q + "s?(?= |$)"); return s => re.test(s); }   // AI, SNN(s), ECG(s)
+    if (q.length <= 3 && /^[a-z0-9]+$/.test(q)) { const re = new RegExp("(?:^| )" + q + "s?(?= |$)"); return s => re.test(s); }   // AI, NPU(s), GPU(s)
     return s => s.includes(q);
   }
   function term(f, tk) {
@@ -176,7 +176,29 @@ const Query = (() => {
       }
       return () => true;
     }
-    return { test: ev(ast), needsAb, advanced };
+    // the positive terms (not under NOT) of text fields, as regexes on the original text: `mark` (all of them, global)
+    // highlights titles and abstracts, `terms` (one per term) scores relevance. Same rules as the search: words of
+    // 1-3 Latin letters whole (plural s allowed), longer words also inside words, wildcards inside one word.
+    const MARK_FIELDS = new Set(["all", "ts", "ti", "tiab", "ab"]);
+    const parts = [];
+    (function walk(n, neg) {
+      if (!n) return;
+      if (n.op === "not") { walk(n.a, !neg); return; }
+      if (n.op === "term") { if (!neg && MARK_FIELDS.has(n.f)) parts.push(n); return; }
+      walk(n.a, neg); walk(n.b, neg);
+    })(ast, false);
+    const L = "[\\p{L}\\p{N}]";
+    const word = w => {
+      const body = w.replace(/\*/g, L + "*").replace(/\?/g, L).replace(/\$/g, L + "?");
+      if (/[*?$]/.test(w)) return `(?<!${L})${body}(?!${L})`;
+      if (w.length <= 3 && /^[a-z0-9]+$/.test(w)) return `(?<!${L})${body}s?(?!${L})`;
+      return body;
+    };
+    const src = n => n.q.split(" ").filter(Boolean).map(word).join("[^\\p{L}\\p{N}]+");
+    const srcs = parts.map(src).filter(Boolean);
+    const mark = srcs.length ? new RegExp(srcs.join("|"), "giu") : null;
+    const terms = srcs.map(x => new RegExp(x, "iu"));
+    return { test: ev(ast), needsAb, advanced, mark, terms };
   }
   return { norm, compile, QueryError };
 })();

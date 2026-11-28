@@ -3,9 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="robots" content="noindex, nofollow">
-<title>电路论文雷达 · 帮助</title>
-<link rel="stylesheet" href="style.css">
+<meta name="description" content="电路论文雷达帮助：论文列表的筛选和检索式（兼容 Web of Science、Scopus 写法）、导出到 Zotero、RSS 订阅，以及给 AI 智能体的 llms.txt。Help for Circuit Paper Radar: filters, query syntax, Zotero export, RSS feeds and llms.txt for AI agents.">
+<link rel="canonical" href="https://kanhao100.github.io/circuit-paper-radar/help.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="电路论文雷达 Circuit Paper Radar">
+<meta property="og:title" content="帮助 · 电路论文雷达 Circuit Paper Radar">
+<meta property="og:description" content="电路论文雷达帮助：论文列表的筛选和检索式（兼容 Web of Science、Scopus 写法）、导出到 Zotero、RSS 订阅，以及给 AI 智能体的 llms.txt。Help for Circuit Paper Radar: filters, query syntax, Zotero export, RSS feeds and llms.txt for AI agents.">
+<meta property="og:url" content="https://kanhao100.github.io/circuit-paper-radar/help.html">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"电路论文雷达","alternateName":"Circuit Paper Radar","url":"https://kanhao100.github.io/circuit-paper-radar/","inLanguage":["zh-CN","en"],"description":"每周更新的集成电路、电路与系统、体系结构、EDA、FPGA 论文目录，可检索、可导出到 Zotero。A weekly-updated catalogue of circuits, computer architecture, EDA and FPGA papers."}</script>
+<title>帮助 · 电路论文雷达 Circuit Paper Radar</title>
+<link rel="stylesheet" href="style.css?v=adf8ea38">
 <link rel="icon" href="data:,">
 <link rel="alternate" type="application/rss+xml" title="电路论文雷达 · 全部新论文" href="feeds/all.xml">
 <link rel="alternate" type="application/rss+xml" title="Circuit Paper Radar · All new papers" href="feeds/all.en.xml">
@@ -18,12 +26,12 @@
       <h1>电路论文雷达 · 帮助</h1>
       <p class="sub"><span data-lang="zh">怎么用这个网站，检索式怎么写，数据从哪来。</span><span data-lang="en">How to use the site, how to write queries, and where the data comes from.</span></p>
     </div>
-    <nav class="nav" aria-label="页面"><a href="index.html">论文列表</a><a href="overview.html">概览</a><a href="help.html" aria-current="page">帮助</a><a href="#rss" class="rss" title="RSS 订阅">订阅</a></nav>
+    <nav class="nav" aria-label="页面"><a href="index.html">论文列表</a><a href="overview.html">概览</a><a href="help.html" aria-current="page">帮助</a><a href="https://github.com/kanhao100/circuit-paper-radar" class="ghbtn" target="_blank" rel="noopener" title="在 GitHub 上给项目点个 Star"><span class="ghbtn-l"><svg class="ghbtn-mark" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><svg class="ghbtn-star" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.751.751 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Zm0 2.445L6.615 5.5a.75.75 0 0 1-.564.41l-3.097.45 2.24 2.184a.75.75 0 0 1 .216.664l-.528 3.084 2.769-1.456a.75.75 0 0 1 .698 0l2.77 1.456-.53-3.084a.75.75 0 0 1 .216-.664l2.24-2.183-3.096-.45a.75.75 0 0 1-.564-.41L8 2.694Z"/></svg><span>Star</span></span><span class="ghbtn-n" id="ghStars" hidden></span></a></nav>
   </header>
 
   <nav class="card toc" aria-label="目录">
-    <div data-lang="zh"><a href="#what">这是什么</a> · <a href="#list">论文列表</a> · <a href="#query">检索式</a> · <a href="#abs">同时搜摘要</a> · <a href="#tiers">方向档和领域</a> · <a href="#export">导出到 Zotero 与收藏夹</a> · <a href="#rss">订阅（RSS）</a> · <a href="#data">数据来源</a> · <a href="#agents">给 AI 智能体</a></div>
-    <div data-lang="en"><a href="#what">What this is</a> · <a href="#list">Paper list</a> · <a href="#query">Queries</a> · <a href="#abs">Also search abstracts</a> · <a href="#tiers">Tiers and areas</a> · <a href="#export">Zotero export and favorites</a> · <a href="#rss">Subscribe (RSS)</a> · <a href="#data">Data sources</a> · <a href="#agents">For AI agents</a></div>
+    <div data-lang="zh"><a href="#what">这是什么</a> · <a href="#list">论文列表</a> · <a href="#query">检索式</a> · <a href="#abs">同时搜摘要</a> · <a href="#tiers"><span class="tier-only">方向档和</span>领域</a> · <a href="#export">导出到 Zotero 与收藏夹</a> · <a href="#rss">订阅（RSS）</a> · <a href="#data">数据来源</a> · <a href="#agents">给 AI 智能体</a></div>
+    <div data-lang="en"><a href="#what">What this is</a> · <a href="#list">Paper list</a> · <a href="#query">Queries</a> · <a href="#abs">Also search abstracts</a> · <a href="#tiers"><span class="tier-only">Tiers and areas</span><span class="no-tiers">Areas</span></a> · <a href="#export">Zotero export and favorites</a> · <a href="#rss">Subscribe (RSS)</a> · <a href="#data">Data sources</a> · <a href="#agents">For AI agents</a></div>
   </nav>
 
   <section class="block card" id="what">
@@ -42,19 +50,23 @@
     <h2><span data-lang="zh">论文列表</span><span data-lang="en">Paper list</span></h2>
     <ul data-lang="zh">
       <li><b>年份：</b>默认只载入最近 12 个月，点年份可以多选，"全部年份"载入整个存档（数据较大）。期刊按上线日期（含 Early Access）算年份，会议按开会的年份。</li>
-      <li><b>方向档、期刊/会议、领域：</b>都可以多选组合。期刊/会议按方向分组，组名旁的"全选"一次选整组。各刊会的本站评级（SS 到 D）见<a href="overview.html#rating">概览页</a>。</li>
-      <li><b>搜索框：</b>直接打字就是简单搜索；也可以写检索式，见下一节。</li>
+      <li><b><span class="tier-only">方向档、</span>期刊/会议、领域：</b>都可以多选组合。期刊/会议按方向分组，组名旁的"全选"一次选整组。各刊会的娱乐评级（SS 到 D，仅供娱乐，可以自己调整）见<a href="overview.html#rating">概览页</a>。</li>
+      <li><b>搜索框：</b>直接打字就是简单搜索；也可以写检索式，见下一节。标题和展开的摘要里，命中的词会标出底色。</li>
+      <li><b>排序：</b>篇数旁的下拉框可以选最新上线（默认）、最早上线、刊会评级优先、相关度（有搜索词时可用，标题命中的词比摘要里的权重高）、按期刊/会议。</li>
+      <li><b>时间和评级：</b>年份一行最前面的"近 7 天""近 30 天"只看数据更新前这几天上线的论文；勾选"期刊/会议"面板里的"在论文里显示刊会评级"后，还可以只看评级在某一级及以上的刊会。</li>
       <li><b>只看有摘要 / 隐藏已导出：</b>在搜索框旁边。</li>
       <li><b>摘要：</b>点论文下面的"摘要"展开。出版社不开放摘要的（Springer Nature 订阅刊），标签只按标题判断。</li>
-      <li><b>链接可以分享：</b>地址里的 <code>?q=</code>（检索式）、<code>years=</code>、<code>venue=</code>、<code>area=</code>、<code>tier=</code>、<code>abs=1</code>（同时搜摘要）、<code>lang=en</code> 都可以直接写。</li>
+      <li><b>链接可以分享：</b>地址里的 <code>?q=</code>（检索式）、<code>years=</code>、<code>venue=</code>、<code>area=</code>、<span class="tier-only"><code>tier=</code>、</span><code>abs=1</code>（同时搜摘要）、<code>lang=en</code> 都可以直接写。</li>
     </ul>
     <ul data-lang="en">
       <li><b>Year:</b> only the last 12 months load by default. Click years to pick several; "All years" loads the whole archive (a larger download). Journals count by online date (Early Access included), conferences by the year they were held.</li>
-      <li><b>Tier, venues, areas:</b> combine freely. Venues are grouped by topic; "Select all" picks a whole group. This site's rating of each venue (SS down to D) is on the <a href="overview.html#rating">overview</a>.</li>
-      <li><b>Search box:</b> type words for a simple search, or write a query (next section).</li>
+      <li><b><span class="tier-only">Tier, venues, areas:</span><span class="no-tiers">Venues and areas:</span></b> combine freely. Venues are grouped by topic; "Select all" picks a whole group. A just-for-fun rating of each venue (SS down to D, adjustable) is on the <a href="overview.html#rating">overview</a>.</li>
+      <li><b>Search box:</b> type words for a simple search, or write a query (next section). Matched words are marked in titles and in opened abstracts.</li>
+      <li><b>Sorting:</b> the menu next to the count offers newest first (default), oldest first, highest rated first, relevance (with a search; words in the title weigh more than in the abstract) and by venue.</li>
+      <li><b>Time and rating:</b> "Last 7 days" and "Last 30 days" at the start of the year row show only papers that went online in those days before the data update; with "Show venue ratings in the list" ticked, the Venues panel can also keep only venues rated at or above a grade.</li>
       <li><b>With abstract only / Hide exported:</b> next to the search box.</li>
       <li><b>Abstracts:</b> click "Abstract" under a paper. Where the publisher keeps abstracts closed (Springer Nature subscription journals), tags come from the title only.</li>
-      <li><b>Shareable links:</b> the URL takes <code>?q=</code> (query), <code>years=</code>, <code>venue=</code>, <code>area=</code>, <code>tier=</code>, <code>abs=1</code> (also search abstracts) and <code>lang=en</code>.</li>
+      <li><b>Shareable links:</b> the URL takes <code>?q=</code> (query), <code>years=</code>, <code>venue=</code>, <code>area=</code>, <span class="tier-only"><code>tier=</code>, </span><code>abs=1</code> (also search abstracts) and <code>lang=en</code>.</li>
     </ul>
   </section>
 
@@ -73,33 +85,33 @@
           <tr data-lang="en"><th class="l">Syntax</th><th class="l">Meaning</th><th class="l">Example</th></tr>
         </thead>
         <tbody>
-          <tr><td class="l"><code>TS=</code></td><td class="l"><span data-lang="zh">主题：标题和摘要（会自动勾选"同时搜摘要"）</span><span data-lang="en">Topic: title and abstract (switches on "Also search abstracts")</span></td><td class="l"><code>TS=(spiking AND (ECG OR EEG))</code></td></tr>
+          <tr><td class="l"><code>TS=</code></td><td class="l"><span data-lang="zh">主题：标题和摘要（会自动勾选"同时搜摘要"）</span><span data-lang="en">Topic: title and abstract (switches on "Also search abstracts")</span></td><td class="l"><code>TS=(NPU AND (transformer OR LLM))</code></td></tr>
           <tr><td class="l"><code>TI=</code></td><td class="l"><span data-lang="zh">标题</span><span data-lang="en">Title</span></td><td class="l"><code>TI="compute-in-memory"</code></td></tr>
           <tr><td class="l"><code>AB=</code></td><td class="l"><span data-lang="zh">摘要</span><span data-lang="en">Abstract</span></td><td class="l"><code>AB=(transformer AND sparsity)</code></td></tr>
           <tr><td class="l"><code>AU=</code></td><td class="l"><span data-lang="zh">作者（平时只有前 3 位；勾选"同时搜摘要"后是全部作者）</span><span data-lang="en">Author (first 3 only; all authors once "Also search abstracts" is on)</span></td><td class="l"><code>AU=Verma</code></td></tr>
           <tr><td class="l"><code>SO=</code></td><td class="l"><span data-lang="zh">期刊或会议，简称或全称都行</span><span data-lang="en">Journal or conference, short or full name</span></td><td class="l"><code>SO=(JSSC OR ISSCC)</code></td></tr>
           <tr><td class="l"><code>PY=</code></td><td class="l"><span data-lang="zh">年份，可写区间</span><span data-lang="en">Year, ranges allowed</span></td><td class="l"><code>PY=2022-2026</code></td></tr>
           <tr><td class="l"><code>DO=</code></td><td class="l">DOI</td><td class="l"><code>DO=10.1109/JSSC</code></td></tr>
-          <tr><td class="l"><code>TAG=</code> <code>AREA=</code> <code>TIER=</code></td><td class="l"><span data-lang="zh">本站的标签、领域、方向档（中英文名称都认，方向档也可以只写字母）</span><span data-lang="en">This site's tags, areas and tiers (Chinese or English names; a tier can be just its letter)</span></td><td class="l"><code>AREA="data converters" AND TIER=E</code></td></tr>
+          <tr><td class="l"><code>TAG=</code> <code>AREA=</code><span class="tier-only"> <code>TIER=</code></span></td><td class="l"><span data-lang="zh">本站的标签、领域<span class="tier-only">、方向档</span>（中英文名称都认<span class="tier-only">，方向档也可以只写字母</span>）</span><span data-lang="en">This site's tags<span class="tier-only">, areas and tiers</span><span class="no-tiers"> and areas</span> (Chinese or English names<span class="tier-only">; a tier can be just its letter</span>)</span></td><td class="l"><code>AREA="data converters"<span class="tier-only"> AND TIER=E</span></code></td></tr>
           <tr><td class="l"><code>AND</code> <code>OR</code> <code>NOT</code> <code>( )</code></td><td class="l"><span data-lang="zh">布尔组合。词与词之间不写就是 AND；<code>-词</code> 等于 NOT</span><span data-lang="en">Boolean logic. Words side by side mean AND; <code>-word</code> means NOT</span></td><td class="l"><code>TI=(ADC NOT pipelined)</code></td></tr>
-          <tr><td class="l"><code>"…"</code></td><td class="l"><span data-lang="zh">词组</span><span data-lang="en">Phrase</span></td><td class="l"><code>TI="spiking neural network"</code></td></tr>
+          <tr><td class="l"><code>"…"</code></td><td class="l"><span data-lang="zh">词组</span><span data-lang="en">Phrase</span></td><td class="l"><code>TI="neural processing unit"</code></td></tr>
           <tr><td class="l"><code>*</code> <code>?</code> <code>$</code></td><td class="l"><span data-lang="zh">通配符：任意多个字符 / 一个字符 / 零或一个字符</span><span data-lang="en">Wildcards: any characters / one character / zero or one character</span></td><td class="l"><code>TI=neuromorph*</code></td></tr>
-          <tr><td class="l"><code>NEAR/n</code></td><td class="l"><span data-lang="zh">两个词（或词组）之间最多隔 n 个词，不分先后；只写 NEAR 时 n=15</span><span data-lang="en">At most n words between the two terms (or phrases), either order; plain NEAR means n=15</span></td><td class="l"><code>TS=(spiking NEAR/3 accelerator)</code></td></tr>
+          <tr><td class="l"><code>NEAR/n</code></td><td class="l"><span data-lang="zh">两个词（或词组）之间最多隔 n 个词，不分先后；只写 NEAR 时 n=15</span><span data-lang="en">At most n words between the two terms (or phrases), either order; plain NEAR means n=15</span></td><td class="l"><code>TS=(NPU NEAR/3 dataflow)</code></td></tr>
           <tr><td class="l"><code>TITLE-ABS-KEY()</code> <code>TITLE()</code> <code>ABS()</code> <code>AUTHOR()</code> <code>SRCTITLE()</code> <code>PUBYEAR &gt;</code> <code>W/n</code></td><td class="l"><span data-lang="zh">Scopus 写法，分别等于 TS、TI、AB、AU、SO、PY、NEAR/n</span><span data-lang="en">Scopus style, same as TS, TI, AB, AU, SO, PY, NEAR/n</span></td><td class="l"><code>TITLE-ABS-KEY(memristor) AND PUBYEAR &gt; 2023</code></td></tr>
         </tbody>
       </table>
     </div>
     <ul data-lang="zh">
-      <li><b>匹配规则：</b>不分大小写；标点和连字符当空格，所以 <code>compute-in-memory</code> 和 "compute in memory" 一样。普通词按"包含"匹配（<code>spik</code> 也能找到 spiking）；3 个字母以内的英文短词要整词出现，允许复数 s（<code>AI</code> 不会匹配 "said"，<code>SNN</code> 能匹配 SNNs）；中文总是按包含匹配（<code>存算</code> 能找到"存算一体"）。没有词形还原，要找变体请用通配符。AND、OR、NOT 大小写都行，NEAR 要大写（或写成 near/3），所以 "near memory" 还是两个普通词。中文输入法的全角括号、等号也能用。</li>
+      <li><b>匹配规则：</b>不分大小写；标点和连字符当空格，所以 <code>compute-in-memory</code> 和 "compute in memory" 一样。普通词按"包含"匹配（<code>accel</code> 也能找到 accelerator）；3 个字母以内的英文短词要整词出现，允许复数 s（<code>AI</code> 不会匹配 "said"，<code>NPU</code> 能匹配 NPUs）；中文总是按包含匹配（<code>存算</code> 能找到"存算一体"）。没有词形还原，要找变体请用通配符。AND、OR、NOT 大小写都行，NEAR 要大写（或写成 near/3），所以 "near memory" 还是两个普通词。中文输入法的全角括号、等号也能用。</li>
       <li><b>优先级：</b>和 Web of Science 一样，NEAR 最先，然后 NOT、AND，OR 最后。混用时请加括号。</li>
-      <li><b>字段的作用范围：</b>字段只管紧跟的一个词或一对括号：<code>TI=spiking AND ECG</code> 里的 ECG 搜的是所有字段。</li>
+      <li><b>字段的作用范围：</b>字段只管紧跟的一个词或一对括号：<code>TI=NPU AND transformer</code> 里的 transformer 搜的是所有字段。</li>
       <li><b>写错了：</b>搜索框下面会提示哪里不对，这时先不按搜索框筛选。</li>
       <li><b>只在选中的年份里搜：</b>要查全部请先点"全部年份"。</li>
     </ul>
     <ul data-lang="en">
-      <li><b>Matching:</b> case-insensitive; punctuation and hyphens count as spaces, so <code>compute-in-memory</code> equals "compute in memory". A plain word matches inside words (<code>spik</code> finds spiking); Latin words of 1–3 letters must be whole words, plural s allowed (<code>AI</code> does not match "said", <code>SNN</code> matches SNNs); Chinese always matches inside text. There is no stemming; use wildcards for variants. AND, OR and NOT work in any case; NEAR must be capitalized (or written near/3), so "near memory" stays two plain words. Full-width brackets and equals signs from Chinese input methods work too.</li>
+      <li><b>Matching:</b> case-insensitive; punctuation and hyphens count as spaces, so <code>compute-in-memory</code> equals "compute in memory". A plain word matches inside words (<code>accel</code> finds accelerator); Latin words of 1–3 letters must be whole words, plural s allowed (<code>AI</code> does not match "said", <code>NPU</code> matches NPUs); Chinese always matches inside text. There is no stemming; use wildcards for variants. AND, OR and NOT work in any case; NEAR must be capitalized (or written near/3), so "near memory" stays two plain words. Full-width brackets and equals signs from Chinese input methods work too.</li>
       <li><b>Precedence:</b> as in Web of Science, NEAR first, then NOT, AND, and OR last. Use parentheses when mixing.</li>
-      <li><b>Field scope:</b> a field tag covers only the next word or parenthesized group: in <code>TI=spiking AND ECG</code>, ECG is searched in all fields.</li>
+      <li><b>Field scope:</b> a field tag covers only the next word or parenthesized group: in <code>TI=NPU AND transformer</code>, transformer is searched in all fields.</li>
       <li><b>Mistakes:</b> a message under the search box says what is wrong, and the box is ignored until it is fixed.</li>
       <li><b>Selected years only:</b> click "All years" first to search the whole archive.</li>
     </ul>
@@ -116,25 +128,25 @@
   </section>
 
   <section class="block card" id="tiers">
-    <h2><span data-lang="zh">方向档和领域</span><span data-lang="en">Tiers and areas</span></h2>
+    <h2><span data-lang="zh"><span class="tier-only">方向档和</span>领域</span><span data-lang="en"><span class="tier-only">Tiers and areas</span><span class="no-tiers">Areas</span></span></h2>
     <div data-lang="zh">
-      <p>领域（如"数据转换器""存算一体/近存计算"）和方向档（S、A、B、C、E、D、其他）都由关键词规则自动判断，一篇论文可以属于多个领域。各领域和各档的说明、篇数见<a href="overview.html#areas">概览页</a>。方向档按"SNN/神经形态、医疗、硬件"三个方向排序，只用于本站的排序和筛选。</p>
+      <p>领域（如"数据转换器""存算一体/近存计算"）<span class="tier-only">和方向档（S、A、B、C、E、D、其他）都</span>由关键词规则自动判断，一篇论文可以属于多个领域。各领域<span class="tier-only">和各档</span>的说明、篇数见<a href="overview.html#areas">概览页</a>。<span class="tier-only">方向档按"SNN/神经形态、医疗、硬件"三个方向排序，只用于本站的排序和筛选。</span></p>
     </div>
     <div data-lang="en">
-      <p>Areas (such as "Data converters" or "Compute-in-memory / near-memory") and tiers (S, A, B, C, E, D, Other) come from keyword rules; a paper can be in several areas. The <a href="overview.html#areas">overview page</a> explains each area and tier with counts. Tiers rank papers along three directions (SNN/neuromorphic, medical, hardware) and are only used for sorting and filtering here.</p>
+      <p>Areas (such as "Data converters" or "Compute-in-memory / near-memory")<span class="tier-only"> and tiers (S, A, B, C, E, D, Other)</span> come from keyword rules; a paper can be in several areas. The <a href="overview.html#areas">overview page</a> explains each area<span class="tier-only"> and tier</span> with counts.<span class="tier-only"> Tiers rank papers along three directions (SNN/neuromorphic, medical, hardware) and are only used for sorting and filtering here.</span></p>
     </div>
   </section>
 
   <section class="block card" id="export">
     <h2><span data-lang="zh">导出到 Zotero 与收藏夹</span><span data-lang="en">Zotero export and favorites</span></h2>
     <ul data-lang="zh">
-      <li><b>导出：</b>勾选论文（或用"全选当前结果"），点"导出到 Zotero…"，可选导出已勾选的、当前筛选结果或某个收藏夹，下载 .ris 文件后在 Zotero 里"文件 → 导入"。标签沿用 <code>hw:</code>、<code>method:</code> 这类前缀写法。</li>
+      <li><b>导出：</b>勾选论文（或用"全选当前结果"），点"导出到 Zotero…"，可选导出已勾选的、当前筛选结果或某个收藏夹，下载 .ris 文件后在 Zotero 里"文件 → 导入"。标签写成"类别前缀: 名称"，比如 <code>hw: ASIC/流片</code>，在 Zotero 里可以按前缀筛选。</li>
       <li><b>已导出标记：</b>导出后论文上会出现"已导出 ×"，点它取消这一篇；"清除已导出标记"一次清掉全部。</li>
       <li><b>收藏夹：</b>点论文前的 ☆ 收进当前收藏夹，可以新建多个、改名、备份成文件、从文件恢复。</li>
       <li>收藏夹和已导出标记只存在你这台电脑的浏览器里，不会上传。换浏览器前先"备份"。</li>
     </ul>
     <ul data-lang="en">
-      <li><b>Export:</b> tick papers (or "Select all results"), click "Export to Zotero…", choose the ticked papers, the current results or a favorites list, download the .ris file and use File → Import in Zotero. Tags use prefixes such as <code>hw:</code> and <code>method:</code>.</li>
+      <li><b>Export:</b> tick papers (or "Select all results"), click "Export to Zotero…", choose the ticked papers, the current results or a favorites list, download the .ris file and use File → Import in Zotero. Tags are written as "category prefix: name", such as <code>hw: ASIC / tape-out</code>, so they can be filtered by prefix in Zotero.</li>
       <li><b>Exported marks:</b> exported papers show "Exported ×"; click it to unmark one paper, or "Clear exported marks" to unmark all.</li>
       <li><b>Favorites:</b> click ☆ to save a paper in the current list; you can create, rename, back up to a file and restore lists.</li>
       <li>Favorites and exported marks live only in this browser on this computer and are never uploaded. Back them up before switching browsers.</li>
@@ -187,13 +199,20 @@
     <h2><span data-lang="zh">给 AI 智能体</span><span data-lang="en">For AI agents</span></h2>
     <div data-lang="zh">
       <p>网站的数据都是公开的 JSON 文件。<a href="llms.txt">llms.txt</a> 写给 AI 智能体看，说明有哪些文件、字段是什么意思、怎么组合网址、检索式怎么写。会抓网页的智能体（比如 Claude、ChatGPT 的联网模式，或者你自己的脚本）读了它，就能直接读数据、按年份和期刊筛选，或者生成本站的检索链接给你。</p>
+      <p>最省事的用法：在论文列表搜索框旁点"✦ 交给 AI 搜索"，用大白话写下需求，复制生成的提示词给 AI 助手，或者直接点"在 Claude 中打开""在 ChatGPT 中打开"。提示词里带着你的需求和 llms.txt 的地址。</p>
     </div>
     <div data-lang="en">
       <p>All of the site's data is public JSON. <a href="llms.txt">llms.txt</a> is written for AI agents: which files exist, what the fields mean, how to build links and how to write queries. Any agent that can fetch web pages (Claude or ChatGPT with browsing, or your own script) can read it and then read the data directly, filter by year and venue, or hand you search links for this site.</p>
+      <p>The quickest way: on the paper list, click "✦ Ask AI" next to the search box, describe what you need in plain words, then copy the generated prompt to an AI assistant, or click "Open in Claude" / "Open in ChatGPT". The prompt carries your request and the address of llms.txt.</p>
     </div>
   </section>
+  <footer class="foot">
+    <p class="foot-about">电路论文雷达每周收集 JSSC、ISSCC、VLSI、CICC、ESSCIRC、TCAS-I、TCAS-II、TVLSI、TBioCAS、TCAD、DAC、ICCAD、DATE、ISCA、MICRO、HPCA、ASPLOS、FPGA、FCCM 等期刊和会议的新论文，可按刊会、年份、领域筛选和检索，导出到 Zotero。</p>
+    <a class="foot-repo" href="https://github.com/kanhao100/circuit-paper-radar" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>kanhao100/circuit-paper-radar</span></a>
+    <span id="footVer"></span>
+  </footer>
 </div>
-<script src="i18n.js"></script>
+<script src="i18n.js?v=000759ba"></script>
 <script>
 // feeds come from feeds/index.json, written by the build next to the feed files
 (function () {
