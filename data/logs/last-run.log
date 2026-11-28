@@ -1,4 +1,5 @@
-classify: 62199 reused, 0 new, 0 with changed title/abstract; results changed for 0 papers (tier 0) [1.7s]
-build: 62199 papers, 60532 abstracts in 117 month files
+history: no pending backfill requests
+classify: all 62199 from scratch (radar/classify.py changed) (62199 papers scanned by 4 processes); results changed for 0 papers (tier 0) [778.9s]
+build: 62199 papers, 60532 abstracts in 115 month files
 feeds: 13 feeds × 2 languages, 692 papers and 37 conference editions in the last 28 days
 exit: 0
