@@ -1,23 +1,4 @@
-history: no pending backfill requests
-abstracts for new papers: filled 460 (tried 1172), still pending 712, errors 0
-classify: 0 reused, 2065 new, 0 with changed title/abstract, 42 changed tag(s) re-run on 60134 papers, combine step redone for 60134; results changed for 54438 papers (tier 1949) [1064.0s]
-  re-run tags: area/analog, area/arch, area/arith, area/biomed, area/cim, area/clock, area/comm, area/dataconv, area/device, area/display, area/eda, area/fpga …
-  其他 -> C 硬件×医疗  ASP-DAC  MESGA: An MPSoC based embedded system solution for short read genome alignment
-  其他 -> E 通用AI硬件(非SNN)  ASP-DAC  Training low bitwidth convolutional neural network on RRAM
-  其他 -> E 通用AI硬件(非SNN)  ASP-DAC  A high-throughput and energy-efficient RRAM-based convolutional neural network using data 
-  其他 -> E 通用AI硬件(非SNN)  ASP-DAC  Sparse ternary connect: Convolutional neural networks using ternarized weights with enhanc
-  其他 -> E 通用AI硬件(非SNN)  ISCAS  A 974GOPS/W Multi-level Parallel Architecture for Binary Weight Network Acceleration
-  其他 -> E 通用AI硬件(非SNN)  ISCAS  Energy-efficient Convolutional Neural Networks via Statistical Error Compensated Near Thre
-  E 通用AI硬件(非SNN) -> 其他  ISCAS  Probabilistic Gradient Descent Bit-Flipping Decoders for Flash Memory Channels
-  其他 -> E 通用AI硬件(非SNN)  ISCAS  A Machine Learning-Based Strategy for Efficient Resource Management of Video Encoding on H
-  其他 -> E 通用AI硬件(非SNN)  IEEEMicro  Value-Based Deep-Learning Acceleration
-  其他 -> E 通用AI硬件(非SNN)  TCAS-II  2X Super-Resolution Hardware Using Edge-Orientation-Based Linear Mapping for Real-Time 4K 
-  其他 -> E 通用AI硬件(非SNN)  HPCA  Extending the Power-Efficiency and Performance of Photonic Interconnects for Heterogeneous
-  其他 -> C 硬件×医疗  HPCA  Searching for Potential gRNA Off-Target Sites for CRISPR/Cas9 Using Automata Processing Ac
-  其他 -> E 通用AI硬件(非SNN)  ISSCC  A 1μW voice activity detector using analog feature extraction and digital deep neural netw
-  其他 -> E 通用AI硬件(非SNN)  ISSCC  Conv-RAM: An energy-efficient SRAM with embedded convolution computation for low-power CNN
-  其他 -> E 通用AI硬件(非SNN)  TVLSI  Stream Processing Dual-Track CGRA for Object Inference
-  full list: /home/runner/work/circuit-paper-radar/circuit-paper-radar/.cache/last-changes.json
+classify: 62199 reused, 0 new, 0 with changed title/abstract; results changed for 0 papers (tier 0) [1.7s]
 build: 62199 papers, 60532 abstracts in 117 month files
 feeds: 13 feeds × 2 languages, 692 papers and 37 conference editions in the last 28 days
 exit: 0
