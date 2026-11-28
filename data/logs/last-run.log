@@ -1,5 +1,6 @@
 history: no pending backfill requests
-classify: 0 reused, 1502 new, 0 with changed title/abstract, 42 changed tag(s) re-run on 60134 papers, combine step redone for 60134; results changed for 54438 papers (tier 1949) [1059.7s]
+abstracts for new papers: filled 460 (tried 1172), still pending 712, errors 0
+classify: 0 reused, 2065 new, 0 with changed title/abstract, 42 changed tag(s) re-run on 60134 papers, combine step redone for 60134; results changed for 54438 papers (tier 1949) [1064.0s]
   re-run tags: area/analog, area/arch, area/arith, area/biomed, area/cim, area/clock, area/comm, area/dataconv, area/device, area/display, area/eda, area/fpga …
   其他 -> C 硬件×医疗  ASP-DAC  MESGA: An MPSoC based embedded system solution for short read genome alignment
   其他 -> E 通用AI硬件(非SNN)  ASP-DAC  Training low bitwidth convolutional neural network on RRAM
@@ -17,6 +18,6 @@ classify: 0 reused, 1502 new, 0 with changed title/abstract, 42 changed tag(s) r
   其他 -> E 通用AI硬件(非SNN)  ISSCC  Conv-RAM: An energy-efficient SRAM with embedded convolution computation for low-power CNN
   其他 -> E 通用AI硬件(非SNN)  TVLSI  Stream Processing Dual-Track CGRA for Object Inference
   full list: /home/runner/work/circuit-paper-radar/circuit-paper-radar/.cache/last-changes.json
-build: 61636 papers, 60072 abstracts in 117 month files
-feeds: 13 feeds × 2 languages, 700 papers and 36 conference editions in the last 28 days
+build: 62199 papers, 60532 abstracts in 117 month files
+feeds: 13 feeds × 2 languages, 692 papers and 37 conference editions in the last 28 days
 exit: 0

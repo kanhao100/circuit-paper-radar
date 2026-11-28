@@ -14,3 +14,4 @@
 {"time": "2026-11-27T22:28Z", "kind": "dblp", "new": 416, "filled": 0, "pending": 1121, "per_venue": {"FPT": [416, 0]}, "note": "dblp dump 2026-11-26"}
 {"time": "2026-11-27T22:35Z", "kind": "procs", "new": 51, "filled": 0, "pending": 1172, "per_venue": {"FPT": [51, 0]}, "note": "FPT 2025"}
 {"time": "2026-11-27T22:40Z", "kind": "programs", "new": 96, "filled": 0, "pending": 1172, "per_venue": {"FPT": [96, 0]}, "note": "会议官网日程：FPT 2026"}
+{"time": "2026-11-28T01:12Z", "kind": "push", "new": 0, "filled": 460, "pending": 712, "per_venue": {"FPT": [0, 460]}}
