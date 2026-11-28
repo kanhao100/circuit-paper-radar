@@ -1,9 +1,9 @@
-<div align="center">
-
 <h1 align="center">
   <img src="site/logo.svg" alt="Circuit Paper Radar logo" width="96" height="96"><br>
   Circuit Paper Radar
 </h1>
+
+<div align="center">
 
 **New circuits, architecture, EDA and FPGA papers in one searchable page, updated every week.**
 

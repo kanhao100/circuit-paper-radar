@@ -665,6 +665,7 @@ function wire() {
     st.absSearch = e.target.checked;
     if (st.absSearch) ABS_DECLINED = false;
     if (!st.absSearch) { ABGEN++; $("qNote").hidden = true; DATA.forEach(r => { if (r._q) r._q.all = undefined; }); }
+    st.q = $("q").value.trim();   // what is in the box goes along, entered or not
     searchChanged();
   });
   $("clearExported").addEventListener("click", () => {
@@ -696,8 +697,15 @@ function wire() {
   }));
   $("areaChips").addEventListener("click", e => { const b = e.target.closest("[data-area]"); if (b) { const a = b.dataset.area; st.areas.has(a) ? st.areas.delete(a) : st.areas.add(a); refresh(); } });
   $("areaAll").addEventListener("click", () => { st.areas.clear(); refresh(); });
-  let tmr;
-  $("q").addEventListener("input", e => { clearTimeout(tmr); tmr = setTimeout(() => { st.q = e.target.value.trim(); searchChanged(); }, st.absSearch ? 250 : 150); });
+  // The search runs on Enter or the button, not while typing: one search per keystroke makes typing stutter on slow
+  // devices once many years are loaded, and half-typed pinyin got searched. Emptying the box takes the search off.
+  const runSearch = () => { st.q = $("q").value.trim(); searchChanged(); };
+  $("qForm").addEventListener("submit", e => {
+    e.preventDefault();
+    if (matchMedia("(pointer: coarse)").matches) $("q").blur();   // touch screens: put the keyboard away to show the results
+    runSearch();
+  });
+  $("q").addEventListener("input", () => { if (st.q && !$("q").value.trim()) runSearch(); });
   $("more").addEventListener("click", () => { st.shown += PAGE; render(); });
   $("list").addEventListener("change", e => {
     if (e.target.classList.contains("sel")) { e.target.checked ? SEL.add(e.target.dataset.id) : SEL.delete(e.target.dataset.id); updateSel(); }
@@ -733,6 +741,10 @@ function wire() {
     else if (y === "__all") { st.recent = false; st.years = new Set(allYears()); }
     else if (st.recent) { st.recent = false; st.years = new Set([y]); }
     else { st.years.has(y) ? st.years.delete(y) : st.years.add(y); if (!st.years.size) st.recent = true; }
+    // The reader's own choice replaces the years an opened link asked for. Left in the address, those came back on
+    // reload or "back" (years=all: every year loaded again).
+    const u = new URL(location.href);
+    if (u.searchParams.has("years")) { u.searchParams.delete("years"); history.replaceState(null, "", u); }
     syncUrl();
     setView();
   });

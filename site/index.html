@@ -17,7 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"电路论文雷达","image":"https://kanhao100.github.io/circuit-paper-radar/og.png","alternateName":"Circuit Paper Radar","url":"https://kanhao100.github.io/circuit-paper-radar/","inLanguage":["zh-CN","en"],"description":"每周更新的集成电路、电路与系统、体系结构、EDA、FPGA 论文目录，可检索、可导出到 Zotero。A weekly-updated catalogue of circuits, computer architecture, EDA and FPGA papers."}</script>
 <title>电路论文雷达 Circuit Paper Radar · 每周更新的电路、体系结构、EDA、FPGA 论文</title>
-<link rel="stylesheet" href="style.css?v=bc523235">
+<link rel="stylesheet" href="style.css?v=77acd071">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#1f6f5c">
@@ -72,16 +72,11 @@
 
   <div class="bar" id="bar">
     <div class="row">
-      <input type="search" id="q" placeholder="搜索标题、作者、标签、期刊，或写检索式：TS=(NPU AND transformer)" aria-label="搜索">
+      <form class="qform" id="qForm" role="search">
+        <input type="search" id="q" enterkeyhint="search" placeholder="搜索标题、作者、标签、期刊，或写检索式：TS=(NPU AND transformer)" aria-label="搜索">
+        <button type="submit" class="qgo">搜索</button>
+      </form>
       <button type="button" class="aibtn" id="aiBtn" title="用自然语言描述需求，交给 AI 助手按本站数据检索">✦ 交给 AI 搜索</button>
-      <span class="count mono" id="count"></span>
-      <select id="sortSel" aria-label="排序方式" title="排序方式">
-        <option value="new">最新上线</option>
-        <option value="old">最早上线</option>
-        <option value="grade">刊会评级优先</option>
-        <option value="rel">相关度</option>
-        <option value="venue">按期刊/会议</option>
-      </select>
       <label class="check" title="平时只搜标题、作者、标签和期刊；勾上后再载入所选年份的摘要一起搜"><input type="checkbox" id="absSearch"> 同时搜摘要</label>
       <label class="check"><input type="checkbox" id="onlyAbs"> 只看有摘要</label>
       <label class="check"><input type="checkbox" id="hideExported"> 隐藏已导出</label>
@@ -90,6 +85,14 @@
     <p class="err" id="qErr" hidden></p>
     <p class="hint" id="qNote" hidden></p>
     <div class="row selbar">
+      <span class="count mono" id="count"></span>
+      <select id="sortSel" aria-label="排序方式" title="排序方式">
+        <option value="new">最新上线</option>
+        <option value="old">最早上线</option>
+        <option value="grade">刊会评级优先</option>
+        <option value="rel">相关度</option>
+        <option value="venue">按期刊/会议</option>
+      </select>
       <span class="mono" id="selInfo">已选 0 篇</span>
       <button class="btn" id="selAll">全选当前结果</button>
       <button class="btn" id="selClear">清空选择</button>
@@ -155,10 +158,10 @@
   </form>
 </dialog>
 
-<script src="perf.js?v=b35468ad"></script>
+<script src="perf.js?v=02c088ec"></script>
 <script src="i18n.js?v=fb761d83"></script>
 <script src="query.js?v=6dd09a0e"></script>
-<script src="app.js?v=5aeca6b4"></script>
+<script src="app.js?v=672163a2"></script>
 <script src="visits.js?v=7fe64187" async></script>
 </body>
 </html>

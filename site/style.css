@@ -65,6 +65,12 @@ button.link, label.link { font: inherit; font-size: 0.82rem; background: none; b
 .btn:disabled { opacity: 0.5; cursor: default; }
 select, input[type="search"], input[type="text"] { font: inherit; font-size: 0.86rem; padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--fg); min-width: 0; max-width: 100%; }
 input[type="search"] { flex: 1 1 300px; }
+.qform { display: flex; flex: 1 1 260px; min-width: 0; }   /* the box gives way first, so the search row stays on one line */
+.qform input[type="search"] { flex: 1 1 0; border-radius: 6px 0 0 6px; }
+.qgo { flex: none; font: inherit; font-size: 0.82rem; padding: 0 10px; white-space: nowrap; border: 1px solid var(--accent); border-radius: 0 6px 6px 0; background: var(--accent); color: var(--bg); cursor: pointer; }
+.qgo:hover { filter: brightness(1.1); }
+.qgo:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (min-width: 761px) { .selbar #selInfo { margin-left: auto; } }   /* results at the left, selection tools at the right */
 .qhelp { font-size: 0.8rem; }
 #qErr, #qNote { margin: 0; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

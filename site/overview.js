@@ -413,11 +413,16 @@ function renderConfs(meta, stats) {
     + "</tbody>";
 }
 
+// the speed log (perf.js) times the opening; a browser still holding an older overview.html does not load it
+const timed = typeof Perf !== "undefined";
+const askedAt = timed ? Perf.now() : 0;
 Promise.all([fetch("data/meta.json", {cache: "no-cache"}).then(r => r.json()), fetch("data/stats.json", {cache: "no-cache"}).then(r => r.json())])
   .then(([m, s]) => {
+    const arrivedAt = timed ? Perf.now() : 0;
     $("monthView").addEventListener("change", () => draw());
     $("grain").addEventListener("change", () => draw());
     render(m, s);
+    if (timed) Perf.overviewOpened(askedAt, arrivedAt);
     onLang(() => render(m, s));
   })
   .catch(e => { $("sub").textContent = t("数据没有载入（{e}）。", { e: e.message }); });

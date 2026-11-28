@@ -17,7 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"电路论文雷达","image":"https://kanhao100.github.io/circuit-paper-radar/og.png","alternateName":"Circuit Paper Radar","url":"https://kanhao100.github.io/circuit-paper-radar/","inLanguage":["zh-CN","en"],"description":"每周更新的集成电路、电路与系统、体系结构、EDA、FPGA 论文目录，可检索、可导出到 Zotero。A weekly-updated catalogue of circuits, computer architecture, EDA and FPGA papers."}</script>
 <title>帮助 · 电路论文雷达 Circuit Paper Radar</title>
-<link rel="stylesheet" href="style.css?v=bc523235">
+<link rel="stylesheet" href="style.css?v=77acd071">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#1f6f5c">
@@ -53,7 +53,7 @@
     <ul data-lang="zh">
       <li><b>年份：</b>默认只载入最近 12 个月，点年份可以多选，"全部年份"载入整个存档（数据较大）。期刊和会议论文都按上线日期算年份（期刊含 Early Access）。会议论文的这个年份可能和开会年份不同，比如开会前一年就公布了日程，论文会列在公布的那一年；开会年份看刊会名称后的标记（如 ISSCC'27）。还没有日期的会议论文按开会年份算。</li>
       <li><b><span class="tier-only">方向档、</span>期刊/会议、领域：</b>都可以多选组合。期刊/会议按方向分组，组名旁的"全选"一次选整组。各刊会的娱乐评级（SS 到 D，仅供娱乐，可以自己调整）见<a href="overview.html#rating">概览页</a>。</li>
-      <li><b>搜索框：</b>直接打字就是简单搜索；也可以写检索式，见下一节。标题和展开的摘要里，命中的词会标出底色。</li>
+      <li><b>搜索框：</b>输入后按回车或点"搜索"。直接写词就是简单搜索；也可以写检索式，见下一节。标题和展开的摘要里，命中的词会标出底色。</li>
       <li><b>排序：</b>篇数旁的下拉框可以选最新上线（默认）、最早上线、刊会评级优先、相关度（有搜索词时可用，标题命中的词比摘要里的权重高）、按期刊/会议。</li>
       <li><b>时间和评级：</b>年份一行最前面的"近 7 天""近 30 天"只看数据更新前这几天上线的论文；勾选"期刊/会议"面板里的"在论文里显示刊会评级"后，还可以只看评级在某一级及以上的刊会。</li>
       <li><b>只看有摘要 / 隐藏已导出：</b>在搜索框旁边。</li>
@@ -63,7 +63,7 @@
     <ul data-lang="en">
       <li><b>Year:</b> only the last 12 months load by default. Click years to pick several; "All years" loads the whole archive (a larger download). Journal and conference papers alike are listed under the year they went online (Early Access counts for journals). For a conference paper this can differ from the year of the conference: if the program is published the year before, its papers are listed under that earlier year. The conference year shows after the venue name (ISSCC'27). Conference papers with no date yet are listed under the conference year.</li>
       <li><b><span class="tier-only">Tier, venues, areas:</span><span class="no-tiers">Venues and areas:</span></b> combine freely. Venues are grouped by topic; "Select all" picks a whole group. A just-for-fun rating of each venue (SS down to D, adjustable) is on the <a href="overview.html#rating">overview</a>.</li>
-      <li><b>Search box:</b> type words for a simple search, or write a query (next section). Matched words are marked in titles and in opened abstracts.</li>
+      <li><b>Search box:</b> press Enter or the Search button to run it. Type words for a simple search, or write a query (next section). Matched words are marked in titles and in opened abstracts.</li>
       <li><b>Sorting:</b> the menu next to the count offers newest first (default), oldest first, highest rated first, relevance (with a search; words in the title weigh more than in the abstract) and by venue.</li>
       <li><b>Time and rating:</b> "Last 7 days" and "Last 30 days" at the start of the year row show only papers that went online in those days before the data update; with "Show venue ratings in the list" ticked, the Venues panel can also keep only venues rated at or above a grade.</li>
       <li><b>With abstract only / Hide exported:</b> next to the search box.</li>
@@ -73,7 +73,9 @@
   </section>
 
   <section class="block card" id="query">
-    <h2><span data-lang="zh">检索式</span><span data-lang="en">Queries</span></h2>
+    <details class="secfold" id="queryFold">
+    <summary><h2><span data-lang="zh">检索式</span><span data-lang="en">Queries</span></h2></summary>
+    <div class="secfold-body">
     <div data-lang="zh">
       <p>搜索框兼容 Web of Science 的字段写法，也认 Scopus 的常见写法。不写任何符号时就是简单搜索：每个词都要出现在标题、作者、标签（中文名）或期刊里。</p>
     </div>
@@ -117,15 +119,17 @@
       <li><b>Mistakes:</b> a message under the search box says what is wrong, and the box is ignored until it is fixed.</li>
       <li><b>Selected years only:</b> click "All years" first to search the whole archive.</li>
     </ul>
+    </div>
+    </details>
   </section>
 
   <section class="block card" id="abs">
     <h2><span data-lang="zh">同时搜摘要</span><span data-lang="en">Also search abstracts</span></h2>
     <div data-lang="zh">
-      <p>平时搜索框只搜标题、作者、标签和期刊，数据早就在内存里，打字即出结果。勾上"同时搜摘要"后，会再下载所选年份每个月的摘要文件一起搜：一年约 2–4 MB（压缩后），只选一两年时几秒内就好；同一次打开页面里下载过的不再下载。选了"全部年份"再勾（约 28 MB）会先问你。检索式里用了 <code>TS=</code> 或 <code>AB=</code> 时会自动勾上。</p>
+      <p>平时搜索框只搜标题、作者、标签和期刊，数据早就在内存里，按回车就出结果。勾上"同时搜摘要"后，会再下载所选年份的摘要文件一起搜：一年约 2–4.5 MB，全部年份约 38 MB（压缩后）。下载前会先问你，同一次打开页面里下载过的不再下载。检索式里用了 <code>TS=</code> 或 <code>AB=</code> 时会自动勾上。</p>
     </div>
     <div data-lang="en">
-      <p>Normally the search box covers titles, authors, tags and venues, which are already in memory, so results appear as you type. With "Also search abstracts" ticked, the monthly abstract files of the selected years are downloaded and searched too: about 2–4 MB (compressed) per year, so one or two years take a few seconds, and files already downloaded in this visit are reused. With "All years" selected (about 28 MB) the page asks first. A query using <code>TS=</code> or <code>AB=</code> ticks it automatically.</p>
+      <p>Normally the search box covers titles, authors, tags and venues, which are already in memory, so results appear as soon as you search. With "Also search abstracts" ticked, the abstract files of the selected years are downloaded and searched too: about 2–4.5 MB per year and 38 MB for all years (compressed). The page asks before downloading, and files already downloaded in this visit are reused. A query using <code>TS=</code> or <code>AB=</code> ticks it automatically.</p>
     </div>
   </section>
 
@@ -216,8 +220,8 @@
     <details class="secfold" id="speedFold">
     <summary><h2><span data-lang="zh">本机速度记录</span><span data-lang="en">Speed log of this browser</span></h2></summary>
     <div class="secfold-body">
-      <p data-lang="zh">在论文列表上载入、筛选和搜索时，页面会记下用时，载入和筛选搜索各留最近 10 条。记录只保存在这个浏览器里，不会上传。觉得慢的话，可以复制结果贴到反馈里。第二次打开用了缓存会快很多，比较时看"用了缓存"一列；时间只是大致参考。</p>
-      <p data-lang="en">The paper list notes how long loading, filtering and searching take, keeping the last 10 of each group. The log stays in this browser and is never uploaded. If the site feels slow, copy the results into a report. Cached visits are much faster, so check the "From cache" column when comparing; the times are rough.</p>
+      <p data-lang="zh">打开概览页，以及在论文列表上载入、筛选和搜索时，页面会记下用时，每类各留最近 10 条；概览页过了 10 秒还没载完或中途离开时，会记下还缺哪些文件。记录只保存在这个浏览器里，不会上传。觉得慢的话，可以复制结果贴到反馈里。第二次打开用了缓存会快很多，比较时看"用了缓存"一列；时间只是大致参考。</p>
+      <p data-lang="en">Opening the overview, and loading, filtering and searching on the paper list, are timed; the last 10 of each group are kept. If the overview is not there after 10 s, or you leave before it is, the log notes which files were still missing. The log stays in this browser and is never uploaded. If the site feels slow, copy the results into a report. Cached visits are much faster, so check the "From cache" column when comparing; the times are rough.</p>
       <div id="perfBox"></div>
     </div>
     </details>
@@ -244,10 +248,10 @@
   </footer>
 </div>
 <script src="i18n.js?v=fb761d83"></script>
-<script src="perf.js?v=b35468ad"></script>
+<script src="perf.js?v=02c088ec"></script>
 <script>
-// the RSS and speed-log sections start folded; a link to one (the contents list, or help.html#rss) opens it
-[["rss", "rssFold"], ["speed", "speedFold"]].forEach(([id, foldId]) => {
+// the query, RSS and speed-log sections start folded; a link to one (the contents list, or help.html#query) opens it
+[["query", "queryFold"], ["rss", "rssFold"], ["speed", "speedFold"]].forEach(([id, foldId]) => {
   const fold = document.getElementById(foldId);
   const openIfTarget = () => { if (location.hash === "#" + id) fold.open = true; };
   addEventListener("hashchange", openIfTarget);
