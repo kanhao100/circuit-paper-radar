@@ -1,5 +1,43 @@
-history: no pending backfill requests
-classify: 85749 reused, 0 new, 0 with changed title/abstract; results changed for 0 papers (tier 0) [2.2s]
-build: 85749 papers, 83342 abstracts in 167 month files
+  JSSC         fetched   19  new    0
+  SSC-L        fetched    5  new    0
+  OJ-SSCS      fetched   20  new    1
+  TCAS-I       fetched   36  new    0
+  TCAS-II      fetched   14  new    2
+  TBioCAS      fetched    8  new    0
+  TCASAI       fetched    7  new    0
+  TVLSI        fetched   16  new    2
+  JETCAS       fetched    4  new    0
+  OJCAS        fetched   46  new    0
+  TCAD         fetched   36  new    0
+  TODAES       fetched  181  new    0
+  TC           fetched   33  new    9
+  TACO         fetched   40  new    4
+  CAL          fetched   19  new    0
+  ESL          fetched  203  new    0
+  IEEEMicro    fetched    4  new    1
+  TECS         fetched   11  new    1
+  TRETS        fetched    4  new    0
+  JETC         fetched    4  new    0
+  TETC         fetched  108  new    0
+  snn       terms  1-15: 8 hits
+  snn       terms 16-30: 3 hits
+  snn       terms 31-45: 3 hits
+  snn       terms 46-48: 0 hits
+  cim       terms  1-15: 5 hits
+  cim       terms 16-28: 1 hits
+  chip      terms  1-15: 8 hits
+  chip      terms 16-30: 0 hits
+  chip      terms 31-45: 3 hits
+  photonic  terms  1-15: 7 hits
+  photonic  terms 16-17: 0 hits
+  mixed     terms  1-15: 0 hits
+  mixed     terms 16-26: 0 hits
+  bioelec   terms  1-15: 12 hits
+  bioelec   terms 16-30: 6 hits
+  bioelec   terms 31-33: 2 hits
+general journals 2026-10-27..2026-11-30: 41 hits, 24 admitted, 1 new, 0 refreshed, 0 pruned
+update 2026-11-30: new 21, metadata updates 0, abstracts filled 18 (tried 1467), still pending 1449, gave up 0, tier changes 0, shards written 160, errors 0
+classify: 85746 reused, 21 new, 3 with changed title/abstract; results changed for 0 papers (tier 0) [2.8s]
+build: 85770 papers, 83366 abstracts in 167 month files
 feeds: 13 feeds × 2 languages, 848 papers and 37 conference editions in the last 28 days
 exit: 0

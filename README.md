@@ -30,7 +30,7 @@
 ## Coverage
 
 <!-- coverage:start -->
-**50 venues · 85,749 papers** since 2014, including upcoming conference papers already listed in the program. Updated automatically every week.
+**50 venues · 85,770 papers** since 2014, including upcoming conference papers already listed in the program. Updated automatically every week.
 
 #### Solid-state circuits
 
@@ -38,7 +38,7 @@
 |:--|:--|--:|
 | **JSSC** | IEEE Journal of Solid-State Circuits | 4,073 |
 | **SSC-L** | IEEE Solid-State Circuits Letters | 759 |
-| **OJ-SSCS** | IEEE Open Journal of the Solid-State Circuits Society | 195 |
+| **OJ-SSCS** | IEEE Open Journal of the Solid-State Circuits Society | 196 |
 | **ISSCC** | IEEE International Solid-State Circuits Conference *(conference)* | 3,144 |
 | **VLSI** | Symposium on VLSI Technology and Circuits *(conference)* | 2,229 |
 | **CICC** | IEEE Custom Integrated Circuits Conference *(conference)* | 1,492 |
@@ -50,10 +50,10 @@
 | Venue | Full name | Papers |
 |:--|:--|--:|
 | **TCAS-I** | IEEE Transactions on Circuits and Systems I: Regular Papers | 5,641 |
-| **TCAS-II** | IEEE Transactions on Circuits and Systems II: Express Briefs | 6,914 |
+| **TCAS-II** | IEEE Transactions on Circuits and Systems II: Express Briefs | 6,916 |
 | **TBioCAS** | IEEE Transactions on Biomedical Circuits and Systems | 1,385 |
 | **TCASAI** | IEEE Transactions on Circuits and Systems for Artificial Intelligence | 128 |
-| **TVLSI** | IEEE Transactions on Very Large Scale Integration (VLSI) Systems | 3,456 |
+| **TVLSI** | IEEE Transactions on Very Large Scale Integration (VLSI) Systems | 3,458 |
 | **JETCAS** | IEEE Journal on Emerging and Selected Topics in Circuits and Systems | 833 |
 | **OJCAS** | IEEE Open Journal of Circuits and Systems | 279 |
 | **ISCAS** | IEEE International Symposium on Circuits and Systems *(conference)* | 10,708 |
@@ -75,12 +75,12 @@
 
 | Venue | Full name | Papers |
 |:--|:--|--:|
-| **TC** | IEEE Transactions on Computers | 2,824 |
-| **TACO** | ACM Transactions on Architecture and Code Optimization | 1,112 |
-| **IEEEMicro** | IEEE Micro | 1,051 |
+| **TC** | IEEE Transactions on Computers | 2,833 |
+| **TACO** | ACM Transactions on Architecture and Code Optimization | 1,116 |
+| **IEEEMicro** | IEEE Micro | 1,052 |
 | **CAL** | IEEE Computer Architecture Letters | 688 |
 | **ESL** | IEEE Embedded Systems Letters | 881 |
-| **TECS** | ACM Transactions on Embedded Computing Systems | 1,476 |
+| **TECS** | ACM Transactions on Embedded Computing Systems | 1,477 |
 | **ISCA** | International Symposium on Computer Architecture *(conference)* | 1,132 |
 | **MICRO** | IEEE/ACM International Symposium on Microarchitecture *(conference)* | 1,288 |
 | **HPCA** | IEEE International Symposium on High-Performance Computer Architecture *(conference)* | 993 |
@@ -111,7 +111,7 @@
 | **Nature** | Nature | 156 |
 | **Science** | Science | 56 |
 | **NatCommun** | Nature Communications | 915 |
-| **SciAdv** | Science Advances | 287 |
+| **SciAdv** | Science Advances | 288 |
 | **NatElectron** | Nature Electronics | 365 |
 | **NatMachIntell** | Nature Machine Intelligence | 38 |
 | **NatBME** | Nature Biomedical Engineering | 40 |
