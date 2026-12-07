@@ -30,15 +30,15 @@
 ## Coverage
 
 <!-- coverage:start -->
-**50 venues · 85,770 papers** since 2014, including upcoming conference papers already listed in the program. Updated automatically every week.
+**50 venues · 85,856 papers** since 2014, including upcoming conference papers already listed in the program. Updated automatically every week.
 
 #### Solid-state circuits
 
 | Venue | Full name | Papers |
 |:--|:--|--:|
-| **JSSC** | IEEE Journal of Solid-State Circuits | 4,073 |
-| **SSC-L** | IEEE Solid-State Circuits Letters | 759 |
-| **OJ-SSCS** | IEEE Open Journal of the Solid-State Circuits Society | 196 |
+| **JSSC** | IEEE Journal of Solid-State Circuits | 4,083 |
+| **SSC-L** | IEEE Solid-State Circuits Letters | 761 |
+| **OJ-SSCS** | IEEE Open Journal of the Solid-State Circuits Society | 198 |
 | **ISSCC** | IEEE International Solid-State Circuits Conference *(conference)* | 3,144 |
 | **VLSI** | Symposium on VLSI Technology and Circuits *(conference)* | 2,229 |
 | **CICC** | IEEE Custom Integrated Circuits Conference *(conference)* | 1,492 |
@@ -49,11 +49,11 @@
 
 | Venue | Full name | Papers |
 |:--|:--|--:|
-| **TCAS-I** | IEEE Transactions on Circuits and Systems I: Regular Papers | 5,641 |
-| **TCAS-II** | IEEE Transactions on Circuits and Systems II: Express Briefs | 6,916 |
-| **TBioCAS** | IEEE Transactions on Biomedical Circuits and Systems | 1,385 |
-| **TCASAI** | IEEE Transactions on Circuits and Systems for Artificial Intelligence | 128 |
-| **TVLSI** | IEEE Transactions on Very Large Scale Integration (VLSI) Systems | 3,458 |
+| **TCAS-I** | IEEE Transactions on Circuits and Systems I: Regular Papers | 5,650 |
+| **TCAS-II** | IEEE Transactions on Circuits and Systems II: Express Briefs | 6,922 |
+| **TBioCAS** | IEEE Transactions on Biomedical Circuits and Systems | 1,390 |
+| **TCASAI** | IEEE Transactions on Circuits and Systems for Artificial Intelligence | 130 |
+| **TVLSI** | IEEE Transactions on Very Large Scale Integration (VLSI) Systems | 3,467 |
 | **JETCAS** | IEEE Journal on Emerging and Selected Topics in Circuits and Systems | 833 |
 | **OJCAS** | IEEE Open Journal of Circuits and Systems | 279 |
 | **ISCAS** | IEEE International Symposium on Circuits and Systems *(conference)* | 10,708 |
@@ -64,8 +64,8 @@
 
 | Venue | Full name | Papers |
 |:--|:--|--:|
-| **TCAD** | IEEE Transactions on Computer-Aided Design of Integrated Circuits and Systems | 4,217 |
-| **TODAES** | ACM Transactions on Design Automation of Electronic Systems | 1,143 |
+| **TCAD** | IEEE Transactions on Computer-Aided Design of Integrated Circuits and Systems | 4,228 |
+| **TODAES** | ACM Transactions on Design Automation of Electronic Systems | 1,144 |
 | **DAC** | Design Automation Conference *(conference)* | 3,680 |
 | **ICCAD** | IEEE/ACM International Conference on Computer-Aided Design *(conference)* | 2,390 |
 | **DATE** | Design, Automation and Test in Europe *(conference)* | 4,523 |
@@ -75,12 +75,12 @@
 
 | Venue | Full name | Papers |
 |:--|:--|--:|
-| **TC** | IEEE Transactions on Computers | 2,833 |
-| **TACO** | ACM Transactions on Architecture and Code Optimization | 1,116 |
-| **IEEEMicro** | IEEE Micro | 1,052 |
-| **CAL** | IEEE Computer Architecture Letters | 688 |
-| **ESL** | IEEE Embedded Systems Letters | 881 |
-| **TECS** | ACM Transactions on Embedded Computing Systems | 1,477 |
+| **TC** | IEEE Transactions on Computers | 2,839 |
+| **TACO** | ACM Transactions on Architecture and Code Optimization | 1,120 |
+| **IEEEMicro** | IEEE Micro | 1,053 |
+| **CAL** | IEEE Computer Architecture Letters | 690 |
+| **ESL** | IEEE Embedded Systems Letters | 889 |
+| **TECS** | ACM Transactions on Embedded Computing Systems | 1,479 |
 | **ISCA** | International Symposium on Computer Architecture *(conference)* | 1,132 |
 | **MICRO** | IEEE/ACM International Symposium on Microarchitecture *(conference)* | 1,288 |
 | **HPCA** | IEEE International Symposium on High-Performance Computer Architecture *(conference)* | 993 |
@@ -90,7 +90,7 @@
 
 | Venue | Full name | Papers |
 |:--|:--|--:|
-| **TRETS** | ACM Transactions on Reconfigurable Technology and Systems | 510 |
+| **TRETS** | ACM Transactions on Reconfigurable Technology and Systems | 511 |
 | **FPGA** | ACM/SIGDA International Symposium on Field-Programmable Gate Arrays *(conference)* | 800 |
 | **FCCM** | IEEE Symposium on Field-Programmable Custom Computing Machines *(conference)* | 781 |
 | **FPL** | International Conference on Field-Programmable Logic and Applications *(conference)* | 1,044 |
@@ -101,7 +101,7 @@
 | Venue | Full name | Papers |
 |:--|:--|--:|
 | **TETC** | IEEE Transactions on Emerging Topics in Computing | 1,104 |
-| **JETC** | ACM Journal on Emerging Technologies in Computing Systems | 529 |
+| **JETC** | ACM Journal on Emerging Technologies in Computing Systems | 530 |
 | **ICONS** | International Conference on Neuromorphic Systems *(conference)* | 291 |
 
 #### General journals (keyword-filtered)
@@ -109,9 +109,9 @@
 | Venue | Full name | Papers |
 |:--|:--|--:|
 | **Nature** | Nature | 156 |
-| **Science** | Science | 56 |
-| **NatCommun** | Nature Communications | 915 |
-| **SciAdv** | Science Advances | 288 |
+| **Science** | Science | 57 |
+| **NatCommun** | Nature Communications | 916 |
+| **SciAdv** | Science Advances | 290 |
 | **NatElectron** | Nature Electronics | 365 |
 | **NatMachIntell** | Nature Machine Intelligence | 38 |
 | **NatBME** | Nature Biomedical Engineering | 40 |
