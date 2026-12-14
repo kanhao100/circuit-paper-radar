@@ -1,43 +1,43 @@
-  JSSC         fetched   28  new   10
-  SSC-L        fetched    7  new    2
-  OJ-SSCS      fetched    9  new    2
-  TCAS-I       fetched  102  new    9
-  TCAS-II      fetched   24  new    6
-  TBioCAS      fetched   38  new    5
-  TCASAI       fetched   18  new    2
-  TVLSI        fetched   23  new    9
+  JSSC         fetched   39  new   10
+  SSC-L        fetched    8  new    1
+  OJ-SSCS      fetched    6  new    1
+  TCAS-I       fetched   86  new    7
+  TCAS-II      fetched   25  new    7
+  TBioCAS      fetched   35  new    1
+  TCASAI       fetched   19  new    3
+  TVLSI        fetched   52  new    5
   JETCAS       fetched    4  new    0
-  OJCAS        fetched    2  new    0
-  TCAD         fetched   39  new   11
-  TODAES       fetched   10  new    1
-  TC           fetched   39  new    6
-  TACO         fetched   43  new    4
-  CAL          fetched   22  new    2
-  ESL          fetched   10  new    8
-  IEEEMicro    fetched    4  new    1
-  TECS         fetched   10  new    2
-  TRETS        fetched    5  new    1
-  JETC         fetched    2  new    1
-  TETC         fetched    9  new    0
-  snn       terms  1-15: 11 hits
+  OJCAS        fetched    3  new    2
+  TCAD         fetched   41  new   16
+  TODAES       fetched   14  new    4
+  TC           fetched   70  new    2
+  TACO         fetched   19  new    5
+  CAL          fetched   18  new    2
+  ESL          fetched   11  new    3
+  IEEEMicro    fetched    3  new    0
+  TECS         fetched    6  new    1
+  TRETS        fetched   13  new    0
+  JETC         fetched    6  new    1
+  TETC         fetched   34  new    3
+  snn       terms  1-15: 12 hits
   snn       terms 16-30: 3 hits
   snn       terms 31-45: 4 hits
   snn       terms 46-48: 1 hits
-  cim       terms  1-15: 6 hits
+  cim       terms  1-15: 9 hits
   cim       terms 16-28: 1 hits
-  chip      terms  1-15: 7 hits
+  chip      terms  1-15: 10 hits
   chip      terms 16-30: 0 hits
-  chip      terms 31-45: 2 hits
-  photonic  terms  1-15: 6 hits
-  photonic  terms 16-17: 0 hits
+  chip      terms 31-45: 4 hits
+  photonic  terms  1-15: 10 hits
+  photonic  terms 16-17: 2 hits
   mixed     terms  1-15: 0 hits
   mixed     terms 16-26: 0 hits
-  bioelec   terms  1-15: 10 hits
+  bioelec   terms  1-15: 9 hits
   bioelec   terms 16-30: 6 hits
   bioelec   terms 31-33: 2 hits
-general journals 2026-10-31..2026-12-07: 39 hits, 24 admitted, 4 new, 0 refreshed, 0 pruned
-update 2026-12-07: new 86, metadata updates 80, abstracts filled 153 (tried 1522), still pending 1369, gave up 0, tier changes 6, shards written 161, errors 0
-classify: 85659 reused, 86 new, 111 with changed title/abstract; results changed for 0 papers (tier 0) [7.9s]
-build: 85856 papers, 83532 abstracts in 168 month files
+general journals 2026-11-07..2026-12-14: 49 hits, 27 admitted, 6 new, 0 refreshed, 0 pruned
+update 2026-12-14: new 80, metadata updates 94, abstracts filled 372 (tried 1434), still pending 1062, gave up 0, tier changes 6, shards written 164, errors 0
+classify: 85521 reused, 80 new, 335 with changed title/abstract; results changed for 0 papers (tier 0) [17.8s]
+build: 85936 papers, 83919 abstracts in 161 month files
 feeds: 13 feeds × 2 languages, 839 papers and 37 conference editions in the last 28 days
 exit: 0
