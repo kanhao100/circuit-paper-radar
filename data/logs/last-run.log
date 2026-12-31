@@ -1,43 +1,5 @@
-  JSSC         fetched  110  new   15
-  SSC-L        fetched   11  new    3
-  OJ-SSCS      fetched    6  new    2
-  TCAS-I       fetched   26  new    9
-  TCAS-II      fetched  135  new   14
-  TBioCAS      fetched    6  new    1
-  TCASAI       fetched    6  new    1
-  TVLSI        fetched   56  new   10
-  JETCAS       fetched   23  new    2
-  OJCAS        fetched   10  new    4
-  TCAD         fetched  178  new   13
-  TODAES       fetched   11  new    4
-  TC           fetched   60  new    9
-  TACO         fetched   24  new    2
-  CAL          fetched   23  new    6
-  ESL          fetched   59  new    1
-  IEEEMicro    fetched    5  new    3
-  TECS         fetched    3  new    0
-  TRETS        fetched   12  new    1
-  JETC         fetched    8  new    0
-  TETC         fetched   33  new    5
-  snn       terms  1-15: 10 hits
-  snn       terms 16-30: 1 hits
-  snn       terms 31-45: 6 hits
-  snn       terms 46-48: 1 hits
-  cim       terms  1-15: 12 hits
-  cim       terms 16-28: 1 hits
-  chip      terms  1-15: 11 hits
-  chip      terms 16-30: 1 hits
-  chip      terms 31-45: 6 hits
-  photonic  terms  1-15: 8 hits
-  photonic  terms 16-17: 2 hits
-  mixed     terms  1-15: 1 hits
-  mixed     terms 16-26: 0 hits
-  bioelec   terms  1-15: 7 hits
-  bioelec   terms 16-30: 3 hits
-  bioelec   terms 31-33: 0 hits
-general journals 2026-11-21..2026-12-28: 44 hits, 25 admitted, 4 new, 4 refreshed, 0 pruned
-update 2026-12-28: new 109, metadata updates 57, abstracts filled 98 (tried 1168), still pending 1070, gave up 0, tier changes 0, shards written 143, errors 0
-classify: 86092 reused, 109 new, 32 with changed title/abstract; results changed for 0 papers (tier 0) [6.5s]
+history: no pending backfill requests
+classify: 86233 reused, 0 new, 0 with changed title/abstract; results changed for 0 papers (tier 0) [2.1s]
 build: 86233 papers, 84208 abstracts in 161 month files
-feeds: 13 feeds × 2 languages, 493 papers and 0 conference editions in the last 28 days
+feeds: 13 feeds × 2 languages, 469 papers and 0 conference editions in the last 28 days
 exit: 0
