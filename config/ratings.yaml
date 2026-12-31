@@ -29,7 +29,6 @@ venues:
   NatSensors:    {grade: S, note: 'Nature 子刊，2025 年创刊', note_en: 'Nature family journal, launched in 2025'}
   # A+
   TCAS-I:  {grade: A+, note: '电路与系统主刊，长文', note_en: 'The main circuits-and-systems journal, full papers'}
-  TCAD:    {grade: A+, note: 'EDA 最重要的期刊', note_en: 'The leading EDA journal'}
   VLSI:    {grade: A+, note: '与 ISSCC 并称的两大电路顶会，技术与电路合办', note_en: 'With ISSCC, one of the two top circuit conferences; technology and circuits together'}
   CICC:    {grade: A+, note: '老牌定制电路会议，模拟与混合信号强', note_en: 'Long-running custom-IC conference, strong in analog and mixed-signal'}
   DAC:     {grade: A+, note: 'EDA 旗舰会议', note_en: 'Flagship EDA conference'}
@@ -40,6 +39,7 @@ venues:
   ASPLOS:  {grade: A+, note: '体系结构四大会之一，偏体系结构与系统、语言的交叉', note_en: 'One of the big four; architecture meets systems and languages'}
   FPGA:    {grade: A+, note: 'FPGA 方向旗舰会议', note_en: 'Flagship FPGA conference'}
   # A
+  TCAD:    {grade: A, note: 'EDA 最重要的期刊', note_en: 'The leading EDA journal'}
   SSC-L:   {grade: A, note: '固态电路快报，短文，多有流片实测', note_en: 'Solid-state circuits letters; short papers, mostly with measured silicon'}
   OJ-SSCS: {grade: A, note: '固态电路学会的开放获取期刊，较新', note_en: "The society's newer open-access journal"}
   TCAS-II: {grade: A, note: '电路与系统快报，量大', note_en: 'Circuits-and-systems express briefs, high volume'}
